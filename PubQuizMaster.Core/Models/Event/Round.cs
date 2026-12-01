@@ -36,18 +36,6 @@ namespace PubQuizMaster.Core.Models.Event
         #region Public Methods
 
         /// <summary>
-        /// Teams taking part in this round, derived from scorer assignments and recorded answers.
-        /// Requires Assignments and Answers to be loaded.
-        /// </summary>
-        public Guid[] GetTeamIds()
-        {
-            var assignmentTeamIds = Assignments.SelectMany(a => a.TeamIds);
-            var answerTeamIds = Answers.Select(a => a.TeamId);
-
-            return assignmentTeamIds.Union(answerTeamIds).ToArray();
-        }
-
-        /// <summary>
         /// Scorer stations with at least one assigned sheet that is not fully recorded yet.
         /// Stations whose sheets are complete (e.g. finished via the matrix) are done, whatever their phase.
         /// Requires Assignments and Answers to be loaded.
@@ -62,6 +50,18 @@ namespace PubQuizMaster.Core.Models.Event
                 .Where(a => a.TeamIds.Any(teamId => answerCounts.GetValueOrDefault(teamId) < Length))
                 .Select(a => a.ScorerId)
                 .ToArray();
+        }
+
+        /// <summary>
+        /// Teams taking part in this round, derived from scorer assignments and recorded answers.
+        /// Requires Assignments and Answers to be loaded.
+        /// </summary>
+        public Guid[] GetTeamIds()
+        {
+            var assignmentTeamIds = Assignments.SelectMany(a => a.TeamIds);
+            var answerTeamIds = Answers.Select(a => a.TeamId);
+
+            return assignmentTeamIds.Union(answerTeamIds).ToArray();
         }
 
         #endregion Public Methods

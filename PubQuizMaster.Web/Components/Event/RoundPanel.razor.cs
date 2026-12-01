@@ -47,14 +47,14 @@ namespace PubQuizMaster.Web.Components.Event
 
         #region Private Properties
 
-        private string RateTitle => AverageRate is { } average
-            ? $"Share of correct answers tonight, average of completed nights {average:0%}"
-            : "Share of correct answers tonight";
-
         /// <summary>Uploaded rounds that no live round is linked to yet, in position order.</summary>
         private Core.Models.Content.Round[] PlannedRounds => Content?.Rounds
             .Where(c => !Rounds.Any(r => r.Position == c.Position))
             .ToArray() ?? [];
+
+        private string RateTitle => AverageRate is { } average
+            ? $"Share of correct answers tonight, average of completed nights {average:0%}"
+            : "Share of correct answers tonight";
 
         #endregion Private Properties
 

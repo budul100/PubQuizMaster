@@ -672,6 +672,26 @@ namespace PubQuizMaster.Services.Event
             }
         }
 
+        /// <summary>Shows or hides all shapes whose name starts with the prefix.</summary>
+        /// <summary>
+        /// Shows or hides the one shape with exactly this name. A prefix match would also catch
+        /// Team10 when asking for Team1.
+        /// </summary>
+        private static void SetNamedShapeVisibility(SlidePart sp, string name, bool visible)
+        {
+            var properties = sp.Slide?.Descendants<Shape>()
+                .Select(s => s.NonVisualShapeProperties?.NonVisualDrawingProperties)
+                .FirstOrDefault(p => p?.Name?.Value == name);
+
+            if (properties != null)
+            {
+                // Removing the attribute is the default state "visible", only hiding writes it
+                properties.Hidden = visible
+                    ? null
+                    : true;
+            }
+        }
+
         private static void SetShapeText(SlidePart sp, string slideName, string shapeName, string text,
             IssueService issues)
         {
@@ -715,26 +735,6 @@ namespace PubQuizMaster.Services.Event
             if (!txBody.Elements<Drawing.Paragraph>().Any())
             {
                 txBody.Append(new Drawing.Paragraph());
-            }
-        }
-
-        /// <summary>Shows or hides all shapes whose name starts with the prefix.</summary>
-        /// <summary>
-        /// Shows or hides the one shape with exactly this name. A prefix match would also catch
-        /// Team10 when asking for Team1.
-        /// </summary>
-        private static void SetNamedShapeVisibility(SlidePart sp, string name, bool visible)
-        {
-            var properties = sp.Slide?.Descendants<Shape>()
-                .Select(s => s.NonVisualShapeProperties?.NonVisualDrawingProperties)
-                .FirstOrDefault(p => p?.Name?.Value == name);
-
-            if (properties != null)
-            {
-                // Removing the attribute is the default state "visible", only hiding writes it
-                properties.Hidden = visible
-                    ? null
-                    : true;
             }
         }
 

@@ -21,6 +21,7 @@ namespace PubQuizMaster.Web.Pages.Event
         private const int FullReloadEveryTicks = 15;
 
         private readonly CancellationTokenSource cts = new();
+
         private Round? activeRound;
         private decimal? averageRate;
         private string finalizeWarningMessage = string.Empty;
@@ -441,16 +442,16 @@ namespace PubQuizMaster.Web.Pages.Event
             await LoadStateAsync();
         }
 
+        private void HandleStatusChanged()
+        {
+            _ = InvokeAsync(StateHasChanged);
+        }
+
         private async Task HandleTeamChangedAsync()
         {
             // Renames and merges change the sheet names on the scorer pages
             NotifyRoundChanged();
             await LoadStateAsync();
-        }
-
-        private void HandleStatusChanged()
-        {
-            _ = InvokeAsync(StateHasChanged);
         }
 
         /// <summary>

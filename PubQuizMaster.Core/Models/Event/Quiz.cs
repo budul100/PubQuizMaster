@@ -31,10 +31,10 @@ namespace PubQuizMaster.Core.Models.Event
         // Live quiz structure (empty if IsLegacyImport is true)
         public List<Round> Rounds { get; set; } = [];
 
-        public QuizStatus Status { get; set; } = QuizStatus.Planned;
-
         // Scorer stations of the night, available before the first round
         public List<ScorerStation> Stations { get; set; } = [];
+
+        public QuizStatus Status { get; set; } = QuizStatus.Planned;
 
         public string Title { get; set; } = string.Empty;
 

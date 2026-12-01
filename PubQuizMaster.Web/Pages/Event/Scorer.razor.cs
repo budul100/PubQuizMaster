@@ -82,6 +82,8 @@ namespace PubQuizMaster.Web.Pages.Event
             ? assignedTeams[currentTeamIndex]
             : null;
 
+        [Inject] private QuizService LiveQuizService { get; set; } = null!;
+
         /// <summary>
         /// The cell before the current one in scoring order: the previous sheet of the same question,
         /// or the last sheet of the previous question. Null on the very first cell.
@@ -102,8 +104,6 @@ namespace PubQuizMaster.Web.Pages.Event
                 return (team, questionIndex, GetAnswer(team.Id, questionIndex));
             }
         }
-
-        [Inject] private QuizService LiveQuizService { get; set; } = null!;
 
         [Inject] private ScorerService SessionService { get; set; } = null!;
 
@@ -179,17 +179,6 @@ namespace PubQuizMaster.Web.Pages.Event
             true => "btn-success",
             false => "btn-danger",
             null => "btn-outline-secondary"
-        };
-
-        private ScoringType MapPhase(ScoringPhase phase) => isPractice ? ScoringType.Practicing : phase switch
-        {
-            ScoringPhase.SortSheets => ScoringType.Sorting,
-
-            ScoringPhase.Scoring => ScoringType.Scoring,
-
-            ScoringPhase.Overview => ScoringType.Reviewing,
-
-            _ => ScoringType.Idle
         };
 
         private void ChangeScorerId()
@@ -423,6 +412,17 @@ namespace PubQuizMaster.Web.Pages.Event
                 ReportProgress();
             }
         }
+
+        private ScoringType MapPhase(ScoringPhase phase) => isPractice ? ScoringType.Practicing : phase switch
+        {
+            ScoringPhase.SortSheets => ScoringType.Sorting,
+
+            ScoringPhase.Scoring => ScoringType.Scoring,
+
+            ScoringPhase.Overview => ScoringType.Reviewing,
+
+            _ => ScoringType.Idle
+        };
 
         private void NavigateNext()
         {

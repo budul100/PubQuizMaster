@@ -112,6 +112,21 @@ namespace PubQuizMaster.Web.Components.Event
             SelectContentRound(int.TryParse(e.Value?.ToString(), out var position) ? position : null);
         }
 
+        /// <summary>
+        /// Whether the stations of the night are still the ones of the given round.
+        /// Nights from before stations existed have none and count as unchanged.
+        /// </summary>
+        private bool HasSameStations(Round round)
+        {
+            if (Quiz == null || Quiz.Stations.Count == 0) return true;
+
+            var stationIds = Quiz.Stations
+                .Select(s => s.ScorerId)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            return stationIds.SetEquals(round.Assignments.Select(a => a.ScorerId));
+        }
+
         private void InitializeRoundDefaults()
         {
             if (Quiz == null) return;
@@ -153,21 +168,6 @@ namespace PubQuizMaster.Web.Components.Event
             {
                 StartFromStations();
             }
-        }
-
-        /// <summary>
-        /// Whether the stations of the night are still the ones of the given round.
-        /// Nights from before stations existed have none and count as unchanged.
-        /// </summary>
-        private bool HasSameStations(Round round)
-        {
-            if (Quiz == null || Quiz.Stations.Count == 0) return true;
-
-            var stationIds = Quiz.Stations
-                .Select(s => s.ScorerId)
-                .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-            return stationIds.SetEquals(round.Assignments.Select(a => a.ScorerId));
         }
 
         /// <summary>

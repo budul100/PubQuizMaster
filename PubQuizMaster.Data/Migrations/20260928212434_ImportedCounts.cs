@@ -7,6 +7,20 @@ namespace PubQuizMaster.Data.Migrations
     /// <inheritdoc />
     public partial class ImportedCounts : Migration
     {
+        #region Protected Methods
+
+        /// <inheritdoc />
+        protected override void Down(MigrationBuilder migrationBuilder)
+        {
+            migrationBuilder.DropColumn(
+                name: "ImportedQuestionCount",
+                table: "Quizzes");
+
+            migrationBuilder.DropColumn(
+                name: "ImportedRoundCount",
+                table: "Quizzes");
+        }
+
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
@@ -23,16 +37,6 @@ namespace PubQuizMaster.Data.Migrations
                 nullable: true);
         }
 
-        /// <inheritdoc />
-        protected override void Down(MigrationBuilder migrationBuilder)
-        {
-            migrationBuilder.DropColumn(
-                name: "ImportedQuestionCount",
-                table: "Quizzes");
-
-            migrationBuilder.DropColumn(
-                name: "ImportedRoundCount",
-                table: "Quizzes");
-        }
+        #endregion Protected Methods
     }
 }

@@ -334,6 +334,19 @@ namespace PubQuizMaster.Services.Event
             return new MatrixData(round, teams, priorScores);
         }
 
+        public async Task<Core.Models.Event.Quiz?> GetQuizAsync(Guid quizId, CancellationToken ct = default)
+        {
+            await using var db = await dbFactory.CreateDbContextAsync(ct);
+
+            // Legacy nights consist of their imported results only
+            var quiz = await WithFullGraph(db.Quizzes)
+                .Include(q => q.Results)
+                    .ThenInclude(r => r.Team)
+                .FirstOrDefaultAsync(q => q.Id == quizId, ct);
+
+            return SortRounds(quiz);
+        }
+
         /// <summary>
         /// Cheap change indicator of a quiz night. The detail page reloads the full graph
         /// only when this differs from the last load. Null if the quiz night does not exist.
@@ -362,19 +375,6 @@ namespace PubQuizMaster.Services.Event
                     q.Rounds.SelectMany(r => r.Answers).Count(),
                     q.Rounds.SelectMany(r => r.Answers).Max(a => (DateTime?)a.RecordedAt)))
                 .FirstOrDefaultAsync(ct);
-        }
-
-        public async Task<Core.Models.Event.Quiz?> GetQuizAsync(Guid quizId, CancellationToken ct = default)
-        {
-            await using var db = await dbFactory.CreateDbContextAsync(ct);
-
-            // Legacy nights consist of their imported results only
-            var quiz = await WithFullGraph(db.Quizzes)
-                .Include(q => q.Results)
-                    .ThenInclude(r => r.Team)
-                .FirstOrDefaultAsync(q => q.Id == quizId, ct);
-
-            return SortRounds(quiz);
         }
 
         /// <summary>
@@ -722,6 +722,23 @@ namespace PubQuizMaster.Services.Event
         }
 
         /// <summary>
+        /// Resets IsFinal on all rounds of the quiz except the given one. Only one final round per quiz.
+        /// Changes are tracked; the caller saves them together with its own changes.
+        /// </summary>
+        private static async Task ClearOtherFinalRoundsAsync(AppDbContext db, Guid quizId, Guid? exceptRoundId,
+            CancellationToken ct)
+        {
+            var others = await db.Rounds
+                .Where(r => r.QuizId == quizId && r.IsFinal && r.Id != exceptRoundId)
+                .ToArrayAsync(ct);
+
+            foreach (var other in others)
+            {
+                other.IsFinal = false;
+            }
+        }
+
+        /// <summary>
         /// Deletes teams that nothing refers to anymore, e.g. teams created for a night they never played.
         /// Call after the participations were removed and saved.
         /// </summary>
@@ -830,6 +847,14 @@ namespace PubQuizMaster.Services.Event
                 Teams: [.. teams.OrderBy(t => t.Name, TeamNameComparer.Instance)]);
         }
 
+        /// <summary>Team ids in sheet order, i.e. alphabetical by team name.</summary>
+        private static List<Guid> OrderTeamIds(IEnumerable<Guid> teamIds, IReadOnlyDictionary<Guid, string> teamNames)
+        {
+            return [.. teamIds
+                .Distinct()
+                .OrderBy(id => teamNames.GetValueOrDefault(id, string.Empty), TeamNameComparer.Instance)];
+        }
+
         /// <summary>
         /// Removes the participants that are not checked in. Tracked, the caller saves.
         /// Returns their team ids for the orphan cleanup after saving.
@@ -843,31 +868,6 @@ namespace PubQuizMaster.Services.Event
             db.Participants.RemoveRange(absent);
 
             return [.. absent.Select(p => p.TeamId)];
-        }
-
-        /// <summary>
-        /// Resets IsFinal on all rounds of the quiz except the given one. Only one final round per quiz.
-        /// Changes are tracked; the caller saves them together with its own changes.
-        /// </summary>
-        private static async Task ClearOtherFinalRoundsAsync(AppDbContext db, Guid quizId, Guid? exceptRoundId,
-            CancellationToken ct)
-        {
-            var others = await db.Rounds
-                .Where(r => r.QuizId == quizId && r.IsFinal && r.Id != exceptRoundId)
-                .ToArrayAsync(ct);
-
-            foreach (var other in others)
-            {
-                other.IsFinal = false;
-            }
-        }
-
-        /// <summary>Team ids in sheet order, i.e. alphabetical by team name.</summary>
-        private static List<Guid> OrderTeamIds(IEnumerable<Guid> teamIds, IReadOnlyDictionary<Guid, string> teamNames)
-        {
-            return [.. teamIds
-                .Distinct()
-                .OrderBy(id => teamNames.GetValueOrDefault(id, string.Empty), TeamNameComparer.Instance)];
         }
 
         private static async Task RetryOnAnswerCellConflictAsync(Func<Task> action)

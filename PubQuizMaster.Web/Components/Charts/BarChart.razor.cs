@@ -37,11 +37,11 @@ namespace PubQuizMaster.Web.Components.Charts
 
         [Parameter] public decimal? ReferenceValue { get; set; }
 
-        /// <summary>.NET format string for axis and values, e.g. "0%" or "0.#".</summary>
-        [Parameter] public string ValueFormat { get; set; } = "0.#";
-
         /// <summary>Prints the value above every bar. Only for a handful of bars.</summary>
         [Parameter] public bool ShowValues { get; set; } = true;
+
+        /// <summary>.NET format string for axis and values, e.g. "0%" or "0.#".</summary>
+        [Parameter] public string ValueFormat { get; set; } = "0.#";
 
         /// <summary>
         /// Width of the drawing in viewBox units. The chart always fills its container, a larger value

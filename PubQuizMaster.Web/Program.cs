@@ -1,3 +1,4 @@
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
@@ -9,7 +10,6 @@ using PubQuizMaster.Services.Import;
 using PubQuizMaster.Services.Standings;
 using PubQuizMaster.Web;
 using PubQuizMaster.Web.Helpers;
-using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 

@@ -58,9 +58,6 @@ namespace PubQuizMaster.Web.Components.Event
 
         #region Private Methods
 
-        private decimal? RateOf(Quiz quiz) => Difficulties
-            .FirstOrDefault(d => d.QuizId == quiz.Id)?.CorrectRate;
-
         private static string GetDefaultTitle(DateOnly date) => $"Pub Quiz ({date:dd.MM.yyyy})";
 
         private async Task CreateQuizNightAsync()
@@ -156,6 +153,9 @@ namespace PubQuizMaster.Web.Components.Event
             quizToDelete = quiz;
             showDeleteModal = true;
         }
+
+        private decimal? RateOf(Quiz quiz) => Difficulties
+            .FirstOrDefault(d => d.QuizId == quiz.Id)?.CorrectRate;
 
         #endregion Private Methods
     }

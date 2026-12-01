@@ -55,6 +55,12 @@ namespace PubQuizMaster.Web.Components.Charts
 
         #region Private Methods
 
+        private static double Y(decimal value, double plotHeight, decimal max)
+        {
+            var fraction = max > 0 ? (double)Math.Clamp(value / max, 0, 1) : 0;
+            return ChartLayout.Top + plotHeight * (1 - fraction);
+        }
+
         private string PolylinePoints(ChartSeries series, double plotWidth, double plotHeight, decimal max)
         {
             var points = series.Values
@@ -70,12 +76,6 @@ namespace PubQuizMaster.Web.Components.Charts
         private double X(int index, double plotWidth) => Labels.Length == 1
             ? ChartLayout.Left + plotWidth / 2
             : ChartLayout.Left + plotWidth * index / (Labels.Length - 1);
-
-        private static double Y(decimal value, double plotHeight, decimal max)
-        {
-            var fraction = max > 0 ? (double)Math.Clamp(value / max, 0, 1) : 0;
-            return ChartLayout.Top + plotHeight * (1 - fraction);
-        }
 
         #endregion Private Methods
     }
