@@ -24,7 +24,7 @@ namespace PubQuizMaster.Web.Helpers
             options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
 
             // Defaults only trust loopback, the proxy runs in its own container
-            options.KnownNetworks.Clear();
+            options.KnownIPNetworks.Clear();
             options.KnownProxies.Clear();
 
             var networks = configuration.GetSection(KnownNetworksKey).Get<string[]>() ?? [];
@@ -39,9 +39,8 @@ namespace PubQuizMaster.Web.Helpers
 
             foreach (var cidr in networks)
             {
-                var network = System.Net.IPNetwork.Parse(cidr);
-                options.KnownNetworks.Add(
-                    new Microsoft.AspNetCore.HttpOverrides.IPNetwork(network.BaseAddress, network.PrefixLength));
+                // Qualified, because Microsoft.AspNetCore.HttpOverrides still ships an obsolete IPNetwork type
+                options.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(cidr));
             }
 
             foreach (var proxy in proxies)

@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/Additionals/">
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/Docker/">
+    <File Path="docker-compose.dev.yml" />
+    <File Path="docker-compose.yml" />
+    <File Path="Dockerfile" />
+  </Folder>
+  <Project Path="PubQuizMaster.Core/PubQuizMaster.Core.csproj" />
+  <Project Path="PubQuizMaster.Data/PubQuizMaster.Data.csproj" />
+  <Project Path="PubQuizMaster.Services/PubQuizMaster.Services.csproj" />
+  <Project Path="PubQuizMaster.Web/PubQuizMaster.Web.csproj" />
+  <Project Path="PubQuizMasterTests/PubQuizMasterTests.csproj" />
+</Solution>

@@ -1,8 +1,11 @@
 # PubQuizMaster
 
+[![License: MIT](https://img.shields.io/github/license/budul100/PubQuizMaster)](LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-10.0-512BD4)](https://dotnet.microsoft.com/)
+
 A self-hosted web application for running pub quiz nights: manage teams, hand out scoring stations to helpers, collect results live, and push the standings into your presentation deck between rounds.
 
-Built as a Blazor Server app on .NET 9 with PostgreSQL. It is designed for a single host who runs the night and an arbitrary number of scorers working on their own phones.
+Built as a Blazor Server app on .NET 10 with PostgreSQL. It is designed for a single host who runs the night and an arbitrary number of scorers working on their own phones.
 
 ## Features
 
@@ -24,11 +27,12 @@ Built as a Blazor Server app on .NET 9 with PostgreSQL. It is designed for a sin
 
 | Layer | Choice |
 |---|---|
-| Runtime | .NET 9, ASP.NET Core |
+| Runtime | .NET 10, ASP.NET Core |
 | UI | Blazor Server (interactive server rendering, SignalR), charts as plain SVG |
 | Data | PostgreSQL via EF Core (Npgsql), `IDbContextFactory` per operation |
 | Auth | Cookie authentication, single admin password, rate-limited login |
 | Documents | DocumentFormat.OpenXml (PPTX), ClosedXML (XLSX), QRCoder |
+| Tests | xUnit v3 on Microsoft.Testing.Platform |
 | Deployment | Docker image, ARM64 and AMD64 |
 
 ## Project layout
@@ -38,26 +42,31 @@ PubQuizMaster.Core       Models, records, enums, ranking and distribution logic 
 PubQuizMaster.Data       AppDbContext, EF Core migrations
 PubQuizMaster.Services   Quiz, station, scorer, team, leaderboard, statistics, import and export services
 PubQuizMaster.Web        Blazor Server UI, pages, components, security
+PubQuizMasterTests       xUnit v3 tests for Core and Services
 ```
 
 ## Running locally
 
-Requirements: .NET 9 SDK, Docker for the database.
+Requirements: .NET 10 SDK (version pinned in `global.json`), Docker for the database, `dotnet-ef` 10.x (`dotnet tool update --global dotnet-ef`).
 
-```bash
-# 1. Start PostgreSQL
+Start PostgreSQL:
+
+```
 docker compose -f docker-compose.dev.yml up -d
+```
 
-# 2. Configure secrets (the app refuses to start without an admin password)
+Configure secrets (the app refuses to start without an admin password):
+
+```
 cd PubQuizMaster.Web
-dotnet user-secrets set "ConnectionStrings:Default" \
-  "Host=localhost;Port=5434;Database=pubquizmaster;Username=pubquizmaster;Password=dev"
+dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5434;Database=pubquizmaster;Username=pubquizmaster;Password=dev"
 dotnet user-secrets set "Auth:AdminPassword" "dev"
+```
 
-# 3. Apply migrations
+Apply migrations and run:
+
+```
 dotnet ef database update -p ../PubQuizMaster.Data -s .
-
-# 4. Run
 dotnet run
 ```
 
@@ -82,15 +91,24 @@ The reverse proxy settings fail closed on purpose: trusting every sender would l
 
 The repository ships a multi-stage `Dockerfile` and a `docker-compose.yml` that runs the app next to a PostgreSQL container, with the database on an internal network and the web container attached to an external proxy network.
 
-```bash
+```
 docker compose up -d
 ```
 
-Prebuilt images are published to `ghcr.io/budul100/pubquizmaster`. A detailed walkthrough including reverse proxy configuration, WebSocket settings, and migration handling is in [DEPLOYMENT.md](DEPLOYMENT.md).
+Prebuilt images are published to `ghcr.io/budul100/pubquizmaster`.
 
 Behind a reverse proxy, make sure WebSocket upgrades are forwarded and read timeouts are generous. Blazor Server keeps a circuit open per browser tab, and an aggressive timeout drops scorers mid-round.
 
-The runtime image needs ICU (the default Debian based `aspnet` image has it): team names are sorted with German collation. Alpine or chiseled images without ICU fall back to invariant sorting.
+The runtime image needs ICU (the default Debian based `aspnet` image has it): team names are sorted with German collation. Alpine or chiseled images without ICU fall back to invariant sorting. A test in `PubQuizMasterTests` guards this.
+
+## Build and test
+
+```
+dotnet build
+dotnet test
+```
+
+The tests run on Microsoft.Testing.Platform, configured in `global.json`. Package versions are managed centrally in `Directory.Packages.props`, shared project settings live in `Directory.Build.props`.
 
 ## Notes
 

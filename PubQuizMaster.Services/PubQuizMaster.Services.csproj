@@ -1,21 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-	<PropertyGroup>
-		<TargetFramework>net9.0</TargetFramework>
-		<ImplicitUsings>enable</ImplicitUsings>
-		<Nullable>enable</Nullable>
-		<UserSecretsId>9e455a7e-6ab8-4c6d-abf7-be1429c63ee2</UserSecretsId>
-	</PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="ClosedXML" />
+    <PackageReference Include="DocumentFormat.OpenXml" />
+    <PackageReference Include="QRCoder" />
+  </ItemGroup>
 
-	<ItemGroup>
-		<PackageReference Include="ClosedXML" />
-		<PackageReference Include="DocumentFormat.OpenXml" />
-		<PackageReference Include="QRCoder" />
-	</ItemGroup>
-
-	<ItemGroup>
-		<ProjectReference Include="..\PubQuizMaster.Core\PubQuizMaster.Core.csproj" />
-		<ProjectReference Include="..\PubQuizMaster.Data\PubQuizMaster.Data.csproj" />
-	</ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PubQuizMaster.Core\PubQuizMaster.Core.csproj" />
+    <ProjectReference Include="..\PubQuizMaster.Data\PubQuizMaster.Data.csproj" />
+  </ItemGroup>
 
 </Project>
