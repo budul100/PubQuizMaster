@@ -1,9 +1,9 @@
 using PubQuizMaster.Core.Extensions;
 using PubQuizMaster.Core.Models.Event;
-using PubQuizMasterTests.Commons;
+using PubQuizMaster.Tests.Commons;
 using Xunit;
 
-namespace PubQuizMasterTests;
+namespace PubQuizMaster.Tests;
 
 public class CorrectRateTests
     : Base

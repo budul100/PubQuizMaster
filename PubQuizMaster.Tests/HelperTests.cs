@@ -1,8 +1,8 @@
 using PubQuizMaster.Core.Helpers;
-using PubQuizMasterTests.Commons;
+using PubQuizMaster.Tests.Commons;
 using Xunit;
 
-namespace PubQuizMasterTests;
+namespace PubQuizMaster.Tests;
 
 public class HelperTests
     : Base

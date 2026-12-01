@@ -1,8 +1,8 @@
 using System.Globalization;
-using PubQuizMasterTests.Commons;
+using PubQuizMaster.Tests.Commons;
 using Xunit;
 
-namespace PubQuizMasterTests;
+namespace PubQuizMaster.Tests;
 
 public class CultureTests
     : Base

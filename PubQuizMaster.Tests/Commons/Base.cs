@@ -1,6 +1,6 @@
 using Xunit;
 
-namespace PubQuizMasterTests.Commons;
+namespace PubQuizMaster.Tests.Commons;
 
 /// <summary>
 /// Shared base class for all test classes.

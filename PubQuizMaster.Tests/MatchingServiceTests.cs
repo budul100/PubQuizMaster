@@ -1,8 +1,8 @@
 using PubQuizMaster.Services.Standings;
-using PubQuizMasterTests.Commons;
+using PubQuizMaster.Tests.Commons;
 using Xunit;
 
-namespace PubQuizMasterTests;
+namespace PubQuizMaster.Tests;
 
 public class MatchingServiceTests
     : Base

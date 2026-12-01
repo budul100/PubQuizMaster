@@ -1,8 +1,8 @@
 using PubQuizMaster.Core.Extensions;
-using PubQuizMasterTests.Commons;
+using PubQuizMaster.Tests.Commons;
 using Xunit;
 
-namespace PubQuizMasterTests;
+namespace PubQuizMaster.Tests;
 
 public class TeamNameComparerTests
     : Base

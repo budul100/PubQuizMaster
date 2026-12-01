@@ -13,6 +13,6 @@
   <Project Path="PubQuizMaster.Core/PubQuizMaster.Core.csproj" />
   <Project Path="PubQuizMaster.Data/PubQuizMaster.Data.csproj" />
   <Project Path="PubQuizMaster.Services/PubQuizMaster.Services.csproj" />
+  <Project Path="PubQuizMaster.Tests/PubQuizMaster.Tests.csproj" />
   <Project Path="PubQuizMaster.Web/PubQuizMaster.Web.csproj" />
-  <Project Path="PubQuizMasterTests/PubQuizMasterTests.csproj" />
 </Solution>
