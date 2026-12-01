@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using PubQuizMaster.Core.Extensions;
+using PubQuizMaster.Core.Helpers;
 using PubQuizMaster.Core.Models.Event;
 using PubQuizMaster.Core.Records.Event;
 using PubQuizMaster.Web.Records;
@@ -13,6 +14,7 @@ namespace PubQuizMaster.Web.Pages.Event
         #region Private Fields
 
         private readonly Dictionary<(Guid TeamId, int QuestionIndex), bool> answersLookup = [];
+        private readonly CoalescingReload reloadGate = new(TimeSpan.FromSeconds(1));
         private readonly SemaphoreSlim saveLock = new(1, 1);
 
         private int[] columnSums = [];
@@ -39,6 +41,7 @@ namespace PubQuizMaster.Web.Pages.Event
         public void Dispose()
         {
             SessionService.OnAnswersChanged -= HandleAnswersChanged;
+            reloadGate.Dispose();
             saveLock.Dispose();
 
             GC.SuppressFinalize(this);
@@ -90,11 +93,12 @@ namespace PubQuizMaster.Web.Pages.Event
             // Our own save already updated the local state, reloading would only cause flicker
             if (saveLock.CurrentCount == 0) return;
 
-            _ = InvokeAsync(async () =>
+            // Every answer of every scorer raises this event, bursts are coalesced into one reload per second
+            _ = reloadGate.TriggerAsync(() => InvokeAsync(async () =>
             {
                 await LoadMatrixDataAsync(showSpinner: false);
                 StateHasChanged();
-            });
+            }));
         }
 
         private async Task HandleRenameKeyDownAsync(KeyboardEventArgs e)

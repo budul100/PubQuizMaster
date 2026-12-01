@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Components;
 using PubQuizMaster.Core.Enums;
 using PubQuizMaster.Core.Extensions;
+using PubQuizMaster.Core.Helpers;
 using PubQuizMaster.Core.Models.Event;
 using PubQuizMaster.Core.Models.Standings;
 using PubQuizMaster.Core.Records.Event;
@@ -21,6 +22,10 @@ namespace PubQuizMaster.Web.Pages.Event
         private const int FullReloadEveryTicks = 15;
 
         private readonly CancellationTokenSource cts = new();
+
+        // Bursts of scorer events are coalesced, the poll timer catches whatever a burst skips
+        private readonly CoalescingReload reloadGate = new(TimeSpan.FromSeconds(1));
+        private readonly CoalescingReload statusGate = new(TimeSpan.FromMilliseconds(500));
 
         private Round? activeRound;
         private decimal? averageRate;
@@ -104,6 +109,8 @@ namespace PubQuizMaster.Web.Pages.Event
             cts.Cancel();
             cts.Dispose();
             pollTimer?.Dispose();
+            reloadGate.Dispose();
+            statusGate.Dispose();
 
             GC.SuppressFinalize(this);
         }
@@ -362,7 +369,7 @@ namespace PubQuizMaster.Web.Pages.Event
             // Own notifications are followed by an explicit reload, see NotifyRoundChanged
             if (suppressOwnNotification) return;
 
-            _ = ReloadAsync();
+            _ = reloadGate.TriggerAsync(ReloadAsync);
         }
 
         private async Task HandleDeleteRoundConfirmedAsync()
@@ -444,7 +451,7 @@ namespace PubQuizMaster.Web.Pages.Event
 
         private void HandleStatusChanged()
         {
-            _ = InvokeAsync(StateHasChanged);
+            _ = statusGate.TriggerAsync(() => InvokeAsync(StateHasChanged));
         }
 
         private async Task HandleTeamChangedAsync()

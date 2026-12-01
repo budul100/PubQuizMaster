@@ -83,7 +83,7 @@ All settings can be supplied as environment variables using the standard double-
 | `ReverseProxy:Enabled` | no | Enables forwarded header processing. Set this when running behind nginx, Traefik, or a similar proxy. |
 | `ReverseProxy:KnownNetworks` | conditional | CIDR ranges of trusted proxies, e.g. the Docker network of your proxy. Required as soon as `ReverseProxy:Enabled` is true. |
 | `ReverseProxy:KnownProxies` | conditional | Individual proxy IP addresses, alternative to `KnownNetworks` |
-| `Export:MaxFileSizeMb` | no | Upload limit for presentation templates, defaults to 200 |
+| `Export:MaxFileSizeMb` | no | Upload limit for presentation templates, defaults to 50 |
 
 The reverse proxy settings fail closed on purpose: trusting every sender would let clients spoof `X-Forwarded-For` and bypass the login rate limiter.
 

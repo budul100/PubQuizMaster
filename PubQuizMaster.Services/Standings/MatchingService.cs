@@ -4,7 +4,7 @@ using PubQuizMaster.Core.Models.Standings;
 using PubQuizMaster.Core.Records.Standings;
 using PubQuizMaster.Data;
 
-namespace PubQuizMaster.Services
+namespace PubQuizMaster.Services.Standings
 {
     public partial class MatchingService(IDbContextFactory<AppDbContext> dbFactory)
     {
@@ -20,7 +20,10 @@ namespace PubQuizMaster.Services
 
         public static string Normalize(string name)
         {
-            if (string.IsNullOrWhiteSpace(name)) return string.Empty;
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                return string.Empty;
+            }
 
             var clean = PunctuationRegex().Replace(
                 input: name.Trim().ToLowerInvariant(),
@@ -35,7 +38,10 @@ namespace PubQuizMaster.Services
             double minThreshold = 0.70, int maxResults = 5, CancellationToken ct = default)
         {
             var normalizedCandidate = Normalize(candidateName);
-            if (string.IsNullOrEmpty(normalizedCandidate)) return [];
+            if (string.IsNullOrEmpty(normalizedCandidate))
+            {
+                return [];
+            }
 
             await using var db = await dbFactory.CreateDbContextAsync(ct);
 
@@ -86,12 +92,21 @@ namespace PubQuizMaster.Services
         /// </summary>
         private static double CalculateSimilarity(string source, string target)
         {
-            if (source == target) return 1.0;
-            if (source.Length == 0 || target.Length == 0) return 0.0;
+            if (source == target)
+            {
+                return 1.0;
+            }
+            if (source.Length == 0 || target.Length == 0)
+            {
+                return 0.0;
+            }
 
             var whole = LevenshteinSimilarity(source, target);
 
-            if (source.Length >= target.Length) return whole;
+            if (source.Length >= target.Length)
+            {
+                return whole;
+            }
 
             var prefix = LevenshteinSimilarity(source, target[..source.Length]) * PrefixWeight;
 
@@ -133,7 +148,7 @@ namespace PubQuizMaster.Services
             return 1.0 - ((double)distance / maxLength);
         }
 
-        [GeneratedRegex(@"[^\w\d\s]")]
+        [GeneratedRegex(@"[^\w\s]")]
         private static partial Regex PunctuationRegex();
 
         [GeneratedRegex(@"\s+")]

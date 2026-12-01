@@ -69,7 +69,7 @@ namespace PubQuizMaster.Web.Components.Event
             try
             {
                 // Defaults only, everything is edited on the detail page afterwards
-                var today = DateOnly.FromDateTime(DateTime.Today);
+                var today = PubQuizMaster.Core.Helpers.LocalClock.Today;
 
                 var created = await LiveQuizService.CreateQuizAsync(
                     title: GetDefaultTitle(today),
@@ -101,7 +101,7 @@ namespace PubQuizMaster.Web.Components.Event
                 var import = await ContentReader.ReadAsync(stream);
 
                 // Title and date come from the export, rounds are started one by one on the detail page
-                var date = import.Date ?? DateOnly.FromDateTime(DateTime.Today);
+                var date = import.Date ?? PubQuizMaster.Core.Helpers.LocalClock.Today;
                 var title = string.IsNullOrWhiteSpace(import.Title)
                     ? GetDefaultTitle(date)
                     : import.Title;

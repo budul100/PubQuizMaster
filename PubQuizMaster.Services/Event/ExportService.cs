@@ -741,7 +741,7 @@ namespace PubQuizMaster.Services.Event
         private static void SetShapeVisibility(SlidePart sp, string prefix, bool visible)
         {
             var shapes = sp.Slide?.Descendants<Shape>()
-                .Where(s => s.NonVisualShapeProperties?.NonVisualDrawingProperties?.Name?.Value?.StartsWith(prefix) == true)
+                .Where(s => s.NonVisualShapeProperties?.NonVisualDrawingProperties?.Name?.Value?.StartsWith(prefix, StringComparison.Ordinal) == true)
                 .ToArray() ?? [];
 
             foreach (var shape in shapes)

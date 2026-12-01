@@ -1,11 +1,11 @@
 using System.Globalization;
 using ClosedXML.Excel;
 using Microsoft.EntityFrameworkCore;
-using PubQuizMaster.Core.Enums;
 using PubQuizMaster.Core.Models.Event;
 using PubQuizMaster.Core.Models.Standings;
 using PubQuizMaster.Core.Records.Import;
 using PubQuizMaster.Data;
+using PubQuizMaster.Services.Standings;
 
 namespace PubQuizMaster.Services.Import
 {
@@ -35,9 +35,6 @@ namespace PubQuizMaster.Services.Import
                 ? workbook.Worksheets.First()
                 : workbook.Worksheet(worksheetName);
 
-            var warnings = new List<string>();
-            var quizzesCreated = 0;
-            var updatedQuizIds = new HashSet<Guid>();
             var teamsCreated = 0;
             var resultsCreated = 0;
             var resultsUpdated = 0;
@@ -53,11 +50,12 @@ namespace PubQuizMaster.Services.Import
             var (quizLookup, resultLookup) = await LoadLegacyQuizLookupsAsync(db, ct);
             var liveQuizKeys = await LoadLiveQuizKeysAsync(db, ct);
 
+            // Counters, quiz night lookup and warnings of this run
+            var run = new ImportRun(db, quizLookup);
+            var warnings = run.Warnings;
+
             // Guards against the same team appearing twice for one night within the file
             var processedEntries = new HashSet<(string QuizKey, string TeamKey)>();
-
-            // First question and round count per night in the file, later rows must agree
-            var fileCounts = new Dictionary<string, (int? Questions, int? Rounds)>();
 
             foreach (var row in worksheet.RowsUsed().Skip(1)) // Skip header row
             {
@@ -72,7 +70,10 @@ namespace PubQuizMaster.Services.Import
                 var questionsCell = row.Cell("G");
                 var roundsCell = row.Cell("H");
 
-                if (dateCell.IsEmpty() && teamCell.IsEmpty()) continue;
+                if (dateCell.IsEmpty() && teamCell.IsEmpty())
+                {
+                    continue;
+                }
 
                 // 1. Date
                 if (!TryParseDate(dateCell, out var quizDate))
@@ -116,8 +117,8 @@ namespace PubQuizMaster.Services.Import
                 if (string.IsNullOrEmpty(rawTeamName))
                 {
                     // Quiz night without results, kept in the list with its remark
-                    var emptyNight = GetOrCreateQuiz(quizKey, title, description, quizDate);
-                    ApplyCounts(emptyNight, quizKey, questionCount, roundCount, rowNumber);
+                    var emptyNight = run.GetOrCreateQuiz(quizKey, title, description, quizDate);
+                    run.ApplyCounts(emptyNight, quizKey, questionCount, roundCount, rowNumber);
 
                     if (!rankCell.IsEmpty() || !scoreCell.IsEmpty())
                     {
@@ -177,8 +178,8 @@ namespace PubQuizMaster.Services.Import
                     }
                 }
 
-                var quizNight = GetOrCreateQuiz(quizKey, title, description, quizDate);
-                ApplyCounts(quizNight, quizKey, questionCount, roundCount, rowNumber);
+                var quizNight = run.GetOrCreateQuiz(quizKey, title, description, quizDate);
+                run.ApplyCounts(quizNight, quizKey, questionCount, roundCount, rowNumber);
 
                 // 6. Create or update result
                 if (resultLookup.TryGetValue((quizNight.Id, team.Id), out var existing))
@@ -211,77 +212,14 @@ namespace PubQuizMaster.Services.Import
             await db.SaveChangesAsync(ct);
 
             return new ImportSummary(
-                QuizzesCreated: quizzesCreated,
-                QuizzesUpdated: updatedQuizIds.Count,
+                QuizzesCreated: run.QuizzesCreated,
+                QuizzesUpdated: run.QuizzesUpdated,
                 TeamsCreated: teamsCreated,
                 TeamsBackdated: backdatedTeamIds.Count,
                 ResultsCreated: resultsCreated,
                 ResultsUpdated: resultsUpdated,
                 ResultsUnchanged: resultsUnchanged,
                 Warnings: [.. warnings]);
-
-            // The first value per night in the file wins, the file overrides earlier imports
-            void ApplyCounts(Quiz quiz, string quizKey, int? questions, int? rounds, int rowNumber)
-            {
-                if (questions == null && rounds == null) return;
-
-                if (fileCounts.TryGetValue(quizKey, out var first))
-                {
-                    if (questions != null && first.Questions != null && questions != first.Questions
-                        || rounds != null && first.Rounds != null && rounds != first.Rounds)
-                    {
-                        warnings.Add($"Row {rowNumber}: Question or round count differs from an earlier row " +
-                            $"of '{quiz.Title}' on {quiz.Date:dd.MM.yyyy}. The earlier value is kept.");
-                    }
-
-                    questions = first.Questions ?? questions;
-                    rounds = first.Rounds ?? rounds;
-                }
-
-                fileCounts[quizKey] = (questions, rounds);
-
-                var isChanged = questions != null && quiz.ImportedQuestionCount != questions
-                    || rounds != null && quiz.ImportedRoundCount != rounds;
-
-                if (!isChanged) return;
-
-                quiz.ImportedQuestionCount = questions ?? quiz.ImportedQuestionCount;
-                quiz.ImportedRoundCount = rounds ?? quiz.ImportedRoundCount;
-
-                // Only existing nights count as updated, new ones are counted as created
-                if (db.Entry(quiz).State != EntityState.Added)
-                {
-                    updatedQuizIds.Add(quiz.Id);
-                }
-            }
-
-            Quiz GetOrCreateQuiz(string quizKey, string title, string? description, DateOnly date)
-            {
-                if (quizLookup.TryGetValue(quizKey, out var quiz))
-                {
-                    if (description != null && string.IsNullOrEmpty(quiz.Description))
-                    {
-                        quiz.Description = description;
-                    }
-
-                    return quiz;
-                }
-
-                quiz = new Quiz
-                {
-                    Title = title,
-                    Description = description,
-                    Date = date,
-                    Status = QuizStatus.Completed,
-                    IsLegacyImport = true
-                };
-
-                db.Quizzes.Add(quiz);
-                quizLookup[quizKey] = quiz;
-                quizzesCreated++;
-
-                return quiz;
-            }
         }
 
         #endregion Public Methods
@@ -355,7 +293,10 @@ namespace PubQuizMaster.Services.Import
         /// <summary>Positive whole number, null if the cell is empty or holds anything else.</summary>
         private static int? ParseCount(IXLCell cell)
         {
-            if (cell.IsEmpty()) return null;
+            if (cell.IsEmpty())
+            {
+                return null;
+            }
 
             int value;
 
@@ -363,7 +304,7 @@ namespace PubQuizMaster.Services.Import
             {
                 value = (int)Math.Round(cell.GetDouble());
             }
-            else if (!int.TryParse(cell.GetString().Trim(), out value))
+            else if (!int.TryParse(cell.GetString().Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out value))
             {
                 return null;
             }
@@ -373,14 +314,17 @@ namespace PubQuizMaster.Services.Import
 
         private static int? ParseRank(IXLCell cell)
         {
-            if (cell.IsEmpty()) return null;
+            if (cell.IsEmpty())
+            {
+                return null;
+            }
 
             if (cell.DataType == XLDataType.Number)
             {
                 return (int)Math.Round(cell.GetDouble());
             }
 
-            return int.TryParse(cell.GetString().Trim(), out var rank) ? rank : null;
+            return int.TryParse(cell.GetString().Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var rank) ? rank : null;
         }
 
         private static bool TryParseDate(IXLCell cell, out DateOnly date)
@@ -391,13 +335,20 @@ namespace PubQuizMaster.Services.Import
                 return true;
             }
 
-            return DateOnly.TryParse(cell.GetString().Trim(), out date);
+            // Text dates come from German sheets, the container culture is invariant and would not read them
+            var text = cell.GetString().Trim();
+
+            return DateOnly.TryParse(text, CultureInfo.GetCultureInfo("de-DE"), DateTimeStyles.None, out date)
+                || DateOnly.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out date);
         }
 
         private static bool TryParseScore(IXLCell cell, out decimal score)
         {
             score = 0m;
-            if (cell.IsEmpty()) return true;
+            if (cell.IsEmpty())
+            {
+                return true;
+            }
 
             if (cell.DataType == XLDataType.Number)
             {
@@ -418,4 +369,3 @@ namespace PubQuizMaster.Services.Import
         #endregion Private Methods
     }
 }
-

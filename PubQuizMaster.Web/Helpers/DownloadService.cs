@@ -19,7 +19,7 @@ namespace PubQuizMaster.Web.Helpers
         #region Private Fields
 
         private const string AdjustedSuffix = "_adjusted";
-        private const long DefaultMaxFileSizeMb = 200;
+        private const long DefaultMaxFileSizeMb = 50;
         private const string MaxFileSizeKey = "Export:MaxFileSizeMb";
 
         private static readonly char[] invalidFileNameChars = ['\\', '/', ':', '*', '?', '"', '<', '>', '|'];

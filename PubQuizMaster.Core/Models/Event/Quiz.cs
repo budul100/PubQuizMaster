@@ -9,7 +9,7 @@ namespace PubQuizMaster.Core.Models.Event
 
         public Content.Quiz? Content { get; set; }
 
-        public DateOnly Date { get; set; } = DateOnly.FromDateTime(DateTime.Today);
+        public DateOnly Date { get; set; } = PubQuizMaster.Core.Helpers.LocalClock.Today;
 
         public string? Description { get; set; }
 

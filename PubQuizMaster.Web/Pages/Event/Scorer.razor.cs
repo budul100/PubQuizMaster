@@ -211,13 +211,25 @@ namespace PubQuizMaster.Web.Pages.Event
             isLoading = true;
             currentScorerId = inputScorerId.Trim();
 
-            // Register before loading the assignment so the station shows as online
-            // even while it waits for the host to start a round.
-            isRegistered = true;
-            StartHeartbeat();
-
             try
             {
+                // Reject unknown IDs first, a registered station would show up on the host dashboards
+                var state = await LiveQuizService.GetStateAsync(currentScorerId);
+                var isKnownStation = state.Preview != null
+                    || (state.Round != null && state.Assignment != null);
+
+                if (!isKnownStation)
+                {
+                    errorMessage = "Unknown Scorer ID. Please check the code and try again.";
+                    currentPhase = ScoringPhase.Connect;
+                    return;
+                }
+
+                // Register before loading the assignment so the station shows as online
+                // even while it waits for the host to start a round.
+                isRegistered = true;
+                StartHeartbeat();
+
                 await LoadAssignmentAsync();
             }
             catch (Exception ex)

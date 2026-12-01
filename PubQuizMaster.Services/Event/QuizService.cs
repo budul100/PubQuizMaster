@@ -213,12 +213,11 @@ namespace PubQuizMaster.Services.Event
         {
             await using var db = await dbFactory.CreateDbContextAsync(ct);
 
-            var round = await db.Rounds
-                .Include(r => r.Answers)
-                .FirstOrDefaultAsync(r => r.Id == roundId, ct)
+            var round = await db.Rounds.FirstOrDefaultAsync(r => r.Id == roundId, ct)
                 ?? throw new InvalidOperationException("Round not found.");
 
-            if (round.Answers.Count > 0)
+            // Existence check, the answers themselves are not needed
+            if (await db.Answers.AnyAsync(a => a.RoundId == roundId, ct))
             {
                 throw new InvalidOperationException("Cannot delete a round with recorded answers.");
             }
@@ -821,10 +820,13 @@ namespace PubQuizMaster.Services.Event
                         .ToArray())
                     .ToArray();
 
-                var index = Array.FindIndex(stations, a => a.ScorerId == scorerId);
+                var index = Array.FindIndex(
+                    stations,
+                    a => string.Equals(a.ScorerId, scorerId, StringComparison.OrdinalIgnoreCase));
                 var assignedIds = stations.SelectMany(a => a.TeamIds).ToHashSet();
 
-                teams = [.. activeTeams.Where(t => stations[index].TeamIds.Contains(t.Id)
+                // Index -1: the station is not part of the last round, nothing to preview
+                teams = index < 0 ? Array.Empty<Team>() : [.. activeTeams.Where(t => stations[index].TeamIds.Contains(t.Id)
                     || (!assignedIds.Contains(t.Id)
                         && TeamDistribution.FindStation(stationNames, t.Name) == index))];
             }

@@ -1,6 +1,7 @@
+using PubQuizMaster.Core.Models.Event;
 using PubQuizMaster.Core.Records.Event;
 
-namespace PubQuizMaster.Core.Models.Event
+namespace PubQuizMaster.Services.Event
 {
     /// <summary>
     /// Collects template problems while ExportService fills a presentation.
