@@ -826,9 +826,10 @@ namespace PubQuizMaster.Services.Event
                 var assignedIds = stations.SelectMany(a => a.TeamIds).ToHashSet();
 
                 // Index -1: the station is not part of the last round, nothing to preview
-                teams = index < 0 ? Array.Empty<Team>() : [.. activeTeams.Where(t => stations[index].TeamIds.Contains(t.Id)
-                    || (!assignedIds.Contains(t.Id)
-                        && TeamDistribution.FindStation(stationNames, t.Name) == index))];
+                teams = index >= 0
+                    ? [.. activeTeams.Where(t => stations[index].TeamIds.Contains(t.Id)
+                        || (!assignedIds.Contains(t.Id) && TeamDistribution.FindStation(stationNames, t.Name) == index))]
+                    : [];
             }
             else
             {

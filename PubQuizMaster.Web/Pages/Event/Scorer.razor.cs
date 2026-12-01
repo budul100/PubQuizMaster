@@ -303,7 +303,9 @@ namespace PubQuizMaster.Web.Pages.Event
             }
             else if (currentPhase == ScoringPhase.Overview)
             {
-                if (e.Key == "Escape" || e.Key.ToLowerInvariant() == "b")
+                if (e.Key == "Escape" || e.Key.Equals(
+                    value: "b",
+                    comparisonType: StringComparison.InvariantCultureIgnoreCase))
                 {
                     SetPhase(ScoringPhase.Scoring);
                 }

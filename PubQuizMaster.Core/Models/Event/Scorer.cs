@@ -16,7 +16,7 @@ namespace PubQuizMaster.Core.Models.Event
 
         public string ScorerId { get; set; } = string.Empty;
 
-        public List<Guid> TeamIds { get; set; } = new();
+        public List<Guid> TeamIds { get; set; } = [];
 
         #endregion Public Properties
     }

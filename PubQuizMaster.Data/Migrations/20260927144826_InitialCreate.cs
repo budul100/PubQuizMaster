@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore.Migrations;
 
@@ -196,7 +196,7 @@ namespace PubQuizMaster.Data.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_Answers_RoundId_TeamId_QuestionIndex",
                 table: "Answers",
-                columns: new[] { "RoundId", "TeamId", "QuestionIndex" },
+                columns: ["RoundId", "TeamId", "QuestionIndex"],
                 unique: true);
 
             migrationBuilder.CreateIndex(
@@ -207,7 +207,7 @@ namespace PubQuizMaster.Data.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_Quizzes_SingleActive",
                 table: "Quizzes",
-                columns: new[] { "IsCompleted", "IsLegacyImport" },
+                columns: ["IsCompleted", "IsLegacyImport"],
                 unique: true,
                 filter: "\"IsCompleted\" = false AND \"IsLegacyImport\" = false");
 
@@ -224,7 +224,7 @@ namespace PubQuizMaster.Data.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_Scores_QuizId_TeamId",
                 table: "Scores",
-                columns: new[] { "QuizId", "TeamId" },
+                columns: ["QuizId", "TeamId"],
                 unique: true);
 
             migrationBuilder.CreateIndex(

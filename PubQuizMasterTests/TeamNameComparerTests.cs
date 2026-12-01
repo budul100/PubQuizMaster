@@ -7,13 +7,18 @@ namespace PubQuizMasterTests;
 public class TeamNameComparerTests
     : Base
 {
+    #region Private Fields
+
+    private static readonly string[] sourceArray = ["Zebra", "Ärzte", "Anna"];
+
+    #endregion Private Fields
+
     #region Public Methods
 
     [Fact]
     public void Compare_Umlaut_SortsLikeBaseLetter()
     {
-        var sorted = new[] { "Zebra", "Ärzte", "Anna" }
-            .OrderBy(n => n, TeamNameComparer.Instance)
+        var sorted = sourceArray.OrderBy(n => n, TeamNameComparer.Instance)
             .ToArray();
 
         Assert.Equal(["Anna", "Ärzte", "Zebra"], sorted);

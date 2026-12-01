@@ -683,13 +683,10 @@ namespace PubQuizMaster.Services.Event
                 .Select(s => s.NonVisualShapeProperties?.NonVisualDrawingProperties)
                 .FirstOrDefault(p => p?.Name?.Value == name);
 
-            if (properties != null)
-            {
-                // Removing the attribute is the default state "visible", only hiding writes it
-                properties.Hidden = visible
-                    ? null
-                    : true;
-            }
+            // Removing the attribute is the default state "visible", only hiding writes it
+            properties?.Hidden = visible
+                ? null
+                : true;
         }
 
         private static void SetShapeText(SlidePart sp, string slideName, string shapeName, string text,

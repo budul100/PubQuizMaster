@@ -264,7 +264,7 @@ namespace PubQuizMaster.Web.Pages.Event
             }
 
             var targetRound = activeRound ?? quiz.Rounds.LastOrDefault();
-            var targetRoundTeamIds = targetRound?.GetTeamIds() ?? Array.Empty<Guid>();
+            var targetRoundTeamIds = targetRound?.GetTeamIds() ?? [];
 
             var allQuizAnswers = quiz.Rounds.SelectMany(r => r.Answers).ToArray();
 

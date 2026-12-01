@@ -43,7 +43,7 @@ public class TeamDistributionTests
     [Fact]
     public void Split_FewerItemsThanStations_LeavesTrailingStationsEmpty()
     {
-        var blocks = TeamDistribution.Split(new[] { "A", "B" }, name: n => n, stationCount: 3);
+        var blocks = TeamDistribution.Split(["A", "B"], name: n => n, stationCount: 3);
 
         Assert.Equal([1, 1, 0], blocks.Select(b => b.Length));
     }
@@ -65,7 +65,7 @@ public class TeamDistributionTests
     public void Split_ZeroStations_Throws()
     {
         Assert.Throws<ArgumentOutOfRangeException>(
-            () => TeamDistribution.Split(new[] { "A" }, name: n => n, stationCount: 0));
+            () => TeamDistribution.Split(["A"], name: n => n, stationCount: 0));
     }
 
     #endregion Public Methods

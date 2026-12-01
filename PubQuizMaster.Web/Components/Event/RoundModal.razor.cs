@@ -52,7 +52,7 @@ namespace PubQuizMaster.Web.Components.Event
             .ToArray() ?? [];
 
         private Dictionary<Guid, string> TeamNames => Quiz?.ParticipatingTeams
-            .ToDictionary(p => p.TeamId, p => p.Team.Name) ?? new();
+            .ToDictionary(p => p.TeamId, p => p.Team.Name) ?? [];
 
         #endregion Private Properties
 

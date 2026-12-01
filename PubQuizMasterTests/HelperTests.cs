@@ -24,13 +24,13 @@ public class HelperTests
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         using var reload = new CoalescingReload(TimeSpan.FromMilliseconds(10));
 
-        Func<Task> work = async () =>
+        async Task work()
         {
             if (Interlocked.Increment(ref count) == 1)
             {
                 await release.Task;
             }
-        };
+        }
 
         var first = reload.TriggerAsync(work);
 

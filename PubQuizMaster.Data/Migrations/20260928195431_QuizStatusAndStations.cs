@@ -40,7 +40,7 @@ namespace PubQuizMaster.Data.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_Quizzes_SingleActive",
                 table: "Quizzes",
-                columns: new[] { "IsCompleted", "IsLegacyImport" },
+                columns: ["IsCompleted", "IsLegacyImport"],
                 unique: true,
                 filter: "\"IsCompleted\" = false AND \"IsLegacyImport\" = false");
         }
@@ -94,7 +94,7 @@ namespace PubQuizMaster.Data.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_ScorerStations_QuizId_ScorerId",
                 table: "ScorerStations",
-                columns: new[] { "QuizId", "ScorerId" },
+                columns: ["QuizId", "ScorerId"],
                 unique: true);
 
             migrationBuilder.CreateIndex(
