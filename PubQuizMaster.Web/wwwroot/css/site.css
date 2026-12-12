@@ -291,8 +291,7 @@ main {
     white-space: nowrap;
 }
 
-/* Matrix styles, moved here from the component-level <style> block in Matrix.razor.
-   Scoped CSS is not an option: PubQuizMaster.Web.styles.css is not linked in _Host.cshtml. */
+/* Matrix styles, moved here from the component-level <style> block in Matrix.razor. */
 
 .matrix-table th,
 .matrix-table td {
@@ -306,4 +305,16 @@ main {
 
 .matrix-cell:hover {
     background-color: #f1f5f9;
+}
+
+/* ==========================================================================
+   Phones: the top row is kept for the search box only.
+   max-width 640.98px = everything narrower than the 641px breakpoint.
+   !important is needed because Bootstrap's .d-flex uses it as well.
+   ========================================================================== */
+@media (max-width: 640.98px) {
+    .page-title,
+    .status-badges {
+        display: none !important;
+    }
 }

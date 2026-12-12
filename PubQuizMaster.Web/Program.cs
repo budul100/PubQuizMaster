@@ -7,6 +7,7 @@ using PubQuizMaster.Services;
 using PubQuizMaster.Services.Common;
 using PubQuizMaster.Services.Event;
 using PubQuizMaster.Services.Import;
+using PubQuizMaster.Services.Search;
 using PubQuizMaster.Services.Standings;
 using PubQuizMaster.Web;
 using PubQuizMaster.Web.Helpers;
@@ -88,6 +89,7 @@ builder.Services.AddScoped<MatchingService>();
 builder.Services.AddScoped<LeaderboardService>();
 builder.Services.AddScoped<QuizService>();
 builder.Services.AddScoped<QuizStatsService>();
+builder.Services.AddScoped<SearchService>();
 builder.Services.AddScoped<StationService>();
 builder.Services.AddScoped<TeamService>();
 

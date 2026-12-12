@@ -12,3 +12,15 @@ window.downloadFileFromStream = async (fileName, contentType, contentStreamRefer
 
     URL.revokeObjectURL(url);
 };
+
+// Ctrl+K (Cmd+K on macOS) jumps to the global search box.
+document.addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        const search = document.getElementById("global-search");
+        if (search) {
+            e.preventDefault();
+            search.focus();
+            search.select();
+        }
+    }
+});

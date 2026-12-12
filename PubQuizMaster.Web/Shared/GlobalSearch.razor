@@ -1,0 +1,15 @@
+<div class="global-search d-flex gap-1">
+    <UnidirectionalInput @ref="input"
+                         id="global-search"
+                         Placeholder="Search everything (Ctrl+K)"
+                         Value="@text"
+                         ValueChanged="OnTextChanged"
+                         OnKeyDown="OnKeyDownAsync" />
+    <button class="btn btn-outline-secondary btn-sm flex-shrink-0"
+            type="button"
+            title="Search"
+            aria-label="Search"
+            @onclick="SearchAsync">
+        <span class="mif-search" aria-hidden="true"></span>
+    </button>
+</div>

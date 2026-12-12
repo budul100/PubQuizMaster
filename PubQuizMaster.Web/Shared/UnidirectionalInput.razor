@@ -1,0 +1,21 @@
+<div class="unidirectional-input-wrapper">
+    <input @ref="inputRef"
+           class="form-control form-control-sm"
+           placeholder="@Placeholder"
+           value="@localValue"
+           @onfocus="HandleFocus"
+           @oninput="HandleInputAsync"
+           @onblur="HandleBlurAsync"
+           @onkeydown="HandleKeyDownAsync"
+           @attributes="AdditionalAttributes" />
+
+    @* Always rendered and hidden by CSS, the component does not render while the field has the focus *@
+    <button class="unidirectional-input-clear-btn"
+            type="button"
+            tabindex="-1"
+            title="Clear"
+            aria-label="Clear"
+            @onclick="ClearAsync">
+        &times;
+    </button>
+</div>

@@ -12,10 +12,11 @@
     <main>
         <div class="top-row px-4 d-flex justify-content-between align-items-center gap-3">
             @* Filled by each page via <SectionContent SectionName="@Constants.PageTitle"> *@
-            <span class="fw-semibold text-truncate">
+            <span class="page-title fw-semibold text-truncate">
                 <SectionOutlet SectionName="@Constants.PageTitle" />
             </span>
-            <div class="d-flex gap-2 align-items-center flex-shrink-0">
+            <GlobalSearch />
+            <div class="status-badges d-flex gap-2 align-items-center flex-shrink-0">
                 <HeaderStatus />
             </div>
         </div>
