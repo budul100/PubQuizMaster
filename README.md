@@ -110,6 +110,8 @@ dotnet build
 dotnet test
 ```
 
+The service tests start a PostgreSQL container via Testcontainers, so Docker must be running.
+
 The tests run on Microsoft.Testing.Platform, configured in `global.json`. Package versions are managed centrally in `Directory.Packages.props`, shared project settings live in `Directory.Build.props`.
 
 ## Notes
