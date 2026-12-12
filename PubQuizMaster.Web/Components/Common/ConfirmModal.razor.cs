@@ -1,37 +1,36 @@
 using Microsoft.AspNetCore.Components;
 
-namespace PubQuizMaster.Web.Components.Common
+namespace PubQuizMaster.Web.Components.Common;
+
+public sealed partial class ConfirmModal
 {
-    public partial class ConfirmModal
-    {
-        #region Public Properties
+    #region Public Properties
 
-        [Parameter] public string CancelText { get; set; } = "Cancel";
+    [Parameter] public string CancelText { get; set; } = "Cancel";
 
-        [Parameter] public string ConfirmButtonClass { get; set; } = "btn-danger";
+    [Parameter] public string ConfirmButtonClass { get; set; } = "btn-danger";
 
-        [Parameter] public string ConfirmText { get; set; } = "Delete";
+    [Parameter] public string ConfirmText { get; set; } = "Delete";
 
-        [Parameter] public string HeaderClass { get; set; } = "bg-danger";
+    [Parameter] public string HeaderClass { get; set; } = "bg-danger";
 
-        [Parameter] public bool IsOpen { get; set; }
+    [Parameter] public bool IsOpen { get; set; }
 
-        [Parameter] public string Message { get; set; } = "Are you sure you want to proceed?";
+    [Parameter] public string Message { get; set; } = "Are you sure you want to proceed?";
 
-        [Parameter] public EventCallback OnCanceled { get; set; }
+    [Parameter] public EventCallback OnCanceled { get; set; }
 
-        [Parameter] public EventCallback OnConfirmed { get; set; }
+    [Parameter] public EventCallback OnConfirmed { get; set; }
 
-        [Parameter] public string Title { get; set; } = "Confirm Action";
+    [Parameter] public string Title { get; set; } = "Confirm Action";
 
-        #endregion Public Properties
+    #endregion Public Properties
 
-        #region Private Methods
+    #region Private Methods
 
-        private async Task Cancel() => await OnCanceled.InvokeAsync();
+    private async Task Cancel() => await OnCanceled.InvokeAsync();
 
-        private async Task Confirm() => await OnConfirmed.InvokeAsync();
+    private async Task Confirm() => await OnConfirmed.InvokeAsync();
 
-        #endregion Private Methods
-    }
+    #endregion Private Methods
 }

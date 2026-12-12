@@ -4,7 +4,7 @@ using Xunit;
 
 namespace PubQuizMaster.Tests;
 
-public class CultureTests
+public sealed class CultureTests
     : Base
 {
     [Fact]

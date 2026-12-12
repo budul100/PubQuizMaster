@@ -1,25 +1,24 @@
-namespace PubQuizMaster.Core.Models.Standings
+namespace PubQuizMaster.Core.Models.Standings;
+
+public sealed class Team
 {
-    public class Team
-    {
-        #region Public Properties
+    #region Public Properties
 
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-        public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid Id { get; set; } = Guid.NewGuid();
 
-        /// <summary>
-        /// Whether the team is out of competition in the all-time standings (e.g. the bar team).
-        /// Independent of the per-night flag on the participant.
-        /// </summary>
-        public bool IsNonCompetitive { get; set; } = false;
+    /// <summary>
+    /// Whether the team is out of competition in the all-time standings (e.g. the bar team).
+    /// Independent of the per-night flag on the participant.
+    /// </summary>
+    public bool IsNonCompetitive { get; set; } = false;
 
-        public string Name { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
 
-        public string Normalized { get; set; } = string.Empty;
+    public string Normalized { get; set; } = string.Empty;
 
-        public List<Result> Results { get; set; } = [];
+    public List<Result> Results { get; set; } = [];
 
-        #endregion Public Properties
-    }
+    #endregion Public Properties
 }

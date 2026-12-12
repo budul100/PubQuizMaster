@@ -42,7 +42,7 @@ PubQuizMaster.Core       Models, records, enums, ranking and distribution logic 
 PubQuizMaster.Data       AppDbContext, EF Core migrations
 PubQuizMaster.Services   Quiz, station, scorer, team, leaderboard, statistics, import and export services
 PubQuizMaster.Web        Blazor Server UI, pages, components, security
-PubQuizMasterTests       xUnit v3 tests for Core and Services
+PubQuizMaster.Tests       xUnit v3 tests for Core and Services
 ```
 
 ## Running locally
@@ -99,7 +99,7 @@ Prebuilt images are published to `ghcr.io/budul100/pubquizmaster`.
 
 Behind a reverse proxy, make sure WebSocket upgrades are forwarded and read timeouts are generous. Blazor Server keeps a circuit open per browser tab, and an aggressive timeout drops scorers mid-round.
 
-The runtime image needs ICU (the default Debian based `aspnet` image has it): team names are sorted with German collation. Alpine or chiseled images without ICU fall back to invariant sorting. A test in `PubQuizMasterTests` guards this.
+The runtime image needs ICU (the default Debian based `aspnet` image has it): team names are sorted with German collation. Alpine or chiseled images without ICU fall back to invariant sorting. A test in `PubQuizMaster.Tests` guards this.
 
 ## Build and test
 

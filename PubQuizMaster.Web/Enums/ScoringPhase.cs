@@ -1,18 +1,17 @@
-namespace PubQuizMaster.Web.Enums
+namespace PubQuizMaster.Web.Enums;
+
+/// <summary>
+/// UI state of the scorer page. Mapped to ScoringType for the live status on the dashboard.
+/// </summary>
+public enum ScoringPhase
 {
-    /// <summary>
-    /// UI state of the scorer page. Mapped to ScorerPhase for the live status on the dashboard.
-    /// </summary>
-    public enum ScoringPhase
-    {
-        Connect,
+    Connect,
 
-        Waiting,
+    Waiting,
 
-        SortSheets,
+    SortSheets,
 
-        Scoring,
+    Scoring,
 
-        Overview
-    }
+    Overview
 }

@@ -1,9 +1,8 @@
-namespace PubQuizMaster.Core.Enums
-{
-    public enum PresentationType
-    {
-        Round,
+namespace PubQuizMaster.Core.Enums;
 
-        Final,
-    }
+public enum PresentationType
+{
+    Round,
+
+    Final,
 }

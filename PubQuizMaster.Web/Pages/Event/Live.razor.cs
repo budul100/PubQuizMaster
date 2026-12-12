@@ -1,20 +1,19 @@
-namespace PubQuizMaster.Web.Pages.Event
+namespace PubQuizMaster.Web.Pages.Event;
+
+/// <summary>
+/// Shortcut to the live quiz night, e.g. from the navigation or the header badge.
+/// Falls back to the overview when no night is live.
+/// </summary>
+public sealed partial class Live
 {
-    /// <summary>
-    /// Shortcut to the live quiz night, e.g. from the navigation or the header badge.
-    /// Falls back to the overview when no night is live.
-    /// </summary>
-    public partial class Live
+    #region Protected Methods
+
+    protected override async Task OnInitializedAsync()
     {
-        #region Protected Methods
+        var quizId = await QuizService.GetActiveQuizIdAsync();
 
-        protected override async Task OnInitializedAsync()
-        {
-            var quizId = await QuizService.GetActiveQuizIdAsync();
-
-            Nav.NavigateTo(quizId == null ? "/" : $"/quiz/{quizId}", replace: true);
-        }
-
-        #endregion Protected Methods
+        Nav.NavigateTo(quizId == null ? "/" : $"/quiz/{quizId}", replace: true);
     }
+
+    #endregion Protected Methods
 }

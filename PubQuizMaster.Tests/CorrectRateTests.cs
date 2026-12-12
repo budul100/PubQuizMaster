@@ -5,7 +5,7 @@ using Xunit;
 
 namespace PubQuizMaster.Tests;
 
-public class CorrectRateTests
+public sealed class CorrectRateTests
     : Base
 {
     #region Public Methods

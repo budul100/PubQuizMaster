@@ -245,23 +245,21 @@ main {
    Podium badges (Components/Common/RankBadge.razor)
    ========================================================================== */
 
-/* Das Badge selbst.
-   Bootstraps .badge bleibt auf dem Element und liefert Hintergrundfarbe,
-   Eckenradius und Textfarbe. Diese Klasse macht daraus nur eine kompaktere
-   Variante, damit das Badge auch in schmale Tabellenzellen passt
-   (#R und #T in der Matrix sind 56 px breit).
+/* The badge itself.
+   Bootstrap's .badge stays on the element and supplies background color, corner
+   radius and text color. This class only makes it more compact, so the badge
+   also fits into narrow table cells (#R and #T in the matrix are 56 px wide).
 
-   display: inline-flex  -> Pokal-Icon und Zahl liegen nebeneinander in einer
-                            Zeile, das Badge bleibt aber ein Inline-Element und
-                            laesst sich vom umgebenden text-center zentrieren.
-   align-items: center   -> Icon und Zahl stehen auf gleicher Hoehe, das Icon
-                            haengt sonst leicht nach unten.
-   gap                   -> Abstand zwischen Icon und Zahl, ersetzt ein
-                            Leerzeichen im Markup, das je nach Font unterschiedlich
-                            breit waere.
-   padding / font-size   -> deutlich kleiner als Bootstraps Standard-Badge.
-   line-height: 1        -> nimmt dem Badge die zusaetzliche Zeilenhoehe, sonst
-                            waechst die Tabellenzeile in der Hoehe. */
+   display: inline-flex  -> trophy icon and number sit side by side in one line,
+                            the badge stays an inline element and can be centered
+                            by the surrounding text-center.
+   align-items: center   -> icon and number share the same height, otherwise the
+                            icon hangs slightly low.
+   gap                   -> distance between icon and number, replaces a space in
+                            the markup whose width would depend on the font.
+   padding / font-size   -> clearly smaller than Bootstrap's default badge.
+   line-height: 1        -> removes the extra line height of the badge, otherwise
+                            the table row grows. */
 .pqm-rank-badge {
     display: inline-flex;
     align-items: center;
@@ -271,22 +269,20 @@ main {
     line-height: 1;
 }
 
-/* Wertzelle, die ein Badge neben ihrer Zahl traegt (Leaderboard, Teams-Liste).
+/* Value cell that carries a badge next to its number (leaderboard, team list).
    Markup: <td class="text-center">
-               <span class="pqm-rank-value"><RankBadge … /><span>42</span></span>
+               <span class="pqm-rank-value"><span>42</span><RankBadge … /></span>
            </td>
 
-   display: inline-flex     -> Badge und Wert bilden eine Einheit. Weil der
-                               Container inline bleibt, zentriert ihn das
-                               text-center der Zelle als Ganzes. Ein Block-Flex
-                               wuerde die Zentrierung der Zelle ignorieren.
-   justify-content: center  -> zentriert Badge und Wert zusaetzlich innerhalb des
-                               Containers, falls dieser jemals eine feste Breite
-                               bekommt.
-   align-items: center      -> gemeinsame vertikale Mittellinie von Badge und Zahl.
-   gap                      -> fester Abstand zwischen Badge und Wert.
-   white-space: nowrap      -> verhindert, dass der Wert bei schmaler Spalte unter
-                               das Badge umbricht. */
+   display: inline-flex     -> badge and value form one unit. Because the container
+                               stays inline, the text-center of the cell centers it
+                               as a whole. A block flex box would ignore that.
+   justify-content: center  -> also centers badge and value inside the container,
+                               should it ever get a fixed width.
+   align-items: center      -> common vertical center line of badge and number.
+   gap                      -> fixed distance between badge and value.
+   white-space: nowrap      -> keeps the value from wrapping below the badge in a
+                               narrow column. */
 .pqm-rank-value {
     display: inline-flex;
     align-items: center;

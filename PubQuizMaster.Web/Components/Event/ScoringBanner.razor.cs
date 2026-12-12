@@ -3,80 +3,79 @@ using PubQuizMaster.Core.Enums;
 using PubQuizMaster.Core.Models.Event;
 using PubQuizMaster.Core.Records.Event;
 
-namespace PubQuizMaster.Web.Components.Event
+namespace PubQuizMaster.Web.Components.Event;
+
+public sealed partial class ScoringBanner
 {
-    public partial class ScoringBanner
+    #region Private Fields
+
+    private Scorer? zoomAssignment;
+
+    #endregion Private Fields
+
+    #region Public Properties
+
+    [Parameter] public bool IsProcessing { get; set; }
+
+    [Parameter] public EventCallback OnFinalizeRound { get; set; }
+
+    // null!: set by the parent, see EditorRequired
+    [Parameter, EditorRequired] public Round Round { get; set; } = null!;
+
+    #endregion Public Properties
+
+    #region Private Properties
+
+    private string FinalizeTitle => !IsComplete
+        ? "Finalize Round (not all answers recorded or a station is still scoring)"
+        : "Finalize Round";
+
+    /// <summary>
+    /// Same rule as the confirmation on the dashboard: every answer recorded and
+    /// no station still sorting or scoring. Only colors the button, it never blocks.
+    /// </summary>
+    private bool IsComplete => Round.Answers.Count >= TeamCount * Round.Length
+        && !SessionService.IsScoringActive(
+            roundId: Round.Id,
+            scorerIds: Round.Assignments.Select(a => a.ScorerId));
+
+    /// <summary>Teams of the round, including late registrations without a scorer assignment.</summary>
+    private int TeamCount => Round.GetTeamIds().Length;
+
+    #endregion Private Properties
+
+    #region Private Methods
+
+    private string GetPositionText(ScorerStatus? status, Scorer assignment)
     {
-        #region Private Fields
-
-        private Scorer? zoomAssignment;
-
-        #endregion Private Fields
-
-        #region Public Properties
-
-        [Parameter] public bool IsProcessing { get; set; }
-
-        [Parameter] public EventCallback OnFinalizeRound { get; set; }
-
-        [Parameter, EditorRequired] public Round Round { get; set; } = null!;
-
-        #endregion Public Properties
-
-        #region Private Properties
-
-        private string FinalizeTitle => !IsComplete
-            ? "Finalize Round (not all answers recorded or a station is still scoring)"
-            : "Finalize Round";
-
-        /// <summary>
-        /// Same rule as the confirmation on the dashboard: every answer recorded and
-        /// no station still sorting or scoring. Only colors the button, it never blocks.
-        /// </summary>
-        private bool IsComplete => Round.Answers.Count >= TeamCount * Round.Length
-            && !SessionService.IsScoringActive(
-                roundId: Round.Id,
-                scorerIds: Round.Assignments.Select(a => a.ScorerId));
-
-        /// <summary>Teams of the round, including late registrations without a scorer assignment.</summary>
-        private int TeamCount => Round.GetTeamIds().Length;
-
-        #endregion Private Properties
-
-        #region Private Methods
-
-        private string GetPositionText(ScorerStatus? status, Scorer assignment)
+        if (status == null)
         {
-            if (status == null)
-            {
-                return "Not connected";
-            }
-
-            // Status still refers to a previous round: scorer has not picked up the new one yet
-            if (status.RoundId != Round.Id)
-            {
-                return "Waiting for round";
-            }
-
-            return status.Phase switch
-            {
-                ScoringType.Sorting => "Sorting sheets",
-
-                ScoringType.Scoring => $"Q {status.QuestionIndex + 1}/{Round.Length} \u00B7 Sheet {status.TeamIndex + 1}/{assignment.TeamIds.Count}",
-
-                ScoringType.Reviewing => "Reviewing overview",
-
-                _ => "Idle"
-            };
+            return "Not connected";
         }
 
-        private string GetScorerStationUrl(string scorerId)
+        // Status still refers to a previous round: scorer has not picked up the new one yet
+        if (status.RoundId != Round.Id)
         {
-            var baseUri = Nav.BaseUri.TrimEnd('/');
-            return $"{baseUri}/scorer/{Uri.EscapeDataString(scorerId)}";
+            return "Waiting for round";
         }
 
-        #endregion Private Methods
+        return status.Phase switch
+        {
+            ScoringType.Sorting => "Sorting sheets",
+
+            ScoringType.Scoring => $"Q {status.QuestionIndex + 1}/{Round.Length} \u00B7 Sheet {status.TeamIndex + 1}/{assignment.TeamIds.Count}",
+
+            ScoringType.Reviewing => "Reviewing overview",
+
+            _ => "Idle"
+        };
     }
-}
 
+    private string GetScorerStationUrl(string scorerId)
+    {
+        var baseUri = Nav.BaseUri.TrimEnd('/');
+        return $"{baseUri}/scorer/{Uri.EscapeDataString(scorerId)}";
+    }
+
+    #endregion Private Methods
+}

@@ -1,16 +1,15 @@
-namespace PubQuizMaster.Core.Enums
+namespace PubQuizMaster.Core.Enums;
+
+public enum ScoringType
 {
-    public enum ScoringType
-    {
-        Idle,
+    Idle,
 
-        Sorting,
+    Sorting,
 
-        Scoring,
+    Scoring,
 
-        Reviewing,
+    Reviewing,
 
-        /// <summary>Practice mode outside any round, nothing is recorded.</summary>
-        Practicing,
-    }
+    /// <summary>Practice mode outside any round, nothing is recorded.</summary>
+    Practicing,
 }

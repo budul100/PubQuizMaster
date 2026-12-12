@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+**/*.user
+**/appsettings.Development.json
+.git/
+.github/
+.vs/
+.env
+_Helpers/
+_Publish/

@@ -5,7 +5,7 @@ using Xunit;
 
 namespace PubQuizMaster.Tests;
 
-public class ScorerServiceTests
+public sealed class ScorerServiceTests
     : Base
 {
     #region Public Methods

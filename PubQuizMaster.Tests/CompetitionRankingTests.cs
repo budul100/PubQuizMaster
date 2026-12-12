@@ -4,7 +4,7 @@ using Xunit;
 
 namespace PubQuizMaster.Tests;
 
-public class CompetitionRankingTests
+public sealed class CompetitionRankingTests
     : Base
 {
     #region Public Methods

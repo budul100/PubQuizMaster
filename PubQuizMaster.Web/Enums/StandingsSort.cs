@@ -1,12 +1,11 @@
-namespace PubQuizMaster.Web.Enums
+namespace PubQuizMaster.Web.Enums;
+
+/// <summary>Ranking criterion of the standings. Always descending, higher is better.</summary>
+public enum StandingsSort
 {
-    /// <summary>Ranking criterion of the standings. Always descending, higher is better.</summary>
-    public enum StandingsSort
-    {
-        Total,
+    Total,
 
-        Average,
+    Average,
 
-        Quizzes,
-    }
+    Quizzes,
 }

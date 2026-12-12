@@ -4,7 +4,7 @@ using Xunit;
 
 namespace PubQuizMaster.Tests;
 
-public class TeamNameComparerTests
+public sealed class TeamNameComparerTests
     : Base
 {
     #region Private Fields

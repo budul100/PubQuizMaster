@@ -42,7 +42,7 @@
 <div class="card shadow-sm border-0">
     <div class="card-header pqm-card-header">
         <span class="pqm-card-title">
-            <span class="mif-calendar" aria-hidden="true"></span> Quizzes (@QuizNights.Count)
+            <span class="mif-calendar" aria-hidden="true"></span> Quizzes (@QuizNights.Length)
         </span>
         <div class="d-flex gap-2">
             @* A label, not a button: clicking it opens the file dialog of the hidden input.
@@ -87,7 +87,7 @@
                 </tr>
             </thead>
             <tbody>
-                @if (QuizNights.Count == 0)
+                @if (QuizNights.Length == 0)
                 {
                     <tr>
                         <td colspan="6" class="text-center py-4 text-muted">No quiz nights yet.</td>
