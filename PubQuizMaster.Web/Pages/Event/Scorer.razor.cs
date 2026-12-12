@@ -209,7 +209,10 @@ namespace PubQuizMaster.Web.Pages.Event
             }
 
             isLoading = true;
-            currentScorerId = inputScorerId.Trim();
+            // Tokens are lower case, phone keyboards like to capitalize the first letter
+            currentScorerId = inputScorerId
+                .Trim()
+                .ToLowerInvariant();
 
             try
             {
@@ -287,7 +290,7 @@ namespace PubQuizMaster.Web.Pages.Event
 
                     case "arrowright":
                     case "enter":
-                    case "space":
+                    case " ":
                         NavigateNext();
                         break;
 

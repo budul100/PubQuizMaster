@@ -103,6 +103,9 @@ namespace PubQuizMaster.Web.Pages.Standings
             // The merged team no longer exists, continue with the team it was merged into
             var target = teams.FirstOrDefault(t => t.Name == result.TargetName);
 
+            // Scorer pages show the team names
+            SessionService.NotifyRoundChanged();
+
             await LoadTeamsAsync();
 
             if (target != null)
@@ -119,6 +122,7 @@ namespace PubQuizMaster.Web.Pages.Standings
 
         private async Task HandleRenamedAsync(Team team)
         {
+            SessionService.NotifyRoundChanged();
             await LoadTeamsAsync();
             SelectTeamById(team.Id);
         }
@@ -141,6 +145,7 @@ namespace PubQuizMaster.Web.Pages.Standings
                     sourceTeamId: selectedTeam.Id,
                     targetTeamId: targetMergeTeamId);
 
+                SessionService.NotifyRoundChanged();
                 ToastService.ShowSuccess(FormatMergeResult(result));
 
                 var targetId = targetMergeTeamId;

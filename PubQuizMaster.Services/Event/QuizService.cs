@@ -544,6 +544,8 @@ namespace PubQuizMaster.Services.Event
                 .FirstOrDefaultAsync(p => p.QuizId == quizId && p.TeamId == teamId, ct)
                 ?? throw new InvalidOperationException("Team participation not found.");
 
+            var isReactivated = isActive && !participant.IsActive;
+
             participant.IsActive = isActive;
             participant.IsNonCompetitive = isNonCompetitive;
 
@@ -562,6 +564,14 @@ namespace PubQuizMaster.Services.Event
                         sc.TeamIds = [.. sc.TeamIds.Where(id => id != teamId)];
                     }
                 }
+            }
+            else if (isReactivated)
+            {
+                await AssignReactivatedTeamAsync(
+                    db: db,
+                    quizId: quizId,
+                    teamId: teamId,
+                    ct: ct);
             }
 
             await db.SaveChangesAsync(ct);
@@ -672,6 +682,29 @@ namespace PubQuizMaster.Services.Event
                 .Where(q => q.Status == QuizStatus.Live)
                 .OrderByDescending(q => q.Date)
                 .ThenByDescending(q => q.Id);
+        }
+
+        /// <summary>
+        /// A reactivated team joins the running round like a newly registered one. Changes are
+        /// tracked, the caller saves them.
+        /// </summary>
+        private static async Task AssignReactivatedTeamAsync(AppDbContext db, Guid quizId, Guid teamId,
+            CancellationToken ct)
+        {
+            var quiz = await db.Quizzes
+                .Include(q => q.ParticipatingTeams)
+                    .ThenInclude(pt => pt.Team)
+                .Include(q => q.Rounds)
+                    .ThenInclude(r => r.Assignments)
+                .AsSplitQuery()
+                .FirstAsync(q => q.Id == quizId, ct);
+
+            var participant = quiz.ParticipatingTeams.First(p => p.TeamId == teamId);
+
+            AssignToOpenRound(
+                quiz: quiz,
+                teamId: teamId,
+                teamName: participant.Team.Name);
         }
 
         /// <summary>

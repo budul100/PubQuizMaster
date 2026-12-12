@@ -56,15 +56,17 @@ namespace PubQuizMaster.Web.Shared
 
         protected override async Task OnInitializedAsync()
         {
+            // Set up before the first await: a Dispose during the load must find subscriptions and timer
+            if (RendererInfo.IsInteractive)
+            {
+                SessionService.OnRoundChanged += HandleRoundChanged;
+                SessionService.OnStatusChanged += HandleStatusChanged;
+
+                refreshTimer = new PeriodicTimer(RefreshInterval);
+                _ = RefreshLoopAsync();
+            }
+
             await LoadAsync();
-
-            if (!RendererInfo.IsInteractive) return;
-
-            SessionService.OnRoundChanged += HandleRoundChanged;
-            SessionService.OnStatusChanged += HandleStatusChanged;
-
-            refreshTimer = new PeriodicTimer(RefreshInterval);
-            _ = RefreshLoopAsync();
         }
 
         #endregion Protected Methods

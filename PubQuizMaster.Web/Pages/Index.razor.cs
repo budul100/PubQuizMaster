@@ -30,12 +30,14 @@ namespace PubQuizMaster.Web.Pages
 
         protected override async Task OnInitializedAsync()
         {
+            // Subscribed before the first await: a Dispose during the load must find the subscription.
+            // Activation, completion and round changes elsewhere move the live badge and the counts.
+            if (RendererInfo.IsInteractive)
+            {
+                SessionService.OnRoundChanged += HandleRoundChanged;
+            }
+
             await LoadAsync();
-
-            if (!RendererInfo.IsInteractive) return;
-
-            // Activation, completion and round changes elsewhere move the live badge and the counts
-            SessionService.OnRoundChanged += HandleRoundChanged;
         }
 
         #endregion Protected Methods
