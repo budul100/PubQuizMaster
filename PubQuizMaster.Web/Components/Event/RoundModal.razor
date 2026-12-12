@@ -72,13 +72,13 @@
                                     title="Distribute teams alphabetically"
                                     aria-label="Distribute teams alphabetically"
                                     @onclick="AutoDistributeTeams">
-                                <span class="mif-sort-asc" aria-hidden="true"></span>
+                                <span class="oi oi-sort-ascending" aria-hidden="true"></span>
                             </button>
                             <button type="button" class="btn btn-sm btn-outline-primary"
                                     title="Add scorer"
                                     aria-label="Add scorer"
                                     @onclick="AddScorer">
-                                <span class="mif-add-person" aria-hidden="true"></span>
+                                <span class="oi oi-plus" aria-hidden="true"></span>
                             </button>
                         </div>
                     </div>
@@ -101,7 +101,7 @@
                                                     title="Generate new token"
                                                     aria-label="Generate new token"
                                                     @onclick="() => sc.ScorerId = ScorerTokens.Create()">
-                                                <span class="mif-refresh" aria-hidden="true"></span>
+                                                <span class="oi oi-reload" aria-hidden="true"></span>
                                             </button>
                                         </div>
                                     </div>
@@ -111,7 +111,7 @@
                                                 aria-label="Remove scorer"
                                                 disabled="@(assignments.Count <= 1)"
                                                 @onclick="() => RemoveScorer(sIdx)">
-                                            <span class="mif-bin" aria-hidden="true"></span>
+                                            <span class="oi oi-trash" aria-hidden="true"></span>
                                         </button>
                                     </div>
                                 </div>
@@ -154,7 +154,7 @@
                         }
                         else
                         {
-                            <span class="mif-play" aria-hidden="true"></span>
+                            <span class="oi oi-media-play" aria-hidden="true"></span>
                             <span>Start Round</span>
                         }
                     </button>
@@ -163,5 +163,3 @@
         </div>
     </div>
 }
-
-

@@ -4,14 +4,13 @@
 <div class="card shadow-sm border-0">
     <div class="card-header pqm-card-header">
         <span class="pqm-card-title">
-            <span class="mif-qrcode" aria-hidden="true"></span> Scorer Stations (@Stations.Length)
+            <span class="oi oi-grid-four-up" aria-hidden="true"></span> Scorer Stations (@Stations.Length)
         </span>
-        <button class="btn btn-sm btn-primary py-0 px-2"
-                title="Add station"
-                aria-label="Add station"
+        <button class="btn btn-primary btn-sm"
+                type="button"
                 disabled="@isBusy"
                 @onclick="AddStationAsync">
-            <span class="mif-add-person" aria-hidden="true"></span>
+            <span class="oi oi-plus" aria-hidden="true"></span> New station
         </button>
     </div>
 
@@ -65,7 +64,7 @@
                                        target="_blank"
                                        title="Open scorer page"
                                        aria-label="Open scorer page">
-                                        <span class="mif-external" aria-hidden="true"></span>
+                                        <span class="oi oi-external-link" aria-hidden="true"></span>
                                     </a>
                                     <button type="button"
                                             class="btn btn-outline-secondary"
@@ -73,7 +72,7 @@
                                             aria-label="Generate new token"
                                             disabled="@isBusy"
                                             @onclick="() => RegenerateTokenAsync(station)">
-                                        <span class="mif-refresh" aria-hidden="true"></span>
+                                        <span class="oi oi-reload" aria-hidden="true"></span>
                                     </button>
                                     <button type="button"
                                             class="btn btn-outline-danger"
@@ -81,7 +80,7 @@
                                             aria-label="Remove station"
                                             disabled="@isBusy"
                                             @onclick="() => RemoveStationAsync(station)">
-                                        <span class="mif-bin" aria-hidden="true"></span>
+                                        <span class="oi oi-trash" aria-hidden="true"></span>
                                     </button>
                                 </div>
                             </div>

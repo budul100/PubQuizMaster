@@ -17,7 +17,7 @@
     <header class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary flex-shrink-0">
         <div>
             <h5 class="mb-0 fw-bold text-danger d-flex align-items-center gap-1">
-                <span class="mif-target" aria-hidden="true"></span> @(round?.Name ?? "Scorer")
+                <span class="oi oi-target" aria-hidden="true"></span> @(round?.Name ?? "Scorer")
                 @if (isPractice)
                 {
                     <span class="badge bg-warning text-dark ms-1">Practice</span>
@@ -29,19 +29,19 @@
             @if (currentPhase == ScoringPhase.Scoring)
             {
                 <button class="btn btn-outline-light btn-sm d-flex align-items-center gap-1" @onclick="() => SetPhase(ScoringPhase.Overview)">
-                    <span class="mif-list-bulleted" aria-hidden="true"></span> Overview
+                    <span class="oi oi-list" aria-hidden="true"></span> Overview
                 </button>
             }
             else if (currentPhase == ScoringPhase.Overview)
             {
                 <button class="btn btn-outline-light btn-sm d-flex align-items-center gap-1" @onclick="() => SetPhase(ScoringPhase.Scoring)">
-                    <span class="mif-arrow-left" aria-hidden="true"></span> Back
+                    <span class="oi oi-arrow-left" aria-hidden="true"></span> Back
                 </button>
             }
             @if (isPractice)
             {
                 <button class="btn btn-outline-warning btn-sm d-flex align-items-center gap-1" @onclick="StopPractice">
-                    <span class="mif-stop" aria-hidden="true"></span> End
+                    <span class="oi oi-media-stop" aria-hidden="true"></span> End
                 </button>
             }
         </div>
@@ -119,31 +119,31 @@
                 <div class="text-secondary text-uppercase fw-bold small mb-2">How it works</div>
                 <div class="d-flex align-items-stretch gap-1 mb-2 text-center small">
                     <div class="flex-fill border border-secondary rounded p-2">
-                        <span class="mif-list-numbered mif-2x text-danger d-block mb-1" aria-hidden="true"></span>
+                        <span class="oi oi-list-rich pqm-icon-lg text-danger d-block mb-1" aria-hidden="true"></span>
                         <strong>1. Sort</strong>
                         <div class="text-secondary">Stack the sheets in the order shown</div>
                     </div>
-                    <span class="mif-chevron-right align-self-center text-secondary" aria-hidden="true"></span>
+                    <span class="oi oi-chevron-right align-self-center text-secondary" aria-hidden="true"></span>
                     <div class="flex-fill border border-secondary rounded p-2">
-                        <span class="mif-checkmark mif-2x text-danger d-block mb-1" aria-hidden="true"></span>
+                        <span class="oi oi-check pqm-icon-lg text-danger d-block mb-1" aria-hidden="true"></span>
                         <strong>2. Score</strong>
                         <div class="text-secondary">Question by question through all sheets</div>
                     </div>
-                    <span class="mif-chevron-right align-self-center text-secondary" aria-hidden="true"></span>
+                    <span class="oi oi-chevron-right align-self-center text-secondary" aria-hidden="true"></span>
                     <div class="flex-fill border border-secondary rounded p-2">
-                        <span class="mif-eye mif-2x text-danger d-block mb-1" aria-hidden="true"></span>
+                        <span class="oi oi-eye pqm-icon-lg text-danger d-block mb-1" aria-hidden="true"></span>
                         <strong>3. Check</strong>
                         <div class="text-secondary">Review the overview, fix by tapping</div>
                     </div>
                 </div>
                 <div class="text-secondary small mb-4">
-                    <span class="mif-keyboard" aria-hidden="true"></span>
+                    <span class="oi oi-info" aria-hidden="true"></span>
                     With a keyboard: J or 1 correct, N or 0 incorrect, arrows to move, O for the overview.
                 </div>
 
                 <button class="btn btn-warning w-100 py-2 fw-bold mb-2 d-flex align-items-center justify-content-center gap-2"
                         @onclick="StartPractice">
-                    <span class="mif-school" aria-hidden="true"></span> Practice
+                    <span class="oi oi-book" aria-hidden="true"></span> Practice
                 </button>
             }
             else
@@ -184,7 +184,7 @@
                 </div>
             </div>
             <button class="btn btn-success w-100 py-3 fs-5 fw-bold mb-2 shadow d-flex align-items-center justify-content-center gap-2" @onclick="StartScoring">
-                <span class="mif-play" aria-hidden="true"></span> Start Scoring
+                <span class="oi oi-media-play" aria-hidden="true"></span> Start Scoring
             </button>
         </div>
     }
@@ -208,16 +208,16 @@
                     title="Go back to the previous sheet"
                     @onclick="NavigatePrevious">
                 <span class="text-truncate">
-                    <span class="mif-arrow-left" aria-hidden="true"></span>
+                    <span class="oi oi-arrow-left" aria-hidden="true"></span>
                     Previous: @previous.Team.Name · Q@(previous.QuestionIndex + 1)
                 </span>
                 @if (previous.Answer == true)
                 {
-                    <span class="badge bg-success"><span class="mif-checkmark" aria-hidden="true"></span> Correct</span>
+                    <span class="badge bg-success"><span class="oi oi-check" aria-hidden="true"></span> Correct</span>
                 }
                 else if (previous.Answer == false)
                 {
-                    <span class="badge bg-danger"><span class="mif-cross" aria-hidden="true"></span> Incorrect</span>
+                    <span class="badge bg-danger"><span class="oi oi-x" aria-hidden="true"></span> Incorrect</span>
                 }
                 else
                 {
@@ -257,13 +257,13 @@
                     @if (existingAnswer == true)
                     {
                         <span class="badge bg-success fs-5 px-3 py-2 d-inline-flex align-items-center gap-1">
-                            <span class="mif-checkmark" aria-hidden="true"></span> Correct
+                            <span class="oi oi-check" aria-hidden="true"></span> Correct
                         </span>
                     }
                     else if (existingAnswer == false)
                     {
                         <span class="badge bg-danger fs-5 px-3 py-2 d-inline-flex align-items-center gap-1">
-                            <span class="mif-cross" aria-hidden="true"></span> Incorrect
+                            <span class="oi oi-x" aria-hidden="true"></span> Incorrect
                         </span>
                     }
                     else
@@ -278,14 +278,14 @@
                     <button class="btn btn-success w-100 py-4 fs-1 fw-bold shadow active-scale"
                             @onclick="() => RecordAnswerAsync(true)"
                             aria-label="Mark Correct">
-                        <span class="mif-checkmark" aria-hidden="true"></span>
+                        <span class="oi oi-check" aria-hidden="true"></span>
                     </button>
                 </div>
                 <div class="col-6">
                     <button class="btn btn-danger w-100 py-4 fs-1 fw-bold shadow active-scale"
                             @onclick="() => RecordAnswerAsync(false)"
                             aria-label="Mark Incorrect">
-                        <span class="mif-cross" aria-hidden="true"></span>
+                        <span class="oi oi-x" aria-hidden="true"></span>
                     </button>
                 </div>
             </div>
@@ -294,12 +294,12 @@
                 <button class="btn btn-secondary flex-fill py-2 d-flex align-items-center justify-content-center gap-1"
                         @onclick="NavigatePrevious"
                         disabled="@(currentTeamIndex == 0 && currentQuestionIndex == 0)">
-                    <span class="mif-arrow-left" aria-hidden="true"></span> Previous
+                    <span class="oi oi-arrow-left" aria-hidden="true"></span> Previous
                 </button>
                 <button class="btn btn-secondary flex-fill py-2 d-flex align-items-center justify-content-center gap-1"
                         @onclick="NavigateNext"
                         disabled="@(currentTeamIndex == assignedTeams.Count - 1 && currentQuestionIndex == questionCount - 1)">
-                    Next <span class="mif-arrow-right" aria-hidden="true"></span>
+                    Next <span class="oi oi-arrow-right" aria-hidden="true"></span>
                 </button>
             </div>
         }
@@ -350,7 +350,7 @@
                     @onclick="() => SetPhase(ScoringPhase.Scoring)"
                     title="Continue Scoring / Review"
                     aria-label="Continue Scoring / Review">
-                <span class="mif-pencil" aria-hidden="true"></span> Continue Scoring / Review
+                <span class="oi oi-pencil" aria-hidden="true"></span> Continue Scoring / Review
             </button>
         </div>
     }

@@ -9,13 +9,15 @@
 <PageTitle>Pub Quiz Master - Teams</PageTitle>
 <SectionContent SectionName="@Constants.PageTitle">Teams</SectionContent>
 
+<PageHeader Title="Teams" />
+
 <div class="row g-3">
     <!-- Left Column: Register, Merge, Team List with inline rename -->
     <div class="col-12 col-lg-5">
         <div class="card shadow-sm border-0 mb-3">
             <div class="card-header pqm-card-header">
                 <span class="pqm-card-title">
-                    <span class="mif-plus" aria-hidden="true"></span> Register New Team
+                    <span class="oi oi-plus" aria-hidden="true"></span> Register New Team
                 </span>
             </div>
             <div class="card-body">
@@ -32,7 +34,7 @@
         <div class="card shadow-sm border-0 mb-3">
             <div class="card-header pqm-card-header">
                 <span class="pqm-card-title text-danger">
-                    <span class="mif-warning" aria-hidden="true"></span> Merge Duplicate
+                    <span class="oi oi-warning" aria-hidden="true"></span> Merge Duplicate
                 </span>
             </div>
             <div class="card-body">
@@ -60,7 +62,7 @@
                         <button class="btn btn-danger btn-sm d-flex align-items-center justify-content-center gap-1"
                                 disabled="@(targetMergeTeamId == Guid.Empty || isBusy)"
                                 @onclick="() => showMergeModal = true">
-                            <span class="mif-warning" aria-hidden="true"></span> Merge
+                            <span class="oi oi-warning" aria-hidden="true"></span> Merge
                         </button>
                     </div>
                 }
@@ -70,7 +72,7 @@
         <div class="card shadow-sm border-0">
             <div class="card-header pqm-card-header">
                 <span class="pqm-card-title">
-                    <span class="mif-group" aria-hidden="true"></span> All Teams (@teams.Length)
+                    <span class="oi oi-people" aria-hidden="true"></span> All Teams (@teams.Length)
                 </span>
                 <SearchBox 
                     @bind-Value="filterQuery"
@@ -104,7 +106,7 @@
 
     <!-- Right Column: Quiz nights of the selected team -->
     <div class="col-12 col-lg-7">
-        <div class="sticky-lg-top" style="top: 1rem;">
+        <div class="sticky-lg-top pqm-sticky-panel">
             @if (selectedTeam == null)
             {
                 <div class="card shadow-sm border-0 p-4 text-center text-muted">

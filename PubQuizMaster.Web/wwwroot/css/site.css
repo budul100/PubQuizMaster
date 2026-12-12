@@ -1,200 +1,74 @@
-/* ==========================================================================
-   Design tokens
-   All colors of the layout in one place. Change a value here and every rule
-   below that uses var(--name) follows.
-   ========================================================================== */
-:root {
-    /* Sidebar gradient: navy at the top, violet at the bottom */
-    --pqm-sidebar-top: #1b1f5c;
-    --pqm-sidebar-mid: #3a1a58;
-    --pqm-sidebar-bottom: #4a1259;
-    /* Sidebar text and states, as white with transparency so they work on every gradient tone */
-    --pqm-sidebar-text: rgba(255, 255, 255, 0.75);
-    --pqm-sidebar-muted: rgba(255, 255, 255, 0.45);
-    --pqm-sidebar-divider: rgba(255, 255, 255, 0.10);
-    --pqm-sidebar-hover: rgba(255, 255, 255, 0.10);
-    --pqm-sidebar-active: rgba(255, 255, 255, 0.16);
-    /* Accent line on the left of the active navigation item */
-    --pqm-accent: #9db4ff;
-    /* Status badges in the top row: light background, dark text of the same hue */
-    --pqm-badge-info-bg: #e8ebff;
-    --pqm-badge-info-fg: #2b3380;
-    --pqm-badge-ok-bg: #e2f5e9;
-    --pqm-badge-ok-fg: #1d6b3b;
-    --pqm-badge-warn-bg: #fff2d4;
-    --pqm-badge-warn-fg: #7d5200;
-    /* Card headers: white bar with a small uppercase title */
-    --pqm-card-header-bg: #ffffff;
-    --pqm-card-title: #495057;
+@import url('open-iconic/font/css/open-iconic-bootstrap.min.css');
+
+/* Look shared with PubQuizCreator. Layout and navigation styles live next to their components. */
+html,
+body {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+h1:focus {
+    outline: none;
+}
+
+a,
+.btn-link {
+    color: #0071c1;
+}
+
+/* Bootstrap 5.3 reads the button colors from variables, this covers hover and pressed states too */
+.btn-primary {
+    --bs-btn-bg: #1b6ec2;
+    --bs-btn-border-color: #1861ac;
+    --bs-btn-hover-bg: #175ea5;
+    --bs-btn-hover-border-color: #16589b;
+    --bs-btn-active-bg: #16589b;
+    --bs-btn-active-border-color: #145292;
+    --bs-btn-disabled-bg: #1b6ec2;
+    --bs-btn-disabled-border-color: #1861ac;
+}
+
+.content {
+    padding-top: 1.1rem;
+    padding-bottom: 2rem;
+}
+
+/* Sticky side panels stop below the sticky top row (3.5rem plus some air) */
+.pqm-sticky-panel {
+    top: 4.5rem;
+}
+
+/* Large icons of the scorer page */
+.pqm-icon-lg {
+    font-size: 1.5rem;
 }
 
 /* ==========================================================================
    Blazor error bar (#blazor-error-ui in Pages/_Host.cshtml)
-   Blazor shows the bar on an unhandled error by setting style="display: block".
-   It has to be hidden by a normal rule: Bootstrap's d-none uses !important,
-   which an inline style cannot override, so the bar would never appear.
    ========================================================================== */
 #blazor-error-ui {
+    background: lightyellow;
+    bottom: 0;
+    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
     display: none;
+    left: 0;
+    padding: 0.6rem 1.25rem 0.7rem 1.25rem;
+    position: fixed;
+    width: 100%;
     /* Above the custom modal backdrops (Bootstrap modals use 1050) */
     z-index: 1060;
 }
 
-    #blazor-error-ui .reload {
-        margin-left: 0.5rem;
-    }
-
     #blazor-error-ui .dismiss {
-        margin-left: 0.75rem;
         cursor: pointer;
+        position: absolute;
+        right: 0.75rem;
+        top: 0.5rem;
     }
-
-/* ==========================================================================
-   Responsive Layout & Sidebar
-   ========================================================================== */
-.page {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-}
-
-main {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    background-color: #f8f9fa;
-}
-
-.sidebar {
-    /* Fallback color, painted below the gradient; visible only if gradients are unsupported */
-    background-color: var(--pqm-sidebar-top);
-    /* Vertical gradient over the full height of the sidebar box */
-    background-image: linear-gradient(180deg,
-        var(--pqm-sidebar-top) 0%,
-        var(--pqm-sidebar-mid) 55%,
-        var(--pqm-sidebar-bottom) 100%);
-    /* Stack header, navigation and version from top to bottom */
-    display: flex;
-    flex-direction: column;
-}
-
-.top-row {
-    height: 3.5rem;
-    background-color: #ffffff;
-    border-bottom: 1px solid #dee2e6;
-}
-
-.content {
-    padding-top: 1.5rem;
-    padding-bottom: 2rem;
-    flex: 1;
-}
-
-@media (min-width: 768px) {
-    .page {
-        flex-direction: row;
-    }
-
-    .sidebar {
-        width: 250px;
-        height: 100vh;
-        position: sticky;
-        top: 0;
-    }
-
-    /* Only the link list scrolls, header and version stay in place */
-    .sidebar .nav-scrollable {
-        flex: 1;
-        min-height: 0;
-        overflow-y: auto;
-    }
-}
-
-/* Sidebar header: the generic .top-row above paints it white, here it becomes transparent */
-.sidebar .top-row {
-    background-color: transparent;
-    border-bottom: 1px solid var(--pqm-sidebar-divider);
-}
-
-/* Sidebar Navigation */
-.sidebar .navbar-brand {
-    font-size: 1.1rem;
-}
-
-.sidebar .nav-link {
-    color: var(--pqm-sidebar-text);
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.65rem 1rem;
-    border-radius: 0.375rem;
-}
-
-    .sidebar .nav-link:hover {
-        color: #ffffff;
-        background-color: var(--pqm-sidebar-hover);
-    }
-
-    .sidebar .nav-link.active {
-        color: #ffffff;
-        background-color: var(--pqm-sidebar-active);
-        /* Accent bar on the left, drawn as inset shadow so the text does not shift */
-        box-shadow: inset 3px 0 0 var(--pqm-accent);
-    }
-
-/* Small caps label that groups the options below the main items */
-.nav-section-label {
-    padding: 1rem 1rem 0.25rem;
-    font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--pqm-sidebar-muted);
-}
-
-/* Build stamp at the bottom of the sidebar */
-.sidebar-version {
-    padding: 0.75rem 1rem;
-    border-top: 1px solid var(--pqm-sidebar-divider);
-    font-size: 0.75rem;
-    text-align: center;
-    color: var(--pqm-sidebar-muted);
-}
-
-/* ==========================================================================
-   Top row status badges (Shared/HeaderStatus.razor)
-   Used together with Bootstrap's .badge, which supplies radius and line height.
-   ========================================================================== */
-.header-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.4em 0.7em;
-    font-size: 0.8rem;
-    font-weight: 600;
-}
-
-.header-badge-info {
-    color: var(--pqm-badge-info-fg);
-    background-color: var(--pqm-badge-info-bg);
-}
-
-.header-badge-ok {
-    color: var(--pqm-badge-ok-fg);
-    background-color: var(--pqm-badge-ok-bg);
-}
-
-.header-badge-warn {
-    color: var(--pqm-badge-warn-fg);
-    background-color: var(--pqm-badge-warn-bg);
-}
 
 /* ==========================================================================
    Card header pattern
    Markup: <div class="card-header pqm-card-header">
-               <span class="pqm-card-title"><span class="mif-…"></span> Title</span>
+               <span class="pqm-card-title"><span class="oi oi-…"></span> Title</span>
                …actions…
            </div>
    Keep Bootstrap's .card-header on the element: it provides the rounded top corners.
@@ -250,7 +124,7 @@ main {
    radius and text color. This class only makes it more compact, so the badge
    also fits into narrow table cells (#R and #T in the matrix are 56 px wide).
 
-   display: inline-flex  -> trophy icon and number sit side by side in one line,
+   display: inline-flex  -> star icon and number sit side by side in one line,
                             the badge stays an inline element and can be centered
                             by the surrounding text-center.
    align-items: center   -> icon and number share the same height, otherwise the
@@ -307,14 +181,3 @@ main {
     background-color: #f1f5f9;
 }
 
-/* ==========================================================================
-   Phones: the top row is kept for the search box only.
-   max-width 640.98px = everything narrower than the 641px breakpoint.
-   !important is needed because Bootstrap's .d-flex uses it as well.
-   ========================================================================== */
-@media (max-width: 640.98px) {
-    .page-title,
-    .status-badges {
-        display: none !important;
-    }
-}

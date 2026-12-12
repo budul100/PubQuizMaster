@@ -12,12 +12,14 @@
 <PageTitle>Pub Quiz Master - Standings</PageTitle>
 <SectionContent SectionName="@Constants.PageTitle">Standings</SectionContent>
 
+<PageHeader Title="Standings" />
+
 <div class="row g-3">
     <div class="col-12 col-xl-7">
         <div class="card shadow-sm border-0">
             <div class="card-header pqm-card-header flex-wrap">
                 <span class="pqm-card-title">
-                    <span class="mif-trophy" aria-hidden="true"></span> Ranking
+                    <span class="oi oi-star" aria-hidden="true"></span> Ranking
                 </span>
                 <div class="d-flex align-items-center gap-2 flex-wrap">
                     @* Choice between labels, not an action: text instead of icons *@
@@ -146,7 +148,7 @@
 
     <!-- Quiz nights of the selected team, same panel as on the teams page -->
     <div class="col-12 col-xl-5">
-        <div class="sticky-xl-top" style="top: 1rem;">
+        <div class="sticky-xl-top pqm-sticky-panel">
             @if (selectedTeamId is { } teamId)
             {
                 <TeamHistoryPanel 
@@ -164,6 +166,3 @@
         </div>
     </div>
 </div>
-
-
-

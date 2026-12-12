@@ -7,10 +7,12 @@
 <PageTitle>Pub Quiz Master - Import</PageTitle>
 <SectionContent SectionName="@Constants.PageTitle">Import</SectionContent>
 
+<PageHeader Title="Import" />
+
 <div class="card shadow-sm border-0 mb-3" style="max-width: 700px;">
     <div class="card-header pqm-card-header">
         <span class="pqm-card-title">
-            <span class="mif-upload" aria-hidden="true"></span> Excel Import
+            <span class="oi oi-data-transfer-upload" aria-hidden="true"></span> Excel Import
         </span>
     </div>
     <div class="card-body">
@@ -36,7 +38,7 @@
             </div>
 
             <button class="btn btn-primary d-flex align-items-center gap-1" @onclick="ExecuteImportAsync" disabled="@isProcessing">
-                <span class="mif-upload" aria-hidden="true"></span>
+                <span class="oi oi-data-transfer-upload" aria-hidden="true"></span>
                 @(isProcessing ? "Importing records…" : "Start Import")
             </button>
         }
@@ -48,17 +50,17 @@
     <div class="card shadow-sm border-0 mb-3" style="max-width: 700px;">
         <div class="card-header pqm-card-header">
             <span class="pqm-card-title">
-                <span class="mif-checkmark text-success" aria-hidden="true"></span> Import Completed
+                <span class="oi oi-check text-success" aria-hidden="true"></span> Import Completed
             </span>
         </div>
         <div class="card-body">
             <ul class="list-unstyled mb-0 d-flex flex-column gap-1">
-                <li><span class="mif-checkmark text-success me-1" aria-hidden="true"></span> <strong>@summary.QuizzesCreated</strong> Quiz Nights imported</li>
-                <li><span class="mif-pencil text-warning me-1" aria-hidden="true"></span> <strong>@summary.QuizzesUpdated</strong> Quiz Nights with new question or round counts</li>
-                <li><span class="mif-group text-primary me-1" aria-hidden="true"></span> <strong>@summary.TeamsCreated</strong> New Teams registered</li>
-                <li><span class="mif-calendar text-primary me-1" aria-hidden="true"></span> <strong>@summary.TeamsBackdated</strong> Existing teams dated back to their first quiz night</li>
-                <li><span class="mif-bar-chart text-info me-1" aria-hidden="true"></span> <strong>@summary.ResultsCreated</strong> Team results recorded</li>
-                <li><span class="mif-pencil text-warning me-1" aria-hidden="true"></span> <strong>@summary.ResultsUpdated</strong> Existing results updated</li>
+                <li><span class="oi oi-check text-success me-1" aria-hidden="true"></span> <strong>@summary.QuizzesCreated</strong> Quiz Nights imported</li>
+                <li><span class="oi oi-pencil text-warning me-1" aria-hidden="true"></span> <strong>@summary.QuizzesUpdated</strong> Quiz Nights with new question or round counts</li>
+                <li><span class="oi oi-people text-primary me-1" aria-hidden="true"></span> <strong>@summary.TeamsCreated</strong> New Teams registered</li>
+                <li><span class="oi oi-calendar text-primary me-1" aria-hidden="true"></span> <strong>@summary.TeamsBackdated</strong> Existing teams dated back to their first quiz night</li>
+                <li><span class="oi oi-bar-chart text-info me-1" aria-hidden="true"></span> <strong>@summary.ResultsCreated</strong> Team results recorded</li>
+                <li><span class="oi oi-pencil text-warning me-1" aria-hidden="true"></span> <strong>@summary.ResultsUpdated</strong> Existing results updated</li>
                 <li><span class="text-muted me-2">—</span> <strong>@summary.ResultsUnchanged</strong> Existing results unchanged</li>
             </ul>
 
@@ -66,13 +68,13 @@
             {
                 <hr />
                 <h6 class="text-warning-emphasis fw-bold d-flex align-items-center gap-1">
-                    <span class="mif-warning" aria-hidden="true"></span> Warnings:
+                    <span class="oi oi-warning" aria-hidden="true"></span> Warnings:
                 </h6>
                 <div class="small text-muted" style="max-height: 160px; overflow-y: auto;">
                     @foreach (var warning in summary.Warnings)
                     {
                         <div class="d-flex align-items-center gap-1">
-                            <span class="mif-warning text-warning" aria-hidden="true"></span> @warning
+                            <span class="oi oi-warning text-warning" aria-hidden="true"></span> @warning
                         </div>
                     }
                 </div>
@@ -80,5 +82,3 @@
         </div>
     </div>
 }
-
-

@@ -146,6 +146,31 @@ public sealed partial class QuizPanel
         }
     }
 
+    /// <summary>Date, team count and, where known, rounds and correct share of a quiz night.</summary>
+    private string GetSummary(Quiz quiz)
+    {
+        var teamCount = quiz.IsLegacyImport
+            ? quiz.Results.Count
+            : quiz.ParticipatingTeams.Count;
+        var roundCount = quiz.IsLegacyImport
+            ? quiz.ImportedRoundCount
+            : quiz.Rounds.Count;
+
+        var result = $"{quiz.Date:dd.MM.yyyy} \u2022 {teamCount} teams";
+
+        if (roundCount is not null)
+        {
+            result += $" \u2022 {roundCount} rounds";
+        }
+
+        if (RateOf(quiz) is { } rate)
+        {
+            result += $" \u2022 {rate:0%} correct";
+        }
+
+        return result;
+    }
+
     private void OpenQuiz(Quiz quiz) => Nav.NavigateTo($"/quiz/{quiz.Id}");
 
     private void PromptDelete(Quiz quiz)

@@ -8,7 +8,7 @@
 <div class="card shadow-sm border-0 h-100">
     <div class="card-header pqm-card-header">
         <span class="pqm-card-title">
-            <span class="mif-target" aria-hidden="true"></span> Rounds (@(Content == null ? Rounds.Count.ToString() : $"{Rounds.Count} / {Rounds.Count + PlannedRounds.Length}"))
+            <span class="oi oi-target" aria-hidden="true"></span> Rounds (@(Content == null ? Rounds.Count.ToString() : $"{Rounds.Count} / {Rounds.Count + PlannedRounds.Length}"))
         </span>
         @if (Rounds.GetCorrectRate() is { } nightRate)
         {
@@ -27,12 +27,12 @@
         @if (!IsReadOnly && ActiveRound == null)
         {
             @* Disabled with a hint instead of hidden, so a planned night shows why no round can start *@
-            <button class="btn btn-sm btn-primary py-0 px-2"
+            <button class="btn btn-primary btn-sm"
                     title="@(CanStartRound ? "Start next round" : StartRoundHint)"
                     aria-label="Start next round"
                     disabled="@(!CanStartRound)"
                     @onclick="OnStartRoundClick">
-                <span class="mif-play" aria-hidden="true"></span>
+                <span class="oi oi-media-play" aria-hidden="true"></span> Start round
             </button>
         }
     </div>
@@ -77,7 +77,7 @@
                                        href="/matrix/@round.Id"
                                        title="Open matrix"
                                        aria-label="Open matrix">
-                                        <span class="mif-pencil" aria-hidden="true"></span>
+                                        <span class="oi oi-pencil" aria-hidden="true"></span>
                                     </a>
 
                                     @if (round.IsFinalized)
@@ -89,7 +89,7 @@
                                         <label class="btn btn-sm btn-outline-primary py-0 px-2 mb-0 @(IsExporting ? "disabled" : null)"
                                                title="@exportTitle"
                                                aria-label="@exportTitle">
-                                            <span class="mif-download" aria-hidden="true"></span>
+                                            <span class="oi oi-data-transfer-download" aria-hidden="true"></span>
                                             <InputFile @key="@($"{round.Id}-export-{inputVersion}")"
                                                        class="d-none"
                                                        accept=".pptx,.ppsx,.potx"
@@ -104,7 +104,7 @@
                                                 title="Delete round"
                                                 aria-label="Delete round"
                                                 @onclick="() => OnDeleteRound.InvokeAsync(round)">
-                                            <span class="mif-bin" aria-hidden="true"></span>
+                                            <span class="oi oi-trash" aria-hidden="true"></span>
                                         </button>
                                     }
                                 </div>

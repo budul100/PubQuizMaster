@@ -42,7 +42,7 @@
                             <label class="btn btn-sm btn-outline-primary py-0 px-2 mb-0 @(isReading ? "disabled" : null)"
                                    title="Upload question file (JSON)"
                                    aria-label="Upload question file">
-                                <span class="mif-upload" aria-hidden="true"></span>
+                                <span class="oi oi-data-transfer-upload" aria-hidden="true"></span>
                                 <InputFile @key="@($"edit-content-{inputVersion}")"
                                            class="d-none"
                                            accept=".json,application/json"
@@ -55,7 +55,7 @@
                                         title="Remove questions"
                                         aria-label="Remove questions"
                                         @onclick="() => editContent = null">
-                                    <span class="mif-bin" aria-hidden="true"></span>
+                                    <span class="oi oi-trash" aria-hidden="true"></span>
                                 </button>
                             }
                         </div>

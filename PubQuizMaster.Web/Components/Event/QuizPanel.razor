@@ -11,12 +11,37 @@
 @inject ToastService ToastService
 @inject NavigationManager Nav
 
+<PageHeader Title="Quizzes">
+    @* A label, not a button: clicking it opens the file dialog of the hidden input.
+    The changing @key recreates the input, otherwise the same file cannot be picked twice. *@
+    <label class="btn btn-outline-secondary btn-sm mb-0 @(isSubmitting ? "disabled" : null)"
+           title="New quiz night from question file (JSON)">
+        <span class="oi oi-data-transfer-upload" aria-hidden="true"></span> Upload questions
+        <InputFile @key="@($"create-content-{inputVersion}")"
+                   class="d-none"
+                   accept=".json,application/json"
+                   disabled="@isSubmitting"
+                   OnChange="CreateQuizNightFromFileAsync" />
+    </label>
+    <button class="btn btn-primary btn-sm" type="button" disabled="@isSubmitting" @onclick="CreateQuizNightAsync">
+        @if (isSubmitting)
+        {
+            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+        }
+        else
+        {
+            <span class="oi oi-plus" aria-hidden="true"></span>
+        }
+        New quiz
+    </button>
+</PageHeader>
+
 @if (Difficulties.Length > 0)
 {
     <div class="card shadow-sm border-0 mb-3">
         <div class="card-header pqm-card-header">
             <span class="pqm-card-title">
-                <span class="mif-bar-chart" aria-hidden="true"></span> Correct Answers per Quiz Night
+                <span class="oi oi-bar-chart" aria-hidden="true"></span> Correct Answers per Quiz Night
             </span>
             @if (AverageRate is { } average)
             {
@@ -39,113 +64,47 @@
     </div>
 }
 
-<div class="card shadow-sm border-0">
-    <div class="card-header pqm-card-header">
-        <span class="pqm-card-title">
-            <span class="mif-calendar" aria-hidden="true"></span> Quizzes (@QuizNights.Length)
-        </span>
-        <div class="d-flex gap-2">
-            @* A label, not a button: clicking it opens the file dialog of the hidden input.
-            The changing @key recreates the input, otherwise the same file cannot be picked twice. *@
-            <label class="btn btn-sm btn-primary py-0 px-2 mb-0 @(isSubmitting ? "disabled" : null)"
-                   title="New quiz night from question file (JSON)"
-                   aria-label="New quiz night from question file">
-                <span class="mif-upload" aria-hidden="true"></span>
-                <InputFile @key="@($"create-content-{inputVersion}")"
-                           class="d-none"
-                           accept=".json,application/json"
-                           disabled="@isSubmitting"
-                           OnChange="CreateQuizNightFromFileAsync" />
-            </label>
-            <button class="btn btn-sm btn-outline-primary py-0 px-2"
-                    title="New quiz night"
-                    aria-label="New quiz night"
-                    disabled="@isSubmitting"
-                    @onclick="CreateQuizNightAsync">
-                @if (isSubmitting)
-                {
-                    <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-                }
-                else
-                {
-                    <span class="mif-plus" aria-hidden="true"></span>
-                }
-            </button>
-        </div>
-    </div>
-
-    <div class="table-responsive">
-        <table class="table table-sm table-hover align-middle mb-0">
-            <thead class="small text-secondary">
-                <tr>
-                    <th class="ps-3" style="width: 110px;">Date</th>
-                    <th>Title</th>
-                    <th class="text-end" style="width: 80px;">Teams</th>
-                    <th class="text-end" style="width: 80px;">Rounds</th>
-                    <th class="text-end" style="width: 90px;" title="Share of correct answers, lower means harder">Correct</th>
-                    <th class="text-end pe-3" style="width: 60px;"></th>
-                </tr>
-            </thead>
-            <tbody>
-                @if (QuizNights.Length == 0)
-                {
-                    <tr>
-                        <td colspan="6" class="text-center py-4 text-muted">No quiz nights yet.</td>
-                    </tr>
-                }
-                else
-                {
-                    @foreach (var quiz in OrderedQuizNights)
+@if (QuizNights.Length == 0)
+{
+    <p class="text-muted">No quiz nights yet.</p>
+}
+else
+{
+    <div class="list-group">
+        @foreach (var quiz in OrderedQuizNights)
+        {
+            <div class="list-group-item list-group-item-action d-flex align-items-center gap-2 @(quiz.Status == QuizStatus.Live ? "list-group-item-success" : null)"
+                 @key="quiz.Id">
+                <a class="flex-grow-1 text-reset text-decoration-none" style="min-width: 0;" href="/quiz/@quiz.Id">
+                    <span class="fw-semibold">@quiz.Title</span>
+                    <small class="text-muted ms-2">@GetSummary(quiz)</small>
+                    @if (!string.IsNullOrEmpty(quiz.Description))
                     {
-                        <tr class="@(quiz.Status == QuizStatus.Live ? "table-success" : null)"
-                            style="cursor: pointer;"
-                            @onclick="() => OpenQuiz(quiz)">
-                            <td class="ps-3 small text-secondary">@quiz.Date.ToString("dd.MM.yyyy")</td>
-                            <td>
-                                <div class="fw-semibold d-flex align-items-center gap-2">
-                                    <span>@quiz.Title</span>
-                                    @if (quiz.IsLegacyImport)
-                                    {
-                                        <span class="badge bg-secondary-subtle text-secondary-emphasis">Import</span>
-                                    }
-                                    else if (quiz.Status == QuizStatus.Live)
-                                    {
-                                        <span class="badge bg-success">Live</span>
-                                    }
-                                    else if (quiz.Status == QuizStatus.Planned)
-                                    {
-                                        <span class="badge bg-info-subtle text-info-emphasis">Planned</span>
-                                    }
-                                </div>
-                                @if (!string.IsNullOrEmpty(quiz.Description))
-                                {
-                                    <div class="text-muted small text-truncate" style="max-width: 300px;">
-                                        @quiz.Description
-                                    </div>
-                                }
-                            </td>
-                            <td class="text-end small">@(quiz.IsLegacyImport ? quiz.Results.Count : quiz.ParticipatingTeams.Count)</td>
-                            <td class="text-end small">@(quiz.IsLegacyImport ? quiz.ImportedRoundCount?.ToString() ?? "–" : quiz.Rounds.Count.ToString())</td>
-                            <td class="text-end small">@(RateOf(quiz)?.ToString("0%") ?? "–")</td>
-                            <td class="pqm-actions-cell pe-3">
-                                <div class="pqm-row-actions">
-                                    @* stopPropagation: the row itself opens the quiz *@
-                                    <button class="btn btn-sm btn-outline-danger py-0 px-2"
-                                            title="Delete quiz night"
-                                            aria-label="Delete quiz night"
-                                            @onclick="() => PromptDelete(quiz)"
-                                            @onclick:stopPropagation="true">
-                                        <span class="mif-bin" aria-hidden="true"></span>
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
+                        <span class="d-block small text-muted text-truncate">@quiz.Description</span>
                     }
+                </a>
+                @if (quiz.IsLegacyImport)
+                {
+                    <span class="badge bg-secondary-subtle text-secondary-emphasis">Import</span>
                 }
-            </tbody>
-        </table>
+                else if (quiz.Status == QuizStatus.Live)
+                {
+                    <span class="badge bg-success">Live</span>
+                }
+                else if (quiz.Status == QuizStatus.Planned)
+                {
+                    <span class="badge bg-info-subtle text-info-emphasis">Planned</span>
+                }
+                <button class="btn btn-outline-danger btn-sm" type="button"
+                        title="Delete quiz night"
+                        aria-label="Delete quiz night"
+                        @onclick="() => PromptDelete(quiz)">
+                    <span class="oi oi-trash" aria-hidden="true"></span>
+                </button>
+            </div>
+        }
     </div>
-</div>
+}
 
 <ConfirmModal 
     IsOpen="@showDeleteModal"

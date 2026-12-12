@@ -4,16 +4,15 @@
 <div class="card shadow-sm border-0 h-100">
     <div class="card-header pqm-card-header">
         <span class="pqm-card-title">
-            <span class="mif-group" aria-hidden="true"></span> Teams (@TeamCountText)
+            <span class="oi oi-people" aria-hidden="true"></span> Teams (@TeamCountText)
         </span>
         @if (!IsReadOnly)
         {
-            <button class="btn btn-sm @(showAddTeamForm ? "btn-outline-secondary" : "btn-primary") py-0 px-2"
-                    title="@(showAddTeamForm ? "Close" : "Register team")"
-                    aria-label="@(showAddTeamForm ? "Close" : "Register team")"
+            <button class="btn btn-sm @(showAddTeamForm ? "btn-outline-secondary" : "btn-primary")"
+                    type="button"
                     aria-expanded="@(showAddTeamForm ? "true" : "false")"
                     @onclick="() => showAddTeamForm = !showAddTeamForm">
-                <span class="@(showAddTeamForm ? "mif-cross" : "mif-plus")" aria-hidden="true"></span>
+                <span class="@(showAddTeamForm ? "oi oi-x" : "oi oi-plus")" aria-hidden="true"></span> @(showAddTeamForm ? "Close" : "New team")
             </button>
         }
     </div>
@@ -91,7 +90,7 @@
                                             title="Delete team from night"
                                             aria-label="Delete team from night"
                                             @onclick="() => OnRemoveTeam.InvokeAsync(entry.TeamId)">
-                                        <span class="mif-bin" aria-hidden="true"></span>
+                                        <span class="oi oi-trash" aria-hidden="true"></span>
                                     </button>
                                 </td>
                             </tr>
@@ -186,7 +185,7 @@
                                                 title="Delete team from night"
                                                 aria-label="Delete team from night"
                                                 @onclick="() => OnRemoveTeam.InvokeAsync(entry.TeamId)">
-                                            <span class="mif-bin" aria-hidden="true"></span>
+                                            <span class="oi oi-trash" aria-hidden="true"></span>
                                         </button>
                                     }
                                     else
@@ -196,7 +195,7 @@
                                                 title="@toggleText"
                                                 aria-label="@toggleText"
                                                 @onclick="() => ToggleActiveAsync(entry.TeamId, !entry.IsActive)">
-                                            <span class="@(entry.IsActive ? "mif-cross" : "mif-checkmark")" aria-hidden="true"></span>
+                                            <span class="@(entry.IsActive ? "oi oi-x" : "oi oi-check")" aria-hidden="true"></span>
                                         </button>
                                     }
                                 </td>
