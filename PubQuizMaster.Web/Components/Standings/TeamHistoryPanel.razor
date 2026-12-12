@@ -7,7 +7,7 @@
             <span class="oi oi-graph" aria-hidden="true"></span> @TeamName
         </span>
         <span class="d-flex align-items-center gap-2">
-            <span class="small text-muted">@history.Length quiz nights</span>
+            <span class="small text-muted">@Counts.Format(history.Length, "quiz night")</span>
             @if (ShowTeamsLink)
             {
                 <a class="btn btn-sm btn-outline-secondary py-0 px-2"

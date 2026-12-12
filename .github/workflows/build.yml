@@ -2,13 +2,12 @@ name: Build Docker Image
 
 on:
   push:
-    branches: [main]
+    branches: [main, master]
   workflow_dispatch:
 
 env:
   APP: pubquizmaster
   REGISTRY: ghcr.io
-  IMAGE: ghcr.io/budul100/${{ github.event.repository.name }}
 
 jobs:
   build-and-deploy:
@@ -21,6 +20,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      # A failing test stops the job, nothing is pushed or deployed
+      - name: Test
+        run: dotnet test --solution PubQuizMaster.slnx --configuration Release
 
       - name: Set up QEMU (ARM64 emulation)
         uses: docker/setup-qemu-action@v3

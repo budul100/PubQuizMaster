@@ -67,21 +67,25 @@ else
 
     @* Pulled up to sit right below the title *@
     <p class="text-muted small mb-3" style="margin-top: -0.75rem;">
-                @quiz.Date.ToString("dd.MM.yyyy") • @(quiz.IsLegacyImport ? quiz.Results.Count : teamStandings.Length) teams
+                @quiz.Date.ToString("dd.MM.yyyy")
+                @if ((quiz.IsLegacyImport ? quiz.Results.Count : teamStandings.Length) is > 0 and var teamCount)
+                {
+                    @($" \u2022 {Counts.Format(teamCount, "team")}")
+                }
                 @if (quiz.Content is { } content)
                 {
-                    @($" \u2022 {content.Rounds.Count} rounds, {content.Rounds.Sum(r => r.Questions.Count)} questions")
+                    @($" \u2022 {Counts.Format(content.Rounds.Count, "round")}, {Counts.Format(content.Rounds.Sum(r => r.Questions.Count), "question")}")
                 }
                 @if (quiz.IsLegacyImport && quiz.ImportedRoundCount is { } importedRounds)
                 {
-                    @($" \u2022 {importedRounds} rounds")
+                    @($" \u2022 {Counts.Format(importedRounds, "round")}")
                 }
                 @if (quiz.IsLegacyImport && quiz.ImportedQuestionCount is { } importedQuestions)
                 {
                     var correctText = quiz.Results.Count > 0
                         ? $" \u2022 {quiz.Results.Average(r => r.TotalScore) / importedQuestions:0%} correct"
                         : string.Empty;
-                    @($" \u2022 {importedQuestions} questions{correctText}")
+                    @($" \u2022 {Counts.Format(importedQuestions, "question")}{correctText}")
                 }
     </p>
 

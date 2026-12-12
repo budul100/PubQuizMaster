@@ -27,7 +27,9 @@ else
                href="/quiz/@quiz.Id" @key="quiz.Id">
                 <span style="min-width: 0;">
                     <span class="fw-semibold">@quiz.Title</span>
-                    <small class="text-muted ms-2">@quiz.Date.ToString("dd.MM.yyyy") • @quiz.TeamCount teams</small>
+                    <small class="text-muted ms-2">
+                        @quiz.Date.ToString("dd.MM.yyyy")@(quiz.TeamCount > 0 ? $" \u2022 {Counts.Format(quiz.TeamCount, "team")}" : null)
+                    </small>
                     @if (!string.IsNullOrEmpty(quiz.Description))
                     {
                         <span class="d-block small text-muted text-truncate">@quiz.Description</span>
@@ -66,7 +68,7 @@ else
                 <span style="min-width: 0;">
                     <span class="fw-semibold">@team.Name</span>
                     <small class="text-muted ms-2">
-                        @team.QuizCount quiz nights@(team.LastPlayed is { } date ? $", last {date:dd.MM.yyyy}" : null)
+                        @Counts.Format(team.QuizCount, "quiz night")@(team.LastPlayed is { } date ? $", last {date:dd.MM.yyyy}" : null)
                     </small>
                 </span>
                 @if (team.IsNonCompetitive)

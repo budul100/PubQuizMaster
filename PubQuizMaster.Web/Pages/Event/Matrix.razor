@@ -65,7 +65,7 @@ else
                         @onclick="StartRename">
                     <span class="oi oi-pencil" aria-hidden="true"></span>
                 </button>
-                <small class="text-muted">@teams.Length teams, @round.Length questions</small>
+                <small class="text-muted">@Counts.Format(teams.Length, "team"), @Counts.Format(round.Length, "question")</small>
             }
         </TitleSuffix>
         <ChildContent>

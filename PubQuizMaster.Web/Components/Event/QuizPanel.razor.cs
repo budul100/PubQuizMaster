@@ -4,6 +4,7 @@ using PubQuizMaster.Core.Enums;
 using PubQuizMaster.Core.Models.Event;
 using PubQuizMaster.Core.Records.Event;
 using PubQuizMaster.Services.Import;
+using PubQuizMaster.Web.Helpers;
 using PubQuizMaster.Web.Records;
 
 namespace PubQuizMaster.Web.Components.Event;
@@ -113,7 +114,7 @@ public sealed partial class QuizPanel
                 content: import.ToContent());
 
             ToastService.ShowSuccess(
-                $"Quiz night '{created.Title}' created with {import.Rounds.Count} rounds of questions.");
+                $"Quiz night '{created.Title}' created with {Counts.Format(import.Rounds.Count, "round")} of questions.");
 
             OpenQuiz(created);
         }
@@ -146,7 +147,7 @@ public sealed partial class QuizPanel
         }
     }
 
-    /// <summary>Date, team count and, where known, rounds and correct share of a quiz night.</summary>
+    /// <summary>Date and, where known, team count, rounds and correct share of a quiz night.</summary>
     private string GetSummary(Quiz quiz)
     {
         var teamCount = quiz.IsLegacyImport
@@ -156,11 +157,17 @@ public sealed partial class QuizPanel
             ? quiz.ImportedRoundCount
             : quiz.Rounds.Count;
 
-        var result = $"{quiz.Date:dd.MM.yyyy} \u2022 {teamCount} teams";
+        var result = $"{quiz.Date:dd.MM.yyyy}";
+
+        // No teams means unknown, e.g. imported nights without results
+        if (teamCount > 0)
+        {
+            result += $" \u2022 {Counts.Format(teamCount, "team")}";
+        }
 
         if (roundCount is not null)
         {
-            result += $" \u2022 {roundCount} rounds";
+            result += $" \u2022 {Counts.Format(roundCount.Value, "round")}";
         }
 
         if (RateOf(quiz) is { } rate)

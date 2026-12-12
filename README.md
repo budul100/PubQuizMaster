@@ -11,6 +11,8 @@ Built as a Blazor Server app on .NET 10 with PostgreSQL. It is designed for a si
 
 **Quiz nights and rounds.** Quiz nights are planned ahead, activated on the night and completed afterwards; every night, including past ones, stays open for viewing. Questions come from the JSON export of the question editor, rounds are started one by one and linked to their questions, one of them marked as the final.
 
+**Search.** One search field on every admin page (Ctrl+K) finds quiz nights by title and description, and teams by name.
+
 **Check-in.** Teams can be registered ahead of the night. Before the first round the host checks in the teams that handed in a sheet, the others are removed when the round starts.
 
 **Live scoring stations.** Scorer stations are set up before the first round, each with a tokenized URL handed out as a large QR code. Scorers log in on their phones without an account, see their preliminary teams and a short introduction, and can practice on a sample round. Teams are split across stations strictly alphabetically. The host sees presence and workflow position of every station in real time.

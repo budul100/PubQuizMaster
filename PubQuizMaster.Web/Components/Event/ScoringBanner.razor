@@ -12,7 +12,7 @@
         <div>
             <span class="badge bg-white text-primary me-2 fw-bold">ACTIVE ROUND</span>
             <strong class="fs-5">@Round.Name</strong>
-            <span class="ms-2 opacity-75 small">(@Round.Length Questions • @TeamCount Teams)</span>
+            <span class="ms-2 opacity-75 small">(@Counts.Format(Round.Length, "Question") • @Counts.Format(TeamCount, "Team"))</span>
         </div>
         <div class="d-flex gap-2">
             <a class="btn btn-light btn-sm" href="/matrix/@Round.Id" title="Open Matrix" aria-label="Open Matrix">

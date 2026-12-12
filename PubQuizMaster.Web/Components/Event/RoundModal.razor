@@ -37,7 +37,7 @@
                                     var isUsed = Quiz.Rounds.Any(r => r.Position == contentRound.Position);
 
                                     <option value="@contentRound.Position" selected="@(contentRound.Position == contentPosition)">
-                                        Round @contentRound.Position (@contentRound.Questions.Count questions)@(isUsed ? ", already used" : null)
+                                        Round @contentRound.Position (@Counts.Format(contentRound.Questions.Count, "question"))@(isUsed ? ", already used" : null)
                                     </option>
                                 }
                             </select>
@@ -66,7 +66,7 @@
                     </div>
 
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <h6 class="fw-bold mb-0">Scorer Assignments (@assignments.Count Scorers)</h6>
+                        <h6 class="fw-bold mb-0">Scorer Assignments (@Counts.Format(assignments.Count, "Scorer"))</h6>
                         <div class="d-flex gap-2">
                             <button type="button" class="btn btn-sm btn-outline-secondary"
                                     title="Distribute teams alphabetically"
