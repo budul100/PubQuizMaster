@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using PubQuizMaster.Data;
-using PubQuizMaster.Services;
 using PubQuizMaster.Services.Common;
 using PubQuizMaster.Services.Event;
 using PubQuizMaster.Services.Import;

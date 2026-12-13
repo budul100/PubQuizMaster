@@ -1,3 +1,4 @@
+using System.Globalization;
 using ClosedXML.Excel;
 
 namespace PubQuizMaster.Tests.Commons;
@@ -18,7 +19,9 @@ public static class Workbook
         {
             for (var column = 0; column < rows[row].Length; column++)
             {
-                worksheet.Cell(row + 2, column + 1).Value = XLCellValue.FromObject(rows[row][column]);
+                worksheet.Cell(row + 2, column + 1).Value = XLCellValue.FromObject(
+                    obj: rows[row][column],
+                    provider: CultureInfo.InvariantCulture);
             }
         }
 

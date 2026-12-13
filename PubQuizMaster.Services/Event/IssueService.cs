@@ -1,4 +1,3 @@
-using PubQuizMaster.Core.Models.Event;
 using PubQuizMaster.Core.Records.Event;
 
 namespace PubQuizMaster.Services.Event;

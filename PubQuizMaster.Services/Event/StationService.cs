@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using PubQuizMaster.Core.Enums;
-using PubQuizMaster.Core.Extensions;
 using PubQuizMaster.Core.Models.Event;
 using PubQuizMaster.Data;
 using PubQuizMaster.Data.Extensions;
