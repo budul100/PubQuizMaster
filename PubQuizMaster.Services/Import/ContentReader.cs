@@ -69,6 +69,7 @@ public static class ContentReader
     private static Round Normalize(Round round)
     {
         var questions = (round.Questions ?? [])
+            .Where(q => q is not null)
             .OrderBy(q => q.Position)
             .Select(Normalize)
             .ToList();
@@ -99,8 +100,9 @@ public static class ContentReader
 
     private static QuizImport Normalize(QuizImport import)
     {
-        // Missing JSON properties arrive as null despite the non-nullable declarations
+        // Missing JSON properties and null list entries arrive despite the non-nullable declarations
         var rounds = (import.Rounds ?? [])
+            .Where(r => r is not null)
             .OrderBy(r => r.Position)
             .Select(Normalize)
             .ToList();
