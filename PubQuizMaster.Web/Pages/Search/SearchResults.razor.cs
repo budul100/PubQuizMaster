@@ -47,7 +47,10 @@ public sealed partial class SearchResults
 
     protected override async Task OnParametersSetAsync()
     {
-        if (Query == lastQuery) return;
+        if (Query == lastQuery)
+        {
+            return;
+        }
 
         lastQuery = Query;
         quizLimit = Constants.SearchPreviewSize;

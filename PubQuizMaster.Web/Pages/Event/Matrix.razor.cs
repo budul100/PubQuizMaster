@@ -91,7 +91,10 @@ public sealed partial class Matrix
     private void HandleAnswersChanged()
     {
         // Our own save already updated the local state, reloading would only cause flicker
-        if (saveLock.CurrentCount == 0) return;
+        if (saveLock.CurrentCount == 0)
+        {
+            return;
+        }
 
         // Every answer of every scorer raises this event, bursts are coalesced into one reload per second
         _ = reloadGate.TriggerAsync(() => InvokeAsync(async () =>
@@ -152,7 +155,10 @@ public sealed partial class Matrix
 
     private void RebuildMatrixRows()
     {
-        if (round == null) return;
+        if (round == null)
+        {
+            return;
+        }
 
         columnSums = new int[round.Length];
         var unranked = new MatrixRow[teams.Length];
@@ -190,7 +196,10 @@ public sealed partial class Matrix
 
     private async Task SaveRenameAsync()
     {
-        if (round == null || isSavingName) return;
+        if (round == null || isSavingName)
+        {
+            return;
+        }
 
         if (renameInput.Trim() == round.Name)
         {
@@ -225,7 +234,10 @@ public sealed partial class Matrix
 
     private async Task SetFinalRoundAsync(bool isFinal)
     {
-        if (round == null || isSavingFinal) return;
+        if (round == null || isSavingFinal)
+        {
+            return;
+        }
 
         var previousValue = round.IsFinal;
 
@@ -256,7 +268,10 @@ public sealed partial class Matrix
 
     private void StartRename()
     {
-        if (round == null) return;
+        if (round == null)
+        {
+            return;
+        }
 
         renameInput = round.Name;
         isRenaming = true;
@@ -264,7 +279,10 @@ public sealed partial class Matrix
 
     private async Task ToggleAnswerAsync(Guid teamId, int questionIndex)
     {
-        if (round == null) return;
+        if (round == null)
+        {
+            return;
+        }
 
         var key = (teamId, questionIndex);
         var previousValue = answersLookup.GetValueOrDefault(key, false);

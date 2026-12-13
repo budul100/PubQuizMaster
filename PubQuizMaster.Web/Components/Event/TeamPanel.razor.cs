@@ -52,16 +52,26 @@ public sealed partial class TeamPanel
     {
         newTeamName = string.Empty;
         await OnRegisterTeam.InvokeAsync(teamName);
-        if (teamSelectorRef != null) await teamSelectorRef.FocusAsync();
+        if (teamSelectorRef != null)
+        {
+            await teamSelectorRef.FocusAsync();
+        }
     }
 
     private async Task HandleNewTeamCreated()
     {
-        if (string.IsNullOrWhiteSpace(newTeamName)) return;
+        if (string.IsNullOrWhiteSpace(newTeamName))
+        {
+            return;
+        }
+
         var name = newTeamName.Trim();
         newTeamName = string.Empty;
         await OnRegisterTeam.InvokeAsync(name);
-        if (teamSelectorRef != null) await teamSelectorRef.FocusAsync();
+        if (teamSelectorRef != null)
+        {
+            await teamSelectorRef.FocusAsync();
+        }
     }
 
     private async Task ToggleActiveAsync(Guid teamId, bool newActive)

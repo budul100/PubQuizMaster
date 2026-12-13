@@ -98,7 +98,10 @@ public sealed class TeamService(IDbContextFactory<AppDbContext> dbFactory)
             .AsNoTracking()
             .FirstOrDefaultAsync(t => t.Normalized == normalized, ct);
 
-        if (existing != null) return existing;
+        if (existing != null)
+        {
+            return existing;
+        }
 
         var team = new Team
         {
@@ -269,7 +272,10 @@ public sealed class TeamService(IDbContextFactory<AppDbContext> dbFactory)
             .Where(a => a.TeamId == sourceTeamId)
             .ToArrayAsync(ct);
 
-        if (sourceAnswers.Length == 0) return (0, 0);
+        if (sourceAnswers.Length == 0)
+        {
+            return (0, 0);
+        }
 
         var roundIds = sourceAnswers.Select(a => a.RoundId).Distinct().ToArray();
 

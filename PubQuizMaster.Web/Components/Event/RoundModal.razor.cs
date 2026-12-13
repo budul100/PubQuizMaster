@@ -90,7 +90,10 @@ public sealed partial class RoundModal
     /// </summary>
     private void AutoDistributeTeams()
     {
-        if (Quiz == null || assignments.Count == 0) return;
+        if (Quiz == null || assignments.Count == 0)
+        {
+            return;
+        }
 
         assignments = [.. assignments.OrderBy(a => a.Label, TeamNameComparer.Instance)];
 
@@ -118,7 +121,10 @@ public sealed partial class RoundModal
     /// </summary>
     private bool HasSameStations(Round round)
     {
-        if (Quiz == null || Quiz.Stations.Count == 0) return true;
+        if (Quiz == null || Quiz.Stations.Count == 0)
+        {
+            return true;
+        }
 
         var stationIds = Quiz.Stations
             .Select(s => s.ScorerId)
@@ -129,7 +135,10 @@ public sealed partial class RoundModal
 
     private void InitializeRoundDefaults()
     {
-        if (Quiz == null) return;
+        if (Quiz == null)
+        {
+            return;
+        }
 
         var existingNames = Quiz.Rounds.Select(r => r.Name)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -220,7 +229,10 @@ public sealed partial class RoundModal
 
     private void RemoveScorer(int index)
     {
-        if (assignments.Count <= 1 || index >= assignments.Count) return;
+        if (assignments.Count <= 1 || index >= assignments.Count)
+        {
+            return;
+        }
 
         assignments.RemoveAt(index);
         AutoDistributeTeams();
@@ -237,7 +249,10 @@ public sealed partial class RoundModal
 
         contentPosition = contentRound?.Position;
 
-        if (content == null || contentRound == null) return;
+        if (content == null || contentRound == null)
+        {
+            return;
+        }
 
         questionCount = contentRound.Questions.Count;
         isFinalRound = content.Rounds.Count > 1 && contentRound == content.Rounds[^1];
@@ -257,7 +272,10 @@ public sealed partial class RoundModal
     /// </summary>
     private void StartFromStations()
     {
-        if (Quiz == null) return;
+        if (Quiz == null)
+        {
+            return;
+        }
 
         assignments = [.. Quiz.Stations.Select(s => new ScorerAssignment
         {
@@ -279,7 +297,10 @@ public sealed partial class RoundModal
 
     private async Task SubmitAsync()
     {
-        if (Quiz == null || isSubmitting) return;
+        if (Quiz == null || isSubmitting)
+        {
+            return;
+        }
 
         isSubmitting = true;
 

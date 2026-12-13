@@ -69,7 +69,10 @@ public sealed partial class Scorer
         get
         {
             var totalCells = assignedTeams.Count * questionCount;
-            if (totalCells == 0) return 0;
+            if (totalCells == 0)
+            {
+                return 0;
+            }
 
             var answered = recordedAnswers.Values.Count(v => v.HasValue);
             return (int)Math.Round((double)answered / totalCells * 100);
@@ -92,13 +95,19 @@ public sealed partial class Scorer
     {
         get
         {
-            if (assignedTeams.Count == 0) return null;
+            if (assignedTeams.Count == 0)
+            {
+                return null;
+            }
 
             var (teamIndex, questionIndex) = currentTeamIndex > 0
                 ? (currentTeamIndex - 1, currentQuestionIndex)
                 : (assignedTeams.Count - 1, currentQuestionIndex - 1);
 
-            if (questionIndex < 0 || teamIndex >= assignedTeams.Count) return null;
+            if (questionIndex < 0 || teamIndex >= assignedTeams.Count)
+            {
+                return null;
+            }
 
             var team = assignedTeams[teamIndex];
             return (team, questionIndex, GetAnswer(team.Id, questionIndex));
@@ -254,7 +263,11 @@ public sealed partial class Scorer
 
     private bool? GetCurrentAnswer()
     {
-        if (CurrentTeam == null) return null;
+        if (CurrentTeam == null)
+        {
+            return null;
+        }
+
         return GetAnswer(CurrentTeam.Id, currentQuestionIndex);
     }
 
@@ -263,7 +276,10 @@ public sealed partial class Scorer
         var sum = 0;
         for (var q = 0; q < questionCount; q++)
         {
-            if (GetAnswer(teamId, q) == true) sum++;
+            if (GetAnswer(teamId, q) == true)
+            {
+                sum++;
+            }
         }
         return sum;
     }
@@ -317,7 +333,10 @@ public sealed partial class Scorer
 
     private void HandleRoundChanged()
     {
-        if (!isRegistered) return;
+        if (!isRegistered)
+        {
+            return;
+        }
 
         _ = InvokeAsync(async () =>
         {
@@ -350,7 +369,10 @@ public sealed partial class Scorer
         if (state.Round == null || state.Assignment == null || state.AssignedTeams.Count == 0)
         {
             // Practice goes on until a real round assigns this station
-            if (isPractice) return;
+            if (isPractice)
+            {
+                return;
+            }
 
             round = null;
             roundContent = null;
@@ -423,7 +445,10 @@ public sealed partial class Scorer
             if (previousCurrentTeamId is { } currentTeamId)
             {
                 var index = assignedTeams.FindIndex(t => t.Id == currentTeamId);
-                if (index >= 0) currentTeamIndex = index;
+                if (index >= 0)
+                {
+                    currentTeamIndex = index;
+                }
             }
 
             ReportProgress();
@@ -478,7 +503,10 @@ public sealed partial class Scorer
 
     private async Task RecordAnswerAsync(bool isCorrect)
     {
-        if (round == null || CurrentTeam == null) return;
+        if (round == null || CurrentTeam == null)
+        {
+            return;
+        }
 
         var roundId = round.Id;
         var teamId = CurrentTeam.Id;
@@ -489,7 +517,10 @@ public sealed partial class Scorer
 
         NavigateNext();
 
-        if (isPractice) return;
+        if (isPractice)
+        {
+            return;
+        }
 
         try
         {
@@ -520,7 +551,10 @@ public sealed partial class Scorer
 
     private void ReportProgress()
     {
-        if (!isRegistered) return;
+        if (!isRegistered)
+        {
+            return;
+        }
 
         SessionService.ReportProgress(
             scorerId: currentScorerId,
@@ -552,7 +586,10 @@ public sealed partial class Scorer
 
     private void StartHeartbeat()
     {
-        if (heartbeatTimer != null) return;
+        if (heartbeatTimer != null)
+        {
+            return;
+        }
 
         var timer = new PeriodicTimer(TimeSpan.FromSeconds(10));
         var token = heartbeatCts.Token;

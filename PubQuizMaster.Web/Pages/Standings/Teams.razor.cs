@@ -74,7 +74,10 @@ public sealed partial class Teams
 
     private async Task CreateTeamAsync()
     {
-        if (string.IsNullOrWhiteSpace(newTeamName) || isBusy) return;
+        if (string.IsNullOrWhiteSpace(newTeamName) || isBusy)
+        {
+            return;
+        }
 
         isBusy = true;
 
@@ -135,7 +138,10 @@ public sealed partial class Teams
     private async Task MergeTeamsAsync()
     {
         showMergeModal = false;
-        if (selectedTeam == null || targetMergeTeamId == Guid.Empty || isBusy) return;
+        if (selectedTeam == null || targetMergeTeamId == Guid.Empty || isBusy)
+        {
+            return;
+        }
 
         isBusy = true;
 
@@ -173,7 +179,10 @@ public sealed partial class Teams
     private void SelectTeam(Team team)
     {
         // Clicks into the inline editor of the selected row bubble up here, keep the merge target then
-        if (selectedTeam?.Id == team.Id) return;
+        if (selectedTeam?.Id == team.Id)
+        {
+            return;
+        }
 
         selectedTeam = team;
         targetMergeTeamId = Guid.Empty;

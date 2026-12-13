@@ -60,7 +60,10 @@ public sealed partial class TeamHistoryPanel
 
     protected override async Task OnParametersSetAsync()
     {
-        if (TeamId == loadedTeamId) return;
+        if (TeamId == loadedTeamId)
+        {
+            return;
+        }
 
         var teamId = TeamId;
         loadedTeamId = teamId;

@@ -145,7 +145,10 @@ public sealed partial class Ranking
 
     private async Task SetNonCompetitiveAsync(Guid teamId, bool isNonCompetitive)
     {
-        if (data == null) return;
+        if (data == null)
+        {
+            return;
+        }
 
         try
         {
@@ -169,7 +172,10 @@ public sealed partial class Ranking
 
     private void SetSort(StandingsSort newSort)
     {
-        if (sort == newSort) return;
+        if (sort == newSort)
+        {
+            return;
+        }
 
         sort = newSort;
         ApplySort();

@@ -21,7 +21,10 @@ public static class ResultService
     /// </summary>
     public static async Task RebuildAsync(AppDbContext db, Guid[] quizIds, CancellationToken ct)
     {
-        if (quizIds.Length == 0) return;
+        if (quizIds.Length == 0)
+        {
+            return;
+        }
 
         var liveQuizzes = await db.Quizzes
             .AsNoTracking()
@@ -41,7 +44,10 @@ public static class ResultService
             .ExecuteDeleteAsync(ct);
 
         var completed = liveQuizzes.Where(q => q.IsCompleted).ToArray();
-        if (completed.Length == 0) return;
+        if (completed.Length == 0)
+        {
+            return;
+        }
 
         var completedIds = completed.Select(q => q.Id).ToArray();
 

@@ -57,7 +57,10 @@ public sealed partial class TeamNameEditor
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!shouldFocus) return;
+        if (!shouldFocus)
+        {
+            return;
+        }
 
         shouldFocus = false;
 
@@ -101,7 +104,10 @@ public sealed partial class TeamNameEditor
 
     private async Task MergeAsync()
     {
-        if (conflict == null || isBusy) return;
+        if (conflict == null || isBusy)
+        {
+            return;
+        }
 
         isBusy = true;
 
@@ -130,7 +136,10 @@ public sealed partial class TeamNameEditor
 
     private async Task SaveAsync()
     {
-        if (isBusy) return;
+        if (isBusy)
+        {
+            return;
+        }
 
         var newName = editValue.Trim();
 
@@ -147,7 +156,10 @@ public sealed partial class TeamNameEditor
             conflict = await TeamService.FindConflictingTeamAsync(
                 teamId: TeamId,
                 name: newName);
-            if (conflict != null) return;
+            if (conflict != null)
+            {
+                return;
+            }
 
             var team = await TeamService.RenameTeamAsync(
                 teamId: TeamId,

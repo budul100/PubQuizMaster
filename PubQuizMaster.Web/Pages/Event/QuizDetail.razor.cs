@@ -121,7 +121,10 @@ public sealed partial class QuizDetail
 
     protected override void OnInitialized()
     {
-        if (!RendererInfo.IsInteractive) return;
+        if (!RendererInfo.IsInteractive)
+        {
+            return;
+        }
 
         SessionService.OnStatusChanged += HandleStatusChanged;
         SessionService.OnAnswersChanged += HandleDataChanged;
@@ -134,7 +137,10 @@ public sealed partial class QuizDetail
     protected override async Task OnParametersSetAsync()
     {
         // The component is reused when navigating from one quiz night to another
-        if (QuizId == loadedQuizId) return;
+        if (QuizId == loadedQuizId)
+        {
+            return;
+        }
 
         isLoading = true;
         CloseAllModals();
@@ -149,7 +155,10 @@ public sealed partial class QuizDetail
 
     private async Task ActivateAsync()
     {
-        if (quiz == null) return;
+        if (quiz == null)
+        {
+            return;
+        }
 
         isProcessing = true;
 
@@ -175,7 +184,10 @@ public sealed partial class QuizDetail
 
     private async Task AddTeamAsync(string name)
     {
-        if (quiz == null || string.IsNullOrWhiteSpace(name)) return;
+        if (quiz == null || string.IsNullOrWhiteSpace(name))
+        {
+            return;
+        }
 
         try
         {
@@ -227,7 +239,10 @@ public sealed partial class QuizDetail
 
     private async Task CompleteQuizAsync()
     {
-        if (quiz == null) return;
+        if (quiz == null)
+        {
+            return;
+        }
 
         showCompleteModal = false;
         isProcessing = true;
@@ -322,7 +337,10 @@ public sealed partial class QuizDetail
 
     private async Task ExportRoundPresentationAsync(ExportRequest request)
     {
-        if (quiz == null || isExporting) return;
+        if (quiz == null || isExporting)
+        {
+            return;
+        }
 
         var exportQuiz = quiz;
         isExporting = true;
@@ -339,7 +357,10 @@ public sealed partial class QuizDetail
 
     private async Task FinalizeRoundAsync()
     {
-        if (activeRound == null) return;
+        if (activeRound == null)
+        {
+            return;
+        }
 
         isProcessing = true;
 
@@ -368,14 +389,20 @@ public sealed partial class QuizDetail
     private void HandleDataChanged()
     {
         // Own notifications are followed by an explicit reload, see NotifyRoundChanged
-        if (suppressOwnNotification) return;
+        if (suppressOwnNotification)
+        {
+            return;
+        }
 
         _ = reloadGate.TriggerAsync(ReloadAsync);
     }
 
     private async Task HandleDeleteRoundConfirmedAsync()
     {
-        if (roundToDelete == null) return;
+        if (roundToDelete == null)
+        {
+            return;
+        }
 
         var roundId = roundToDelete.Id;
         var roundName = roundToDelete.Name;
@@ -397,7 +424,10 @@ public sealed partial class QuizDetail
 
     private async Task HandleDeleteTeamConfirmedAsync()
     {
-        if (quiz == null || teamToDelete == null) return;
+        if (quiz == null || teamToDelete == null)
+        {
+            return;
+        }
 
         var teamId = teamToDelete.TeamId;
         var teamName = teamToDelete.TeamName;
@@ -492,7 +522,10 @@ public sealed partial class QuizDetail
         var loaded = await QuizService.GetQuizAsync(quizId);
 
         // A navigation to another quiz night may have happened meanwhile
-        if (quizId != QuizId) return;
+        if (quizId != QuizId)
+        {
+            return;
+        }
 
         quiz = loaded;
         loadedQuizId = quizId;
@@ -532,14 +565,20 @@ public sealed partial class QuizDetail
 
     private Task PollAsync() => InvokeAsync(async () =>
     {
-        if (isReloading || isLoading) return;
+        if (isReloading || isLoading)
+        {
+            return;
+        }
 
         ticksSinceFullReload++;
 
         try
         {
             var fingerprint = await QuizService.GetQuizFingerprintAsync(QuizId);
-            if (fingerprint == lastFingerprint && ticksSinceFullReload < FullReloadEveryTicks) return;
+            if (fingerprint == lastFingerprint && ticksSinceFullReload < FullReloadEveryTicks)
+            {
+                return;
+            }
         }
         catch (Exception ex)
         {
@@ -584,7 +623,11 @@ public sealed partial class QuizDetail
 
     private Task ReloadAsync() => InvokeAsync(async () =>
     {
-        if (isReloading) return;
+        if (isReloading)
+        {
+            return;
+        }
+
         isReloading = true;
 
         try
@@ -615,7 +658,10 @@ public sealed partial class QuizDetail
     /// </summary>
     private async Task RequestFinalizeRoundAsync()
     {
-        if (activeRound is not { } round) return;
+        if (activeRound is not { } round)
+        {
+            return;
+        }
 
         var expected = round.GetTeamIds().Length * round.Length;
         var missing = Math.Max(0, expected - round.Answers.Count);
@@ -689,7 +735,10 @@ public sealed partial class QuizDetail
 
     private async Task UpdateParticipantStatusAsync((Guid TeamId, bool IsActive, bool IsNonCompetitive) status)
     {
-        if (quiz == null) return;
+        if (quiz == null)
+        {
+            return;
+        }
 
         try
         {

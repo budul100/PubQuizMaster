@@ -213,13 +213,19 @@ public static class ExportService
         }
         else
         {
-            if (roundPlacesPart != null) SetSlideVisibility(
+            if (roundPlacesPart != null)
+            {
+                SetSlideVisibility(
                 sp: roundPlacesPart,
                 visible: false);
+            }
 
-            if (roundFirstPart != null) SetSlideVisibility(
+            if (roundFirstPart != null)
+            {
+                SetSlideVisibility(
                 sp: roundFirstPart,
                 visible: false);
+            }
         }
 
         // 5. Total standings and podium slides. Slides are only required where this export uses them.
@@ -299,9 +305,12 @@ public static class ExportService
                     rank: 1,
                     issues: issues);
 
-                if (goodByePart != null) SetSlideVisibility(
+                if (goodByePart != null)
+                {
+                    SetSlideVisibility(
                     sp: goodByePart,
                     visible: true);
+                }
             }
             else
             {
@@ -317,16 +326,22 @@ public static class ExportService
                     slides: slides,
                     name: SlideNameAllFirst);
 
-                if (goodByePart != null) SetSlideVisibility(
+                if (goodByePart != null)
+                {
+                    SetSlideVisibility(
                     sp: goodByePart,
                     visible: false);
+                }
             }
         }
         else
         {
-            if (totalPlacesPart != null) SetSlideVisibility(
+            if (totalPlacesPart != null)
+            {
+                SetSlideVisibility(
                 sp: totalPlacesPart,
                 visible: false);
+            }
 
             HideSlide(
                 slides: slides,
@@ -340,9 +355,12 @@ public static class ExportService
                 slides: slides,
                 name: SlideNameAllFirst);
 
-            if (goodByePart != null) SetSlideVisibility(
+            if (goodByePart != null)
+            {
+                SetSlideVisibility(
                 sp: goodByePart,
                 visible: false);
+            }
         }
 
         // !: checked in GetRoundSlides
@@ -377,7 +395,10 @@ public static class ExportService
         }
 
         var endProperties = paragraph?.Elements<Drawing.EndParagraphRunProperties>().FirstOrDefault();
-        if (endProperties == null) return null;
+        if (endProperties == null)
+        {
+            return null;
+        }
 
         var fromEnd = new Drawing.RunProperties();
 
@@ -413,7 +434,10 @@ public static class ExportService
     private static void FillPlacesSlide(SlidePart sp, string slideName, RankedTeam[] entries, decimal average,
         IssueService issues)
     {
-        if (entries.Length == 0) return;
+        if (entries.Length == 0)
+        {
+            return;
+        }
 
         var positions = string.Join("\n", entries.Select(e => $"{e.Rank}."));
         SetShapeText(
@@ -452,7 +476,10 @@ public static class ExportService
         IssueService issues)
     {
         var slidePart = FindRequiredSlide(slides, slideName, issues);
-        if (slidePart == null) return;
+        if (slidePart == null)
+        {
+            return;
+        }
 
         var rankEntries = ranks.Where(e => e.Rank == rank).ToArray();
         if (rankEntries.Length == 0)
@@ -559,16 +586,31 @@ public static class ExportService
 
     private static string FormatQuestionCorrectText(int correct, int total)
     {
-        if (total == 0) return string.Empty;
-        if (correct == total) return "Alle richtig";
-        if (correct == 0) return "Keiner richtig";
+        if (total == 0)
+        {
+            return string.Empty;
+        }
+
+        if (correct == total)
+        {
+            return "Alle richtig";
+        }
+
+        if (correct == 0)
+        {
+            return "Keiner richtig";
+        }
+
         return $"{correct}× richtig";
     }
 
     private static string FormatScore(decimal score)
     {
         var rounded = Math.Round(score, 1);
-        if (rounded == 1m) return "1 Punkt";
+        if (rounded == 1m)
+        {
+            return "1 Punkt";
+        }
 
         var formatted = rounded.ToString("0.#", slideCulture);
         return $"{formatted} Punkte";

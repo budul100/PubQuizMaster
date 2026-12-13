@@ -26,7 +26,10 @@ public static class TeamDistribution
 
         for (var i = 0; i < stationNames.Count; i++)
         {
-            if (stationNames[i].Length == 0) continue;
+            if (stationNames[i].Length == 0)
+            {
+                continue;
+            }
 
             lastFilled = i;
 

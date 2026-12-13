@@ -69,7 +69,10 @@ public sealed partial class StationPanel
 
     private async Task RenameStationAsync(ScorerStation station, string? label)
     {
-        if (string.IsNullOrWhiteSpace(label) || label.Trim() == station.Label) return;
+        if (string.IsNullOrWhiteSpace(label) || label.Trim() == station.Label)
+        {
+            return;
+        }
 
         await RunAsync(() => StationService.UpdateStationAsync(
             stationId: station.Id,
@@ -79,7 +82,10 @@ public sealed partial class StationPanel
 
     private async Task RunAsync(Func<Task> action)
     {
-        if (isBusy) return;
+        if (isBusy)
+        {
+            return;
+        }
 
         isBusy = true;
 

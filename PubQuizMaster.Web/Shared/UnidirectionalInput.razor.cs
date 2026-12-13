@@ -50,7 +50,10 @@ public sealed partial class UnidirectionalInput
 
     protected override void OnParametersSet()
     {
-        if (Value == lastKnownValue) return;
+        if (Value == lastKnownValue)
+        {
+            return;
+        }
 
         lastKnownValue = Value;
 
@@ -91,7 +94,10 @@ public sealed partial class UnidirectionalInput
 
         localValue = localValue.Trim();
 
-        if (localValue == lastKnownValue) return;
+        if (localValue == lastKnownValue)
+        {
+            return;
+        }
 
         lastKnownValue = localValue;
         await ValueChanged.InvokeAsync(localValue);

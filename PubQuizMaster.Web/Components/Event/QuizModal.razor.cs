@@ -53,7 +53,10 @@ public sealed partial class QuizModal
             return;
         }
 
-        if (initializedQuizId == Quiz.Id) return;
+        if (initializedQuizId == Quiz.Id)
+        {
+            return;
+        }
 
         editTitle = Quiz.Title;
         editDate = Quiz.Date.ToDateTime(TimeOnly.MinValue);
@@ -71,7 +74,10 @@ public sealed partial class QuizModal
 
     private async Task HandleContentSelectedAsync(InputFileChangeEventArgs e)
     {
-        if (isReading) return;
+        if (isReading)
+        {
+            return;
+        }
 
         errorMessage = null;
         isReading = true;
@@ -107,7 +113,10 @@ public sealed partial class QuizModal
 
     private async Task SaveAsync()
     {
-        if (Quiz == null || isSaving || isReading) return;
+        if (Quiz == null || isSaving || isReading)
+        {
+            return;
+        }
 
         if (string.IsNullOrWhiteSpace(editTitle))
         {

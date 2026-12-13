@@ -63,7 +63,10 @@ public sealed partial class QuizPanel
 
     private async Task CreateQuizNightAsync()
     {
-        if (isSubmitting) return;
+        if (isSubmitting)
+        {
+            return;
+        }
 
         isSubmitting = true;
 
@@ -92,7 +95,10 @@ public sealed partial class QuizPanel
 
     private async Task CreateQuizNightFromFileAsync(InputFileChangeEventArgs e)
     {
-        if (isSubmitting) return;
+        if (isSubmitting)
+        {
+            return;
+        }
 
         isSubmitting = true;
 
@@ -162,7 +168,10 @@ public sealed partial class QuizPanel
 
     private async Task HandleDeleteConfirmedAsync()
     {
-        if (quizToDelete == null) return;
+        if (quizToDelete == null)
+        {
+            return;
+        }
 
         try
         {

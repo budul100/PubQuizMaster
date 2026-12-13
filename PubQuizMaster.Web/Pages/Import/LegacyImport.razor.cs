@@ -17,7 +17,10 @@ public sealed partial class LegacyImport
 
     private async Task ExecuteImportAsync()
     {
-        if (selectedFile == null) return;
+        if (selectedFile == null)
+        {
+            return;
+        }
 
         isProcessing = true;
         try

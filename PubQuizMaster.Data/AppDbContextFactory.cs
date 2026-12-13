@@ -72,10 +72,16 @@ public sealed class AppDbContextFactory
         // The tools may run from the Data project, the solution root or a bin folder
         for (var directory = current; directory != null; directory = directory.Parent)
         {
-            if (directory.Name == WebProjectName) return directory.FullName;
+            if (directory.Name == WebProjectName)
+            {
+                return directory.FullName;
+            }
 
             var candidate = Path.Combine(directory.FullName, WebProjectName);
-            if (Directory.Exists(candidate)) return candidate;
+            if (Directory.Exists(candidate))
+            {
+                return candidate;
+            }
         }
 
         return current.FullName;

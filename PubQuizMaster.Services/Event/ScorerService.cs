@@ -41,9 +41,15 @@ public sealed class ScorerService
     /// <summary>Removes one scorer page. Other pages of the same station keep their status.</summary>
     public void Disconnect(string scorerId, Guid instanceId)
     {
-        if (string.IsNullOrWhiteSpace(scorerId)) return;
+        if (string.IsNullOrWhiteSpace(scorerId))
+        {
+            return;
+        }
 
-        if (!statuses.TryGetValue(scorerId.Trim(), out var instances)) return;
+        if (!statuses.TryGetValue(scorerId.Trim(), out var instances))
+        {
+            return;
+        }
 
         if (instances.TryRemove(instanceId, out _))
         {
@@ -57,9 +63,15 @@ public sealed class ScorerService
     /// </summary>
     public ScorerStatus? GetStatus(string scorerId)
     {
-        if (string.IsNullOrWhiteSpace(scorerId)) return null;
+        if (string.IsNullOrWhiteSpace(scorerId))
+        {
+            return null;
+        }
 
-        if (!statuses.TryGetValue(scorerId.Trim(), out var instances)) return null;
+        if (!statuses.TryGetValue(scorerId.Trim(), out var instances))
+        {
+            return null;
+        }
 
         var all = instances.Values.ToArray();
 
@@ -97,7 +109,10 @@ public sealed class ScorerService
     public void ReportProgress(string scorerId, Guid instanceId, ScoringType phase, Guid? roundId,
         int questionIndex, int teamIndex)
     {
-        if (string.IsNullOrWhiteSpace(scorerId)) return;
+        if (string.IsNullOrWhiteSpace(scorerId))
+        {
+            return;
+        }
 
         var now = DateTime.UtcNow;
         var instances = statuses.GetOrAdd(scorerId.Trim(), _ => new ConcurrentDictionary<Guid, ScorerStatus>());

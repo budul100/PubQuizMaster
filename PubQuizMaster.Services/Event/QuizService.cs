@@ -37,7 +37,10 @@ public sealed class QuizService(IDbContextFactory<AppDbContext> dbFactory, TeamS
             throw new InvalidOperationException("Legacy imports cannot be activated.");
         }
 
-        if (quiz.Status == QuizStatus.Live) return;
+        if (quiz.Status == QuizStatus.Live)
+        {
+            return;
+        }
 
         var otherLive = await db.Quizzes
             .Where(q => q.Id != quizId && q.Status == QuizStatus.Live)
@@ -145,7 +148,10 @@ public sealed class QuizService(IDbContextFactory<AppDbContext> dbFactory, TeamS
             throw new InvalidOperationException("Legacy imports cannot be completed.");
         }
 
-        if (quiz.Status == QuizStatus.Completed) return;
+        if (quiz.Status == QuizStatus.Completed)
+        {
+            return;
+        }
 
         if (quiz.Status != QuizStatus.Live)
         {
@@ -292,7 +298,10 @@ public sealed class QuizService(IDbContextFactory<AppDbContext> dbFactory, TeamS
             .Include(r => r.Answers)
             .FirstOrDefaultAsync(r => r.Id == roundId, ct);
 
-        if (round == null) return null;
+        if (round == null)
+        {
+            return null;
+        }
 
         // A team deactivated mid-round keeps its cells editable as long as it has answers here
         var answeringTeamIds = round.Answers
@@ -638,7 +647,10 @@ public sealed class QuizService(IDbContextFactory<AppDbContext> dbFactory, TeamS
     public async Task UpdateAnswersAsync(Guid roundId,
                           Dictionary<(Guid TeamId, int QuestionIndex), bool> cellUpdates, CancellationToken ct = default)
     {
-        if (cellUpdates.Count == 0) return;
+        if (cellUpdates.Count == 0)
+        {
+            return;
+        }
 
         await RetryOnAnswerCellConflictAsync(
             () => UpdateAnswersCoreAsync(roundId, cellUpdates, ct));
@@ -712,7 +724,10 @@ public sealed class QuizService(IDbContextFactory<AppDbContext> dbFactory, TeamS
             .OrderBy(r => r.CreatedAt)
             .LastOrDefault(r => !r.IsFinalized);
 
-        if (openRound == null) return (false, null);
+        if (openRound == null)
+        {
+            return (false, null);
+        }
 
         var scorer = openRound.Assignments.FirstOrDefault(a => a.TeamIds.Contains(teamId));
 
@@ -722,7 +737,10 @@ public sealed class QuizService(IDbContextFactory<AppDbContext> dbFactory, TeamS
                 .OrderBy(a => a.Label, TeamNameComparer.Instance)
                 .ToArray();
 
-            if (stations.Length == 0) return (true, null);
+            if (stations.Length == 0)
+            {
+                return (true, null);
+            }
 
             // A participant added in this context is fixed up into the list without its team
             var teamNames = quiz.ParticipatingTeams
@@ -769,7 +787,10 @@ public sealed class QuizService(IDbContextFactory<AppDbContext> dbFactory, TeamS
     /// </summary>
     private static async Task DeleteOrphanedTeamsAsync(AppDbContext db, Guid[] teamIds, CancellationToken ct)
     {
-        if (teamIds.Length == 0) return;
+        if (teamIds.Length == 0)
+        {
+            return;
+        }
 
         await db.Teams
             .Where(t => teamIds.Contains(t.Id)
@@ -801,7 +822,10 @@ public sealed class QuizService(IDbContextFactory<AppDbContext> dbFactory, TeamS
             .ThenByDescending(x => x.Date)
             .FirstOrDefaultAsync(ct);
 
-        if (station == null) return null;
+        if (station == null)
+        {
+            return null;
+        }
 
         var stationIds = (await db.ScorerStations
             .AsNoTracking()

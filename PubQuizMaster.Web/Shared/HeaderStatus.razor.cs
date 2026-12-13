@@ -85,7 +85,10 @@ public sealed partial class HeaderStatus
     private void HandleStatusChanged()
     {
         // Heartbeats arrive every few seconds per scorer, skip them while nothing is shown
-        if (info == null) return;
+        if (info == null)
+        {
+            return;
+        }
 
         _ = InvokeAsync(StateHasChanged);
     }

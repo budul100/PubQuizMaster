@@ -21,9 +21,15 @@ public sealed class QrCodeService
 
     public string GetQrCodeDataUrl(string text)
     {
-        if (string.IsNullOrWhiteSpace(text)) return string.Empty;
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return string.Empty;
+        }
 
-        if (cache.TryGetValue(text, out var cached)) return cached;
+        if (cache.TryGetValue(text, out var cached))
+        {
+            return cached;
+        }
 
         // Tokens rotate rarely, a full reset is enough to keep the cache bounded
         if (cache.Count >= MaxCacheEntries)

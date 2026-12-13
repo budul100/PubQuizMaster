@@ -28,7 +28,10 @@ public static class ChartLayout
     /// <summary>Round upper bound for the y axis, e.g. 37 becomes 40.</summary>
     public static decimal NiceMax(decimal value)
     {
-        if (value <= 0) return 1m;
+        if (value <= 0)
+        {
+            return 1m;
+        }
 
         var magnitude = (decimal)Math.Pow(10, Math.Floor(Math.Log10((double)value)));
         var steps = new[] { 1m, 1.5m, 2m, 2.5m, 3m, 4m, 5m, 6m, 8m, 10m };
