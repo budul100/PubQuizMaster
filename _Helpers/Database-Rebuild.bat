@@ -11,7 +11,7 @@ set DATA_PROJECT=%ROOT%\%APPNAME%.Data
 set WEB_PROJECT=%ROOT%\%APPNAME%.Web
 
 set CONTAINER=%APPNAME%-db-1
-set DB_USER=pubquiz
+set DB_USER=%APPNAME%
 set MAX_WAIT_SECONDS=60
 
 echo Do you want to delete all existing migrations first?

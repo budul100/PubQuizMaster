@@ -10,7 +10,7 @@ TIMESTAMP=$(date +%Y%m%d_%H%M%S)
 DB_FILENAME="${APPNAME}_${TIMESTAMP}.sql.gz"
 
 HIDRIVE_PATH="hidrive:users/xyz/Backups/${APPNAME}"
-BACKUP_DIR="/var/backups/pubquiz"
+BACKUP_DIR="/var/backups/${APPNAME}"
 PROJECT_DIR="/opt/${APPNAME}"
 
 mkdir -p "$BACKUP_DIR"

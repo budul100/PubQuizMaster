@@ -10,12 +10,8 @@ env:
   REGISTRY: ghcr.io
 
 jobs:
-  build-and-deploy:
+  test:
     runs-on: ubuntu-latest
-
-    permissions:
-      contents: read
-      packages: write
 
     steps:
       - name: Checkout
@@ -26,9 +22,21 @@ jobs:
         with:
           global-json-file: global.json
 
-      # A failing test stops the job, nothing is pushed or deployed
-      - name: Test
-        run: dotnet test --solution PubQuizMaster.slnx --configuration Release
+      - name: Run tests
+        run: dotnet test --configuration Release
+
+  # Nothing is pushed or deployed when a test fails
+  build-and-deploy:
+    needs: test
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
       - name: Set up QEMU (ARM64 emulation)
         uses: docker/setup-qemu-action@v3
@@ -68,5 +76,5 @@ jobs:
             set -e
             cd /opt/$APP
             docker compose pull
-            docker compose up -d --no-build
+            docker compose up -d --no-build --remove-orphans
             docker image prune -f

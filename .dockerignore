@@ -1,10 +1,21 @@
+# Build output and IDE files must never overwrite the restore layer
 **/bin/
 **/obj/
+**/.vs/
 **/*.user
-**/appsettings.Development.json
+
+# Not needed for the image
 .git/
 .github/
-.vs/
-.env
 _Helpers/
 _Publish/
+**/appsettings.Development.json
+**/appsettings.dev.json
+docker-compose*.yml
+*.md
+
+# Runtime data and secrets stay outside the image
+.env
+media/
+templates/
+settings.override.json
