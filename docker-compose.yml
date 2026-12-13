@@ -24,7 +24,7 @@ services:
     env_file: .env
     environment:
       ASPNETCORE_ENVIRONMENT: Production
-      ConnectionStrings__Default: "Host=pubquizmaster-db;Port=5432;Database=pubquizmaster;Username=pubquizmaster;Password=${DB_PASSWORD}"
+      ConnectionStrings__Default: "Host=pubquizmaster-db;Port=5432;Database=pubquizmaster;Username=pubquizmaster;Password=${DB_PASSWORD};GSS Encryption Mode=Disable"
       Database__MigrateOnStartup: "true"
       DataProtection__KeyPath: /data/keys
     volumes:
