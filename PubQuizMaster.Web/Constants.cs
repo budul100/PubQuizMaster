@@ -4,11 +4,10 @@ public static class Constants
 {
     #region Public Fields
 
+    public const int GlobalSearchDebounceMilliseconds = 250;
     public const string LoginPasswordKey = "Auth:AdminPassword";
     public const int LoginPermitLimit = 10;
     public const string LoginPolicyName = "login";
-
-    public const int GlobalSearchDebounceMilliseconds = 250;
 
     public const string PageTitle = "page-title";
 

@@ -65,6 +65,10 @@ public abstract class DatabaseBase(PostgresFixture postgres)
 
     #region Protected Methods
 
+    protected static Guid GetTeamId(Quiz quiz, string teamName) => quiz.ParticipatingTeams
+        .Single(p => p.Team.Name == teamName)
+        .TeamId;
+
     /// <summary>A live quiz night with the given teams checked in.</summary>
     protected async Task<Quiz> CreateLiveQuizAsync(params string[] teamNames)
     {
@@ -100,9 +104,16 @@ public abstract class DatabaseBase(PostgresFixture postgres)
         return result;
     }
 
-    protected static Guid GetTeamId(Quiz quiz, string teamName) => quiz.ParticipatingTeams
-        .Single(p => p.Team.Name == teamName)
-        .TeamId;
+    protected Task RecordAsync(Round round, Guid teamId, int questionIndex, bool isCorrect = true)
+    {
+        return Service.RecordAnswerAsync(
+            roundId: round.Id,
+            teamId: teamId,
+            questionIndex: questionIndex,
+            isCorrect: isCorrect,
+            scorerId: Station,
+            ct: Token);
+    }
 
     /// <summary>Starts a round in which one station scores all active teams.</summary>
     protected async Task<Round> StartRoundAsync(Quiz quiz, string name = "Round 1")
@@ -122,17 +133,6 @@ public abstract class DatabaseBase(PostgresFixture postgres)
 
         return await Service.StartRoundAsync(
             request: request,
-            ct: Token);
-    }
-
-    protected Task RecordAsync(Round round, Guid teamId, int questionIndex, bool isCorrect = true)
-    {
-        return Service.RecordAnswerAsync(
-            roundId: round.Id,
-            teamId: teamId,
-            questionIndex: questionIndex,
-            isCorrect: isCorrect,
-            scorerId: Station,
             ct: Token);
     }
 

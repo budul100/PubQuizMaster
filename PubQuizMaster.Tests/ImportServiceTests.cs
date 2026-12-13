@@ -18,37 +18,6 @@ public sealed class ImportServiceTests(PostgresFixture postgres)
     #region Public Methods
 
     [Fact]
-    public async Task ImportFromExcelAsync_NewRows_CreatesQuizTeamsAndResults()
-    {
-        var summary = await ImportAsync(
-            [night, "March", null, 1, "Alpha", 30],
-            [night, "March", null, 2, "Bravo", 20]);
-
-        Assert.Equal(
-            expected: (1, 2, 2),
-            actual: (summary.QuizzesCreated, summary.TeamsCreated, summary.ResultsCreated));
-
-        await using var db = Factory.CreateDbContext();
-
-        Assert.All(
-            collection: await db.Teams.ToArrayAsync(Token),
-            action: t => Assert.True(t.IsRegistered));
-    }
-
-    [Fact]
-    public async Task ImportFromExcelAsync_SameFileTwice_ChangesNothing()
-    {
-        object?[] row = [night, "March", null, 1, "Alpha", 30];
-        await ImportAsync(row);
-
-        var summary = await ImportAsync(row);
-
-        Assert.Equal(
-            expected: (0, 0, 0, 1),
-            actual: (summary.QuizzesCreated, summary.TeamsCreated, summary.ResultsCreated, summary.ResultsUnchanged));
-    }
-
-    [Fact]
     public async Task ImportFromExcelAsync_GermanTextDateAndDecimalComma_AreRead()
     {
         await ImportAsync(["07.03.2025", "March", null, 1, "Alpha", "12,5"]);
@@ -75,16 +44,21 @@ public sealed class ImportServiceTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task ImportFromExcelAsync_TeamTwicePerNight_WarnsAndKeepsFirstRow()
+    public async Task ImportFromExcelAsync_NewRows_CreatesQuizTeamsAndResults()
     {
         var summary = await ImportAsync(
             [night, "March", null, 1, "Alpha", 30],
-            [night, "March", null, 2, "alpha!", 20]);
+            [night, "March", null, 2, "Bravo", 20]);
 
-        Assert.Single(summary.Warnings);
         Assert.Equal(
-            expected: 1,
-            actual: summary.ResultsCreated);
+            expected: (1, 2, 2),
+            actual: (summary.QuizzesCreated, summary.TeamsCreated, summary.ResultsCreated));
+
+        await using var db = Factory.CreateDbContext();
+
+        Assert.All(
+            collection: await db.Teams.ToArrayAsync(Token),
+            action: t => Assert.True(t.IsRegistered));
     }
 
     [Fact]
@@ -102,6 +76,32 @@ public sealed class ImportServiceTests(PostgresFixture postgres)
         Assert.Equal(
             expected: 0,
             actual: summary.QuizzesCreated);
+    }
+
+    [Fact]
+    public async Task ImportFromExcelAsync_SameFileTwice_ChangesNothing()
+    {
+        object?[] row = [night, "March", null, 1, "Alpha", 30];
+        await ImportAsync(row);
+
+        var summary = await ImportAsync(row);
+
+        Assert.Equal(
+            expected: (0, 0, 0, 1),
+            actual: (summary.QuizzesCreated, summary.TeamsCreated, summary.ResultsCreated, summary.ResultsUnchanged));
+    }
+
+    [Fact]
+    public async Task ImportFromExcelAsync_TeamTwicePerNight_WarnsAndKeepsFirstRow()
+    {
+        var summary = await ImportAsync(
+            [night, "March", null, 1, "Alpha", 30],
+            [night, "March", null, 2, "alpha!", 20]);
+
+        Assert.Single(summary.Warnings);
+        Assert.Equal(
+            expected: 1,
+            actual: summary.ResultsCreated);
     }
 
     #endregion Public Methods

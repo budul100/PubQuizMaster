@@ -35,28 +35,6 @@ public sealed class TeamServiceTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task RenameTeamAsync_NameOfOtherTeam_Throws()
-    {
-        await CreateAsync("Alpha");
-        var other = await CreateAsync("Bravo");
-
-        await Assert.ThrowsAsync<InvalidOperationException>(() => Teams.RenameTeamAsync(
-            teamId: other.Id,
-            newName: "ALPHA",
-            ct: Token));
-    }
-
-    [Fact]
-    public async Task MergeTeamsAsync_SameTeam_Throws()
-    {
-        var team = await CreateAsync("Alpha");
-
-        await Assert.ThrowsAsync<InvalidOperationException>(() => MergeAsync(
-            sourceTeamId: team.Id,
-            targetTeamId: team.Id));
-    }
-
-    [Fact]
     public async Task MergeTeamsAsync_OpenRound_Throws()
     {
         var quiz = await CreateLiveQuizAsync("Alpha", "Bravo");
@@ -65,6 +43,22 @@ public sealed class TeamServiceTests(PostgresFixture postgres)
         await Assert.ThrowsAsync<InvalidOperationException>(() => MergeAsync(
             sourceTeamId: GetTeamId(quiz, "Alpha"),
             targetTeamId: GetTeamId(quiz, "Bravo")));
+    }
+
+    [Fact]
+    public async Task MergeTeamsAsync_RegisteredSource_TargetBecomesRegistered()
+    {
+        var quiz = await CreateLiveQuizAsync("Alpha");
+        var source = await CreateAsync("Bravo");
+        var target = GetTeamId(quiz, "Alpha");
+
+        await MergeAsync(
+            sourceTeamId: source.Id,
+            targetTeamId: target);
+
+        await using var db = Factory.CreateDbContext();
+
+        Assert.True((await db.Teams.SingleAsync(Token)).IsRegistered);
     }
 
     [Fact]
@@ -118,19 +112,27 @@ public sealed class TeamServiceTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task MergeTeamsAsync_RegisteredSource_TargetBecomesRegistered()
+    public async Task MergeTeamsAsync_SameTeam_Throws()
     {
+        var team = await CreateAsync("Alpha");
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => MergeAsync(
+            sourceTeamId: team.Id,
+            targetTeamId: team.Id));
+    }
+
+    [Fact]
+    public async Task RemoveTeamAsync_RegisteredTeam_IsKept()
+    {
+        await CreateAsync("Alpha");
         var quiz = await CreateLiveQuizAsync("Alpha");
-        var source = await CreateAsync("Bravo");
-        var target = GetTeamId(quiz, "Alpha");
 
-        await MergeAsync(
-            sourceTeamId: source.Id,
-            targetTeamId: target);
+        await Service.RemoveTeamAsync(
+            quizId: quiz.Id,
+            teamId: GetTeamId(quiz, "Alpha"),
+            ct: Token);
 
-        await using var db = Factory.CreateDbContext();
-
-        Assert.True((await db.Teams.SingleAsync(Token)).IsRegistered);
+        Assert.Single(await Teams.GetTeamsAsync(Token));
     }
 
     [Fact]
@@ -147,17 +149,15 @@ public sealed class TeamServiceTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task RemoveTeamAsync_RegisteredTeam_IsKept()
+    public async Task RenameTeamAsync_NameOfOtherTeam_Throws()
     {
         await CreateAsync("Alpha");
-        var quiz = await CreateLiveQuizAsync("Alpha");
+        var other = await CreateAsync("Bravo");
 
-        await Service.RemoveTeamAsync(
-            quizId: quiz.Id,
-            teamId: GetTeamId(quiz, "Alpha"),
-            ct: Token);
-
-        Assert.Single(await Teams.GetTeamsAsync(Token));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Teams.RenameTeamAsync(
+            teamId: other.Id,
+            newName: "ALPHA",
+            ct: Token));
     }
 
     #endregion Public Methods

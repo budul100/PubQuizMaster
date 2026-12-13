@@ -26,17 +26,6 @@ public sealed class QuizServiceTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task AddTeamAsync_SameNormalizedName_Throws()
-    {
-        var quiz = await CreateLiveQuizAsync("Quiz, Me!");
-
-        await Assert.ThrowsAsync<InvalidOperationException>(() => Service.AddTeamAsync(
-            quizNightId: quiz.Id,
-            teamName: "quiz me",
-            ct: Token));
-    }
-
-    [Fact]
     public async Task AddTeamAsync_OpenRound_AssignsTeamInSheetOrder()
     {
         var quiz = await CreateLiveQuizAsync("Alpha", "Charlie");
@@ -54,6 +43,17 @@ public sealed class QuizServiceTests(PostgresFixture postgres)
         Assert.Equal(
             expected: ["Alpha", "Bravo", "Charlie"],
             actual: state.AssignedTeams.Select(t => t.Name));
+    }
+
+    [Fact]
+    public async Task AddTeamAsync_SameNormalizedName_Throws()
+    {
+        var quiz = await CreateLiveQuizAsync("Quiz, Me!");
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Service.AddTeamAsync(
+            quizNightId: quiz.Id,
+            teamName: "quiz me",
+            ct: Token));
     }
 
     [Fact]

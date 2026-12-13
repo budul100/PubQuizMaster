@@ -129,24 +129,6 @@ public sealed partial class QuizPanel
         }
     }
 
-    private async Task HandleDeleteConfirmedAsync()
-    {
-        if (quizToDelete == null) return;
-
-        try
-        {
-            await LiveQuizService.DeleteQuizAsync(quizToDelete.Id);
-            ToastService.ShowSuccess($"Quiz night '{quizToDelete.Title}' deleted.");
-            showDeleteModal = false;
-            quizToDelete = null;
-            await OnDataChanged.InvokeAsync();
-        }
-        catch (Exception ex)
-        {
-            ToastService.ShowError($"Failed to delete quiz night: {ex.Message}");
-        }
-    }
-
     /// <summary>Date and, where known, team count, rounds and correct share of a quiz night.</summary>
     private string GetSummary(Quiz quiz)
     {
@@ -176,6 +158,24 @@ public sealed partial class QuizPanel
         }
 
         return result;
+    }
+
+    private async Task HandleDeleteConfirmedAsync()
+    {
+        if (quizToDelete == null) return;
+
+        try
+        {
+            await LiveQuizService.DeleteQuizAsync(quizToDelete.Id);
+            ToastService.ShowSuccess($"Quiz night '{quizToDelete.Title}' deleted.");
+            showDeleteModal = false;
+            quizToDelete = null;
+            await OnDataChanged.InvokeAsync();
+        }
+        catch (Exception ex)
+        {
+            ToastService.ShowError($"Failed to delete quiz night: {ex.Message}");
+        }
     }
 
     private void OpenQuiz(Quiz quiz) => Nav.NavigateTo($"/quiz/{quiz.Id}");

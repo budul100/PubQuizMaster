@@ -27,19 +27,6 @@ public sealed class ResultServiceTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task RebuildAsync_NonCompetitiveTeam_DoesNotPushOthersDown()
-    {
-        var quiz = await PlayQuizAsync(isBravoNonCompetitive: true);
-
-        await CompleteAsync(quiz.Id);
-        var results = await GetResultsAsync(quiz.Id);
-
-        Assert.Equal(
-            expected: [("Bravo", 2m, 1), ("Alpha", 1m, 1), ("Charlie", 0m, 2)],
-            actual: results);
-    }
-
-    [Fact]
     public async Task RebuildAsync_CorrectionAfterCompletion_UpdatesRanks()
     {
         var quiz = await PlayQuizAsync(isBravoNonCompetitive: false);
@@ -56,19 +43,6 @@ public sealed class ResultServiceTests(PostgresFixture postgres)
         Assert.Equal(
             expected: ("Charlie", 3m, 1),
             actual: results[0]);
-    }
-
-    [Fact]
-    public async Task RebuildAsync_ReopenedQuiz_RemovesResults()
-    {
-        var quiz = await PlayQuizAsync(isBravoNonCompetitive: false);
-        await CompleteAsync(quiz.Id);
-
-        await Service.ActivateQuizAsync(
-            quizId: quiz.Id,
-            ct: Token);
-
-        Assert.Empty(await GetResultsAsync(quiz.Id));
     }
 
     [Fact]
@@ -89,6 +63,32 @@ public sealed class ResultServiceTests(PostgresFixture postgres)
         Assert.Equal(
             expected: [("Alpha", 7m, 1)],
             actual: await GetResultsAsync(quiz.Id));
+    }
+
+    [Fact]
+    public async Task RebuildAsync_NonCompetitiveTeam_DoesNotPushOthersDown()
+    {
+        var quiz = await PlayQuizAsync(isBravoNonCompetitive: true);
+
+        await CompleteAsync(quiz.Id);
+        var results = await GetResultsAsync(quiz.Id);
+
+        Assert.Equal(
+            expected: [("Bravo", 2m, 1), ("Alpha", 1m, 1), ("Charlie", 0m, 2)],
+            actual: results);
+    }
+
+    [Fact]
+    public async Task RebuildAsync_ReopenedQuiz_RemovesResults()
+    {
+        var quiz = await PlayQuizAsync(isBravoNonCompetitive: false);
+        await CompleteAsync(quiz.Id);
+
+        await Service.ActivateQuizAsync(
+            quizId: quiz.Id,
+            ct: Token);
+
+        Assert.Empty(await GetResultsAsync(quiz.Id));
     }
 
     #endregion Public Methods
