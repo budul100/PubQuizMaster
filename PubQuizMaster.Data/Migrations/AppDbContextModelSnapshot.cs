@@ -18,7 +18,7 @@ namespace PubQuizMaster.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.20")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -244,6 +244,9 @@ namespace PubQuizMaster.Data.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<bool>("IsNonCompetitive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsRegistered")
                         .HasColumnType("boolean");
 
                     b.Property<string>("Name")

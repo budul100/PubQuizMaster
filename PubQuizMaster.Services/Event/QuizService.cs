@@ -764,6 +764,7 @@ public sealed class QuizService(IDbContextFactory<AppDbContext> dbFactory, TeamS
 
     /// <summary>
     /// Deletes teams that nothing refers to anymore, e.g. teams created for a night they never played.
+    /// Teams of the registry and imported teams are kept.
     /// Call after the participations were removed and saved.
     /// </summary>
     private static async Task DeleteOrphanedTeamsAsync(AppDbContext db, Guid[] teamIds, CancellationToken ct)
@@ -772,6 +773,7 @@ public sealed class QuizService(IDbContextFactory<AppDbContext> dbFactory, TeamS
 
         await db.Teams
             .Where(t => teamIds.Contains(t.Id)
+                && !t.IsRegistered
                 && !db.Participants.Any(p => p.TeamId == t.Id)
                 && !db.Answers.Any(a => a.TeamId == t.Id)
                 && !db.Scores.Any(s => s.TeamId == t.Id))

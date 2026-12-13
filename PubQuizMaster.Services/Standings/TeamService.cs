@@ -32,7 +32,8 @@ public sealed class TeamService(IDbContextFactory<AppDbContext> dbFactory)
         {
             Name = trimmed,
             Normalized = normalized,
-            CreatedAt = DateTime.UtcNow
+            CreatedAt = DateTime.UtcNow,
+            IsRegistered = true
         };
 
         db.Teams.Add(team);
@@ -162,6 +163,16 @@ public sealed class TeamService(IDbContextFactory<AppDbContext> dbFactory)
         {
             throw new InvalidOperationException(
                 $"Team '{source.Name}' is part of an open round. Finalize the round before merging.");
+        }
+
+        // A deliberately registered team stays one after the merge
+        if (source.IsRegistered && !target.IsRegistered)
+        {
+            await db.Teams
+                .Where(t => t.Id == targetTeamId)
+                .ExecuteUpdateAsync(
+                    setPropertyCalls: s => s.SetProperty(t => t.IsRegistered, true),
+                    cancellationToken: ct);
         }
 
         // Captured before the participations are moved

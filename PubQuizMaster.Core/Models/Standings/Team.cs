@@ -14,6 +14,12 @@ public sealed class Team
     /// </summary>
     public bool IsNonCompetitive { get; set; } = false;
 
+    /// <summary>
+    /// Entered in the team registry or imported. Such teams stay even if no quiz night refers to them,
+    /// teams registered for a night are removed again when they never play.
+    /// </summary>
+    public bool IsRegistered { get; set; }
+
     public string Name { get; set; } = string.Empty;
 
     public string Normalized { get; set; } = string.Empty;

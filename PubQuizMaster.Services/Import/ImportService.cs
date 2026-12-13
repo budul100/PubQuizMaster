@@ -159,7 +159,8 @@ public sealed class ImportService(IDbContextFactory<AppDbContext> dbFactory)
                 {
                     Name = rawTeamName,
                     Normalized = teamKey,
-                    CreatedAt = appearedAt
+                    CreatedAt = appearedAt,
+                    IsRegistered = true
                 };
 
                 db.Teams.Add(team);
