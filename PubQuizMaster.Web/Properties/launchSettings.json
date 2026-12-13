@@ -1,6 +1,6 @@
 {
   "profiles": {
-    "PubQuizMaster.Web": {
+    "PubQuizMaster (web database)": {
       "commandName": "Project",
       "launchBrowser": true,
       "environmentVariables": {
