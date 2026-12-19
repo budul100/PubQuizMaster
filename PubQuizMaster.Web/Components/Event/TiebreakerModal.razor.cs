@@ -40,6 +40,9 @@ public sealed partial class TiebreakerModal
 
     private int CheckedCount => checks.Count(c => c);
 
+    /// <summary>Questions that stay for the next rounds: the ticked ties use one each.</summary>
+    private int LeftAfterExport => Math.Max(0, Available - CheckedCount);
+
     #endregion Private Properties
 
     #region Protected Methods

@@ -44,7 +44,7 @@
                     <div class="small @(Available == 0 ? "text-danger" : "text-muted")">
                         @(Available == 0
                             ? "No tiebreaker questions left. Upload a question file with a tiebreaker round."
-                            : $"{Available} tiebreaker {(Available == 1 ? "question" : "questions")} left.")
+                            : $"{LeftAfterExport} tiebreaker {(LeftAfterExport == 1 ? "question" : "questions")} left after this export.")
                     </div>
 
                     @if (CheckedCount > Available)
