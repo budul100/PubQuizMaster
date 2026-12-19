@@ -26,7 +26,7 @@
             <small class="text-secondary">@(assignment?.Label ?? preview?.Label ?? currentScorerId)</small>
         </div>
         <div class="d-flex align-items-center gap-2">
-            @if (!isPractice && (currentPhase == ScoringPhase.Scoring || currentPhase == ScoringPhase.Overview))
+            @if (currentPhase == ScoringPhase.Scoring || currentPhase == ScoringPhase.Overview)
             {
                 <button class="btn btn-sm d-flex align-items-center gap-1 @(IsHelpRequested ? "btn-danger help-pulse" : "btn-outline-danger")"
                         @onclick="ToggleHelp"

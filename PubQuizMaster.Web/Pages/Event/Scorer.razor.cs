@@ -655,7 +655,7 @@ public sealed partial class Scorer
     /// <summary>Calls the quizmaster, a second tap cancels the call.</summary>
     private void ToggleHelp()
     {
-        if (!isRegistered || isPractice)
+        if (!isRegistered)
         {
             return;
         }
@@ -666,9 +666,12 @@ public sealed partial class Scorer
             return;
         }
 
+        var label = assignment?.Label ?? preview?.Label ?? currentScorerId;
+
+        // The quizmaster sees at once that the call comes from a practice run
         SessionService.RequestHelp(
             scorerId: currentScorerId,
-            label: assignment?.Label ?? preview?.Label ?? currentScorerId);
+            label: isPractice ? $"{label} (practice)" : label);
     }
 
     #endregion Private Methods
