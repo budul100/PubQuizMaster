@@ -36,7 +36,7 @@ Der Komodo-Webhook wird bewusst nicht genutzt: Core ist nicht öffentlich erreic
 | `.github/workflows/build.yml` | Sync | Mit Test-Job, wenn ein csproj `<IsTestProject>` enthält, sonst ohne. `APP` kommt aus dem Ordnernamen des Repos |
 | `.github/workflows/deploy.yml` | Sync | `APP` wie oben |
 | `_Server/update.sh`, `_Server/pre-deploy.sh` | Sync | App-unabhängig |
-| `_Server/export.sh` | Sync | Variante Datenbank (`docker-compose.yml` nutzt ein postgres-Image) oder Dateien (`data/`), App-Name aus dem Ordnernamen |
+| `_Server/export.sh` | Sync | Variante Datenbank (`docker-compose.yml` nutzt ein postgres-, pgvector- oder postgis-Image) oder Dateien (`data/`), App-Name aus dem Ordnernamen |
 | `.dockerignore` | CreateOnly | Nur der allgemeine Teil, App-spezifische Laufzeitdaten ergänzt jede App selbst. Die Zeile `_Server/` wird nachgetragen, falls sie fehlt |
 | `.gitattributes` | EnsureLine | `*.sh text eol=lf` |
 | `.github/deploy-standard.md` | Sync | Dieses Dokument |
