@@ -70,6 +70,17 @@
 }
 else
 {
+    <div class="form-check form-switch mb-2">
+        <input class="form-check-input" type="checkbox" role="switch" id="filter-note"
+               @bind="onlyWithNote" />
+        <label class="form-check-label small" for="filter-note">Only quizzes with a note</label>
+    </div>
+
+    @if (OrderedQuizNights.Length == 0)
+    {
+        <p class="text-muted">No quiz nights with a note.</p>
+    }
+
     <div class="list-group">
         @foreach (var quiz in OrderedQuizNights)
         {

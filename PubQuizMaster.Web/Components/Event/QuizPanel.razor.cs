@@ -19,6 +19,7 @@ public sealed partial class QuizPanel
 
     private int inputVersion;
     private bool isSubmitting;
+    private bool onlyWithNote;
     private Quiz? quizToDelete;
     private bool showDeleteModal;
 
@@ -53,7 +54,9 @@ public sealed partial class QuizPanel
         IsHighlighted: d.Status == QuizStatus.Live))];
 
     /// <summary>Live night first, then the given order (newest first). OrderBy is stable.</summary>
-    private Quiz[] OrderedQuizNights => [.. QuizNights.OrderByDescending(q => q.Status == QuizStatus.Live)];
+    private Quiz[] OrderedQuizNights => [.. QuizNights
+        .Where(q => !onlyWithNote || !string.IsNullOrWhiteSpace(q.Description))
+        .OrderByDescending(q => q.Status == QuizStatus.Live)];
 
     #endregion Private Properties
 
