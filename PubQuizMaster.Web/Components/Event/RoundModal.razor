@@ -32,7 +32,7 @@
                             <label class="form-label small fw-bold" for="selContentRound">Questions</label>
                             <select id="selContentRound" class="form-select" @onchange="HandleContentRoundChanged">
                                 <option value="" selected="@(contentPosition == null)">None (scorers see question numbers only)</option>
-                                @foreach (var contentRound in Quiz.Content.Rounds)
+                                @foreach (var contentRound in Quiz.Content.GetPlayableRounds())
                                 {
                                     var isUsed = Quiz.Rounds.Any(r => r.Position == contentRound.Position);
 

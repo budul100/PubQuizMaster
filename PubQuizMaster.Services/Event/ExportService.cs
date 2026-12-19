@@ -4,12 +4,15 @@ using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Presentation;
 using PubQuizMaster.Core.Enums;
 using PubQuizMaster.Core.Extensions;
+using PubQuizMaster.Core.Models;
 using PubQuizMaster.Core.Models.Event;
 using PubQuizMaster.Core.Models.Standings;
 using PubQuizMaster.Core.Records.Event;
 using PubQuizMaster.Core.Records.Standings;
 using Drawing = DocumentFormat.OpenXml.Drawing;
 using P14 = DocumentFormat.OpenXml.Office2010.PowerPoint;
+using Question = PubQuizMaster.Core.Models.Content.Question;
+using TeamScore = (PubQuizMaster.Core.Models.Standings.Team Team, decimal Score, bool IsNonCompetitive);
 
 namespace PubQuizMaster.Services.Event;
 
@@ -20,22 +23,9 @@ public static class ExportService
     private const string ContentTypePresentation = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
     private const string ContentTypeSlideshow = "application/vnd.openxmlformats-officedocument.presentationml.slideshow";
 
-    private const string ShapeNameAverage = "Average";
-    private const string ShapeNamePoints = "Points";
-    private const string ShapeNamePositions = "Positions";
-    private const string ShapeNameQuestion = "Question";
-    private const string ShapeNameTeams = "Teams";
-    private const string ShapePrefixTeam = "Team";
+    // Separates the template name from the number in the name of a tiebreaker copy
+    private const string CopyNameSeparator = " ";
 
-    private const string SlideNameAllFirst = "AllFirst";
-    private const string SlideNameAllPlacings = "AllPlacings";
-    private const string SlideNameAllSecond = "AllSecond";
-    private const string SlideNameAllThird = "AllThird";
-    private const string SlideNameGoodBye = "GoodBye";
-    private const string SlideNameRoundFirst = "RoundFirst";
-    private const string SlideNameRoundPlaces = "RoundPlaces";
-
-    private const string SlidePrefixAnswer = "Answer";
     private const string SlidePrefixMarker = "#";
 
     // Slide texts are German, numbers must match regardless of the server culture
@@ -49,10 +39,16 @@ public static class ExportService
     /// Fills the results of the given round into an existing presentation (pptx, ppsx or potx).
     /// The document is modified in place, the stream must be seekable and writable.
     /// Slides and shapes the template lacks are skipped and reported in the result, the export still succeeds.
+    /// Settings name the slides and shapes, null means the defaults. Ties are the ties to resolve (see GetTies),
+    /// each gets a copy of the tiebreaker slide with the next of the tiebreakers. Ties without a question left
+    /// are skipped with a warning, the result tells how many questions were used.
     /// </summary>
     public static PresentationResult FillPresentation(Quiz quizNight, Guid roundId,
-        PresentationType mode, Stream document)
+        PresentationType mode, Stream document, Settings? settings = null, Tie[]? ties = null,
+        Question[]? tiebreakers = null)
     {
+        settings ??= new Settings();
+
         if (!document.CanSeek || !document.CanWrite)
         {
             throw new ArgumentException(
@@ -87,17 +83,26 @@ public static class ExportService
 
         var issues = new IssueService();
 
-        var participantLookup = quizNight.ParticipatingTeams.ToDictionary(p => p.TeamId);
-        var allTeams = quizNight.ParticipatingTeams.Select(pt => pt.Team).ToArray();
+        // Copies of an earlier export of this round go first, then the template is the only tiebreaker slide
+        slides = RemoveTiebreakerSlides(
+            presoPart: presoPart,
+            slides: slides,
+            templateName: settings.SlideTiebreaker);
+
+        // The template may sit in the round section or anywhere else in the deck
+        var tiebreakerSlide = FindSlide(
+                slides: slides,
+                name: settings.SlideTiebreaker)
+            ?? FindSlide(
+                slides: [.. presoPart.SlideParts],
+                name: settings.SlideTiebreaker);
+
         var roundTeamIds = round.GetTeamIds();
 
         // 1. Calculate scores and rankings for current round
-        var roundScores = allTeams
-            .Where(t => roundTeamIds.Contains(t.Id))
-            .Select(t => (
-                Team: t,
-                Score: round.Answers.Where(a => a.TeamId == t.Id).Sum(a => a.Value.GetScore()),
-                IsNonCompetitive: participantLookup.TryGetValue(t.Id, out var p) && p.IsNonCompetitive)).ToArray();
+        var roundScores = GetRoundScores(
+            quizNight: quizNight,
+            round: round);
 
         var roundRanks = CalculateRanks(roundScores);
 
@@ -106,14 +111,9 @@ public static class ExportService
             .TakeWhile(r => r.Id != roundId)
             .Append(round).ToArray();
 
-        var totalScores = allTeams
-            .Select(t => (
-                Team: t,
-                Score: completedRounds
-                    .SelectMany(r => r.Answers)
-                    .Where(a => a.TeamId == t.Id)
-                    .Sum(a => a.Value.GetScore()),
-                IsNonCompetitive: participantLookup.TryGetValue(t.Id, out var p) && p.IsNonCompetitive)).ToArray();
+        var totalScores = GetTotalScores(
+            quizNight: quizNight,
+            completedRounds: completedRounds);
 
         var totalRanks = CalculateRanks(totalScores);
 
@@ -121,11 +121,13 @@ public static class ExportService
 
         // 3. Question slides: "x correct" counts against the round teams, not the recorded rows.
         //    Explicit slide names win, otherwise the questions map to the Question slides in deck order.
-        var questionSlides = GetQuestionSlides(slides);
+        var questionSlides = GetQuestionSlides(
+            slides: [.. slides.Where(sp => sp != tiebreakerSlide)],
+            settings: settings);
 
         for (var qi = 0; qi < round.Length; qi++)
         {
-            var slideName = $"{SlidePrefixAnswer}{qi + 1}";
+            var slideName = $"{settings.SlideAnswerPrefix}{qi + 1}";
             var slidePart = FindSlide(slides, slideName)
                 ?? (qi < questionSlides.Length ? questionSlides[qi] : null);
 
@@ -145,13 +147,13 @@ public static class ExportService
 
             SetShapeVisibility(
                 sp: slidePart,
-                prefix: ShapeNamePoints,
+                prefix: settings.ShapePoints,
                 visible: true);
 
             SetShapeText(
                 sp: slidePart,
                 slideName: slideName,
-                shapeName: ShapeNamePoints,
+                shapeName: settings.ShapePoints,
                 text: pointsText,
                 issues: issues);
         }
@@ -159,12 +161,12 @@ public static class ExportService
         // 4. Round standings slides
         var roundPlacesPart = FindRequiredSlide(
             slides: slides,
-            name: SlideNameRoundPlaces,
+            name: settings.SlideRoundPlaces,
             issues: issues);
 
         var roundFirstPart = FindRequiredSlide(
             slides: slides,
-            name: SlideNameRoundFirst,
+            name: settings.SlideRoundFirst,
             issues: issues);
 
         if (roundRanks.Length > 0)
@@ -181,9 +183,10 @@ public static class ExportService
 
                     FillPlacesSlide(
                         sp: roundPlacesPart,
-                        slideName: SlideNameRoundPlaces,
+                        slideName: settings.SlideRoundPlaces,
                         entries: placesEntries,
                         average: avg,
+                        settings: settings,
                         issues: issues);
 
                     SetSlideVisibility(
@@ -202,8 +205,9 @@ public static class ExportService
             {
                 // CalculateRanks orders regular winners before non-competitive ones
                 FillWinnersSlide(sp: roundFirstPart,
-                    slideName: SlideNameRoundFirst,
+                    slideName: settings.SlideRoundFirst,
                     entries: [.. roundRanks.Where(e => e.Rank == 1)],
+                    settings: settings,
                     issues: issues);
 
                 SetSlideVisibility(
@@ -234,20 +238,20 @@ public static class ExportService
         var totalPlacesPart = showTotalPlacings
             ? FindRequiredSlide(
                 slides: slides,
-                name: SlideNameAllPlacings,
+                name: settings.SlideAllPlacings,
                 issues: issues)
             : FindSlide(
                 slides: slides,
-                name: SlideNameAllPlacings);
+                name: settings.SlideAllPlacings);
 
         var goodByePart = isFinalRound
             ? FindRequiredSlide(
                 slides: slides,
-                name: SlideNameGoodBye,
+                name: settings.SlideGoodBye,
                 issues: issues)
             : FindSlide(
                 slides: slides,
-                name: SlideNameGoodBye);
+                name: settings.SlideGoodBye);
 
         if (totalRanks.Length > 0)
         {
@@ -265,9 +269,10 @@ public static class ExportService
 
                     FillPlacesSlide(
                         sp: totalPlacesPart,
-                        slideName: SlideNameAllPlacings,
+                        slideName: settings.SlideAllPlacings,
                         entries: placingEntries,
                         average: avg,
+                        settings: settings,
                         issues: issues);
 
                     SetSlideVisibility(
@@ -286,23 +291,26 @@ public static class ExportService
             {
                 FillPodiumSlide(
                     slides: slides,
-                    slideName: SlideNameAllThird,
+                    slideName: settings.SlideAllThird,
                     ranks: totalRanks,
                     rank: 3,
+                    settings: settings,
                     issues: issues);
 
                 FillPodiumSlide(
                     slides: slides,
-                    slideName: SlideNameAllSecond,
+                    slideName: settings.SlideAllSecond,
                     ranks: totalRanks,
                     rank: 2,
+                    settings: settings,
                     issues: issues);
 
                 FillPodiumSlide(
                     slides: slides,
-                    slideName: SlideNameAllFirst,
+                    slideName: settings.SlideAllFirst,
                     ranks: totalRanks,
                     rank: 1,
+                    settings: settings,
                     issues: issues);
 
                 if (goodByePart != null)
@@ -316,15 +324,15 @@ public static class ExportService
             {
                 HideSlide(
                     slides: slides,
-                    name: SlideNameAllThird);
+                    name: settings.SlideAllThird);
 
                 HideSlide(
                     slides: slides,
-                    name: SlideNameAllSecond);
+                    name: settings.SlideAllSecond);
 
                 HideSlide(
                     slides: slides,
-                    name: SlideNameAllFirst);
+                    name: settings.SlideAllFirst);
 
                 if (goodByePart != null)
                 {
@@ -345,15 +353,15 @@ public static class ExportService
 
             HideSlide(
                 slides: slides,
-                name: SlideNameAllThird);
+                name: settings.SlideAllThird);
 
             HideSlide(
                 slides: slides,
-                name: SlideNameAllSecond);
+                name: settings.SlideAllSecond);
 
             HideSlide(
                 slides: slides,
-                name: SlideNameAllFirst);
+                name: settings.SlideAllFirst);
 
             if (goodByePart != null)
             {
@@ -363,15 +371,137 @@ public static class ExportService
             }
         }
 
+        // 6. Tiebreaker slides, one copy of the template behind the placement slide of each tie
+        var tiebreakersUsed = AddTiebreakerSlides(
+            presoPart: presoPart,
+            slides: slides,
+            template: tiebreakerSlide,
+            ties: FindTies(
+                roundRanks: roundRanks,
+                totalRanks: totalRanks,
+                nonCompetitiveIds: GetNonCompetitiveIds(quizNight),
+                isFinalRound: isFinalRound)
+                .Where(t => ties?.Any(w => w.Scope == t.Scope && w.Rank == t.Rank) == true)
+                .ToArray(),
+            questions: tiebreakers ?? [],
+            settings: settings,
+            issues: issues);
+
         // !: checked in GetRoundSlides
         presoPart.Presentation!.Save();
 
-        return issues.ToResult(format);
+        return issues.ToResult(format) with { TiebreakersUsed = tiebreakersUsed };
+    }
+
+    /// <summary>
+    /// Ties of the given round that deserve a tiebreaker, in the order of their slides: the winners of the
+    /// round, then place 3, 2 and 1 of the night if this is the final round. A tie needs two teams with the
+    /// same score on the rank, at least one of them competing.
+    /// </summary>
+    public static Tie[] GetTies(Quiz quizNight, Guid roundId, PresentationType mode)
+    {
+        var rounds = quizNight.Rounds.OrderBy(r => r.CreatedAt).ToArray();
+
+        var round = rounds.FirstOrDefault(r => r.Id == roundId)
+            ?? throw new InvalidOperationException("Round not found.");
+
+        var completedRounds = rounds
+            .TakeWhile(r => r.Id != roundId)
+            .Append(round)
+            .ToArray();
+
+        return FindTies(
+            roundRanks: CalculateRanks(GetRoundScores(
+                quizNight: quizNight,
+                round: round)),
+            totalRanks: CalculateRanks(GetTotalScores(
+                quizNight: quizNight,
+                completedRounds: completedRounds)),
+            nonCompetitiveIds: GetNonCompetitiveIds(quizNight),
+            isFinalRound: mode == PresentationType.Final);
     }
 
     #endregion Public Methods
 
     #region Private Methods
+
+    /// <summary>
+    /// Adds a copy of the template behind the placement slide of every tie, filled with the next question.
+    /// Returns the number of questions used. Ties without a question left or without a placement slide
+    /// in the template are skipped and reported.
+    /// </summary>
+    private static int AddTiebreakerSlides(PresentationPart presoPart, SlidePart[] slides, SlidePart? template,
+        Tie[] ties, Question[] questions, Settings settings, IssueService issues)
+    {
+        if (ties.Length == 0)
+        {
+            return 0;
+        }
+
+        if (template == null)
+        {
+            issues.AddMissingSlide(settings.SlideTiebreaker);
+            return 0;
+        }
+
+        var used = 0;
+
+        foreach (var tie in ties)
+        {
+            if (used >= questions.Length)
+            {
+                issues.AddWarning($"Not enough tiebreaker questions, no slide for {DescribeTie(tie)}.");
+                continue;
+            }
+
+            var placementName = GetPlacementSlideName(
+                tie: tie,
+                settings: settings);
+
+            var placement = FindSlide(
+                slides: slides,
+                name: placementName);
+
+            if (placement == null)
+            {
+                issues.AddMissingSlide(placementName);
+                continue;
+            }
+
+            var copy = CopySlide(
+                presoPart: presoPart,
+                template: template,
+                placement: placement,
+                name: $"{settings.SlideTiebreaker}{CopyNameSeparator}{used + 1}");
+
+            SetShapeText(
+                sp: copy,
+                slideName: settings.SlideTiebreaker,
+                shapeName: settings.ShapeTiebreakerQuestion,
+                text: questions[used].Text,
+                issues: issues);
+
+            SetShapeText(
+                sp: copy,
+                slideName: settings.SlideTiebreaker,
+                shapeName: settings.ShapeTiebreakerAnswer,
+                text: questions[used].Answer,
+                issues: issues);
+
+            SetSlideVisibility(
+                sp: copy,
+                visible: true);
+
+            used++;
+        }
+
+        // The template only feeds the copies
+        SetSlideVisibility(
+            sp: template,
+            visible: false);
+
+        return used;
+    }
 
     private static RankedTeam[] CalculateRanks((Team Team, decimal Score, bool IsNonCompetitive)[] scores)
     {
@@ -416,6 +546,69 @@ public static class ExportService
     }
 
     /// <summary>
+    /// Copies the template slide right behind the placement slide, in the same section.
+    /// Layout, images and other parts are shared with the template under the same relationship ids,
+    /// the notes of the template stay with it.
+    /// </summary>
+    private static SlidePart CopySlide(PresentationPart presoPart, SlidePart template, SlidePart placement,
+        string name)
+    {
+        var presentation = presoPart.Presentation
+            ?? throw new InvalidOperationException("Presentation part is empty.");
+
+        var slideIds = presentation.SlideIdList
+            ?? throw new InvalidOperationException("The presentation has no slides.");
+
+        // Unsaved changes of the template have to reach its part before the part is copied
+        template.Slide?.Save();
+
+        var copy = presoPart.AddNewPart<SlidePart>();
+
+        using (var stream = template.GetStream())
+        {
+            copy.FeedData(stream);
+        }
+
+        foreach (var pair in template.Parts.Where(p => p.OpenXmlPart is not NotesSlidePart))
+        {
+            copy.AddPart(
+                part: pair.OpenXmlPart,
+                id: pair.RelationshipId);
+        }
+
+        var newId = slideIds
+            .Elements<SlideId>()
+            .Select(s => s.Id?.Value ?? 255u)
+            .DefaultIfEmpty(255u)
+            .Max() + 1u;
+
+        var placementRelationshipId = presoPart.GetIdOfPart(placement);
+
+        var placementId = slideIds
+            .Elements<SlideId>()
+            .First(s => s.RelationshipId?.Value == placementRelationshipId);
+
+        placementId.InsertAfterSelf(new SlideId
+        {
+            Id = newId,
+            RelationshipId = presoPart.GetIdOfPart(copy),
+        });
+
+        // Sections list their slides on their own, the copy joins the section of the placement slide
+        presentation
+            .Descendants<P14.SectionSlideIdListEntry>()
+            .FirstOrDefault(e => e.Id?.Value == placementId.Id?.Value)
+            ?.InsertAfterSelf(new P14.SectionSlideIdListEntry { Id = newId });
+
+        if (copy.Slide?.CommonSlideData is { } data)
+        {
+            data.Name = name;
+        }
+
+        return copy;
+    }
+
+    /// <summary>
     /// Number of consecutively numbered shapes (Team1, Team2, ...) on the slide.
     /// The template decides how many winners fit, not the code.
     /// </summary>
@@ -431,8 +624,17 @@ public static class ExportService
         return count;
     }
 
+    private static string DescribeTie(Tie tie)
+    {
+        var place = tie.Scope == TieScope.Round
+            ? "the round winners"
+            : $"place {tie.Rank}";
+
+        return $"{place} ({string.Join(", ", tie.TeamNames)})";
+    }
+
     private static void FillPlacesSlide(SlidePart sp, string slideName, RankedTeam[] entries, decimal average,
-        IssueService issues)
+        Settings settings, IssueService issues)
     {
         if (entries.Length == 0)
         {
@@ -443,7 +645,7 @@ public static class ExportService
         SetShapeText(
             sp: sp,
             slideName: slideName,
-            shapeName: ShapeNamePositions,
+            shapeName: settings.ShapePositions,
             text: positions,
             issues: issues);
 
@@ -451,7 +653,7 @@ public static class ExportService
         SetShapeText(
             sp: sp,
             slideName: slideName,
-            shapeName: ShapeNameTeams,
+            shapeName: settings.ShapeTeams,
             text: teams,
             issues: issues);
 
@@ -459,7 +661,7 @@ public static class ExportService
         SetShapeText(
             sp: sp,
             slideName: slideName,
-            shapeName: ShapeNamePoints,
+            shapeName: settings.ShapePoints,
             text: points,
             issues: issues);
 
@@ -467,13 +669,13 @@ public static class ExportService
         SetShapeText(
             sp: sp,
             slideName: slideName,
-            shapeName: ShapeNameAverage,
+            shapeName: settings.ShapeAverage,
             text: avgText,
             issues: issues);
     }
 
     private static void FillPodiumSlide(SlidePart[] slides, string slideName, RankedTeam[] ranks, int rank,
-        IssueService issues)
+        Settings settings, IssueService issues)
     {
         var slidePart = FindRequiredSlide(slides, slideName, issues);
         if (slidePart == null)
@@ -488,7 +690,12 @@ public static class ExportService
             return;
         }
 
-        FillWinnersSlide(slidePart, slideName, rankEntries, issues);
+        FillWinnersSlide(
+            sp: slidePart,
+            slideName: slideName,
+            entries: rankEntries,
+            settings: settings,
+            issues: issues);
         SetSlideVisibility(slidePart, true);
     }
 
@@ -500,9 +707,9 @@ public static class ExportService
     /// unused shapes are hidden.
     /// </summary>
     private static void FillWinnersSlide(SlidePart sp, string slideName, RankedTeam[] entries,
-        IssueService issues)
+        Settings settings, IssueService issues)
     {
-        var capacity = CountNumberedShapes(sp, ShapePrefixTeam);
+        var capacity = CountNumberedShapes(sp, settings.ShapeTeamPrefix);
 
         var slideScore = entries.Length > 0
             ? entries[0].Score
@@ -512,7 +719,7 @@ public static class ExportService
         {
             issues.AddMissingShape(
                 slideName: slideName,
-                shapeName: $"{ShapePrefixTeam}1");
+                shapeName: $"{settings.ShapeTeamPrefix}1");
         }
         else if (entries.Length > capacity)
         {
@@ -535,20 +742,20 @@ public static class ExportService
             SetShapeText(
                 sp: sp,
                 slideName: slideName,
-                shapeName: $"{ShapePrefixTeam}{index}",
+                shapeName: $"{settings.ShapeTeamPrefix}{index}",
                 text: isUsed ? FormatWinnerName(entries[entryIndex], slideScore) : string.Empty,
                 issues: issues);
 
             SetNamedShapeVisibility(
                 sp: sp,
-                name: $"{ShapePrefixTeam}{index}",
+                name: $"{settings.ShapeTeamPrefix}{index}",
                 visible: isUsed);
         }
 
         SetShapeText(
             sp: sp,
             slideName: slideName,
-            shapeName: ShapeNamePoints,
+            shapeName: settings.ShapePoints,
             text: FormatScore(slideScore),
             issues: issues);
     }
@@ -575,6 +782,58 @@ public static class ExportService
         return slides.FirstOrDefault(sp => sp.Slide?.CommonSlideData?.Name?.Value == name)
             ?? slides.FirstOrDefault(sp => sp.Slide?.Descendants<NonVisualDrawingProperties>()
                 .Any(p => p.Name?.Value == markerName) == true);
+    }
+
+    /// <summary>The tie of the rank, null if fewer than two teams share its score or none of them competes.</summary>
+    private static Tie? FindTie(TieScope scope, int rank, RankedTeam[] ranks, HashSet<Guid> nonCompetitiveIds)
+    {
+        var atRank = ranks.Where(r => r.Rank == rank).ToArray();
+
+        // Regular teams share a rank only with the same score, non-competitive ones may differ
+        var regular = atRank.FirstOrDefault(r => !nonCompetitiveIds.Contains(r.Team.Id));
+        if (regular is null)
+        {
+            return null;
+        }
+
+        var tied = atRank
+            .Where(r => r.Score == regular.Score)
+            .ToArray();
+
+        return tied.Length > 1
+            ? new Tie(
+                Scope: scope,
+                Rank: rank,
+                TeamNames: [.. tied.Select(r => r.Team.Name)])
+            : null;
+    }
+
+    private static Tie[] FindTies(RankedTeam[] roundRanks, RankedTeam[] totalRanks, HashSet<Guid> nonCompetitiveIds,
+        bool isFinalRound)
+    {
+        var result = new List<Tie?>
+        {
+            FindTie(
+                scope: TieScope.Round,
+                rank: 1,
+                ranks: roundRanks,
+                nonCompetitiveIds: nonCompetitiveIds),
+        };
+
+        if (isFinalRound)
+        {
+            // The podium is revealed from third to first place, the tiebreakers follow that order
+            foreach (var rank in new[] { 3, 2, 1 })
+            {
+                result.Add(FindTie(
+                    scope: TieScope.Total,
+                    rank: rank,
+                    ranks: totalRanks,
+                    nonCompetitiveIds: nonCompetitiveIds));
+            }
+        }
+
+        return [.. result.OfType<Tie>()];
     }
 
     private static string FormatAverage(decimal average)
@@ -634,15 +893,52 @@ public static class ExportService
             : 0;
     }
 
+    private static HashSet<Guid> GetNonCompetitiveIds(Quiz quizNight)
+    {
+        return [.. quizNight.ParticipatingTeams
+            .Where(p => p.IsNonCompetitive)
+            .Select(p => p.TeamId)];
+    }
+
+    /// <summary>Name of the slide that shows the placement the tie is about.</summary>
+    private static string GetPlacementSlideName(Tie tie, Settings settings)
+    {
+        if (tie.Scope == TieScope.Round)
+        {
+            return settings.SlideRoundFirst;
+        }
+
+        return tie.Rank switch
+        {
+            3 => settings.SlideAllThird,
+            2 => settings.SlideAllSecond,
+            _ => settings.SlideAllFirst,
+        };
+    }
+
     /// <summary>
     /// Question slides in deck order, recognized by their Question shape.
     /// Standings and podium slides never carry one, so the two sets cannot overlap.
     /// </summary>
-    private static SlidePart[] GetQuestionSlides(SlidePart[] slides)
+    private static SlidePart[] GetQuestionSlides(SlidePart[] slides, Settings settings)
     {
         return [.. slides.Where(sp => HasShape(
             sp: sp,
-            name: ShapeNameQuestion))];
+            name: settings.ShapeQuestion))];
+    }
+
+    private static TeamScore[] GetRoundScores(Quiz quizNight, Round round)
+    {
+        var roundTeamIds = round.GetTeamIds();
+        var nonCompetitiveIds = GetNonCompetitiveIds(quizNight);
+
+        return [.. quizNight.ParticipatingTeams
+            .Select(pt => pt.Team)
+            .Where(t => roundTeamIds.Contains(t.Id))
+            .Select(t => (
+                Team: t,
+                Score: round.Answers.Where(a => a.TeamId == t.Id).Sum(a => a.Value.GetScore()),
+                IsNonCompetitive: nonCompetitiveIds.Contains(t.Id)))];
     }
 
     private static SlidePart[] GetRoundSlides(PresentationPart presoPart, string name)
@@ -671,6 +967,21 @@ public static class ExportService
             // !: entries without a relationship id are filtered out above
             .Select(s => presoPart.GetPartById(s.RelationshipId!.Value!))
             .OfType<SlidePart>()];
+    }
+
+    private static TeamScore[] GetTotalScores(Quiz quizNight, Round[] completedRounds)
+    {
+        var nonCompetitiveIds = GetNonCompetitiveIds(quizNight);
+
+        return [.. quizNight.ParticipatingTeams
+            .Select(pt => pt.Team)
+            .Select(t => (
+                Team: t,
+                Score: completedRounds
+                    .SelectMany(r => r.Answers)
+                    .Where(a => a.TeamId == t.Id)
+                    .Sum(a => a.Value.GetScore()),
+                IsNonCompetitive: nonCompetitiveIds.Contains(t.Id)))];
     }
 
     private static bool HasShape(SlidePart sp, string name)
@@ -714,6 +1025,56 @@ public static class ExportService
             default:
                 throw new NotSupportedException($"Document type '{doc.DocumentType}' is not supported.");
         }
+    }
+
+    /// <summary>
+    /// Removes the copies of the tiebreaker slide that an earlier export of this round left behind.
+    /// A copy is named like the template, followed by a blank and its number.
+    /// </summary>
+    private static SlidePart[] RemoveTiebreakerSlides(PresentationPart presoPart, SlidePart[] slides,
+        string templateName)
+    {
+        var prefix = $"{templateName}{CopyNameSeparator}";
+
+        var copies = slides
+            .Where(sp => sp.Slide?.CommonSlideData?.Name?.Value?.StartsWith(prefix, StringComparison.Ordinal) == true)
+            .ToArray();
+
+        if (copies.Length == 0)
+        {
+            return slides;
+        }
+
+        var presentation = presoPart.Presentation
+            ?? throw new InvalidOperationException("Presentation part is empty.");
+
+        foreach (var copy in copies)
+        {
+            var relationshipId = presoPart.GetIdOfPart(copy);
+
+            var slideId = presentation.SlideIdList?
+                .Elements<SlideId>()
+                .FirstOrDefault(s => s.RelationshipId?.Value == relationshipId);
+
+            if (slideId != null)
+            {
+                var entries = presentation
+                    .Descendants<P14.SectionSlideIdListEntry>()
+                    .Where(e => e.Id?.Value == slideId.Id?.Value)
+                    .ToArray();
+
+                foreach (var entry in entries)
+                {
+                    entry.Remove();
+                }
+
+                slideId.Remove();
+            }
+
+            presoPart.DeletePart(copy);
+        }
+
+        return [.. slides.Except(copies)];
     }
 
     /// <summary>

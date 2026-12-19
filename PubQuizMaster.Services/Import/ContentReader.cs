@@ -8,6 +8,9 @@ namespace PubQuizMaster.Services.Import;
 /// <summary>
 /// Reads the JSON quiz export of the question editor and brings it into the stored form:
 /// rounds and questions sorted by position, strings trimmed, structure validated.
+/// Rounds flagged as tiebreaker hold the estimation questions that decide ties, see Content.Quiz.GetTiebreakers.
+/// The question fields are named question and questionDescription in the current export, text and
+/// description in older ones, both are read.
 /// </summary>
 public static class ContentReader
 {
@@ -64,6 +67,7 @@ public static class ContentReader
         Text = question.Text?.Trim() ?? string.Empty,
         Description = question.Description?.Trim() ?? string.Empty,
         Answer = question.Answer?.Trim() ?? string.Empty,
+        AnswerDescription = question.AnswerDescription?.Trim() ?? string.Empty,
     };
 
     private static Round Normalize(Round round)
@@ -93,6 +97,7 @@ public static class ContentReader
 
         return new Round
         {
+            IsTiebreaker = round.IsTiebreaker,
             Position = round.Position,
             Questions = questions,
         };
@@ -110,6 +115,11 @@ public static class ContentReader
         if (rounds.Count == 0)
         {
             throw new InvalidOperationException("The file contains no rounds.");
+        }
+
+        if (rounds.All(r => r.IsTiebreaker))
+        {
+            throw new InvalidOperationException("The file contains no rounds to play, only tiebreaker questions.");
         }
 
         var duplicate = rounds

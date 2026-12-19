@@ -36,7 +36,7 @@
                             <span class="small flex-grow-1 @(editContent == null ? "text-muted" : null)">
                                 @(editContent == null
                                     ? "No questions uploaded."
-                                    : $"{Counts.Format(editContent.Rounds.Count, "round")}, {Counts.Format(editContent.Rounds.Sum(r => r.Questions.Count), "question")}")
+                                    : $"{Counts.Format(editContent.GetPlayableRounds().Length, "round")}, {Counts.Format(editContent.GetPlayableRounds().Sum(r => r.Questions.Count), "question")}")
                             </span>
                             @* Same pattern as the quiz list: the label opens the file dialog, the @key allows picking the same file again *@
                             <label class="btn btn-sm btn-outline-primary py-0 px-2 mb-0 @(isReading ? "disabled" : null)"

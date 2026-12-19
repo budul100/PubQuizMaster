@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json;
 using PubQuizMaster.Core.Records.Import;
 using PubQuizMaster.Services.Event;
 using PubQuizMaster.Services.Import;
@@ -83,6 +84,15 @@ public sealed class ContentReaderTests
         Assert.Single(Assert.Single(import.Rounds).Questions);
     }
 
+    [Fact]
+    public async Task ReadAsync_OnlyTiebreakerRound_Throws()
+    {
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => ReadAsync(
+            """{ "rounds": [ { "position": 1, "isTiebreaker": true, "questions": [ { "position": 1 } ] } ] }"""));
+
+        Assert.Contains("no rounds to play", exception.Message);
+    }
+
     [Theory]
     [InlineData(QuizService.MaxQuestionCount, true)]
     [InlineData(QuizService.MaxQuestionCount + 1, false)]
@@ -94,6 +104,36 @@ public sealed class ContentReaderTests
         var exception = await Record.ExceptionAsync(() => ReadAsync(json));
 
         Assert.Equal(isValid, exception is null);
+    }
+
+    [Fact]
+    public async Task ReadAsync_QuestionFieldNamesOfTheEditor_AreAccepted()
+    {
+        var import = await ReadAsync(
+            """
+            { "rounds": [ { "position": 1, "questions": [
+              { "position": 1, "question": " Gauge? ", "questionDescription": "In mm", "answer": "1435", "answerDescription": "Standard" }
+            ] } ] }
+            """);
+
+        var question = Assert.Single(Assert.Single(import.Rounds).Questions);
+        Assert.Equal(
+            expected: ("Gauge?", "In mm", "1435", "Standard"),
+            actual: (question.Text, question.Description, question.Answer, question.AnswerDescription));
+    }
+
+    [Fact]
+    public async Task ReadAsync_QuestionsOfTheEditor_AreStoredUnderTheOldNames()
+    {
+        var import = await ReadAsync(
+            """{ "rounds": [ { "position": 1, "questions": [ { "position": 1, "question": "Gauge?" } ] } ] }""");
+
+        var json = JsonSerializer.Serialize(import.ToContent());
+        var restored = JsonSerializer.Deserialize<PubQuizMaster.Core.Models.Content.Quiz>(json);
+
+        Assert.Contains("\"Text\":\"Gauge?\"", json);
+        Assert.DoesNotContain("\"question\"", json);
+        Assert.Equal("Gauge?", restored!.Rounds[0].Questions[0].Text);
     }
 
     [Fact]
@@ -111,6 +151,26 @@ public sealed class ContentReaderTests
         Assert.Equal(
             expected: ("A", "B", "C", "D"),
             actual: (question.Category, question.Text, question.Description, question.Answer));
+    }
+
+    [Fact]
+    public async Task ReadAsync_TiebreakerRound_IsKeptApartFromThePlayableRounds()
+    {
+        var import = await ReadAsync(
+            """
+            { "rounds": [
+              { "position": 1, "isTiebreaker": false, "questions": [ { "position": 1, "question": "Gauge?" } ] },
+              { "position": 2, "isTiebreaker": true, "questions": [
+                { "position": 2, "question": "Second", "answer": "7" },
+                { "position": 1, "question": "First", "answer": "42" }
+              ] }
+            ] }
+            """);
+
+        var content = import.ToContent();
+
+        Assert.Equal([1], content.GetPlayableRounds().Select(r => r.Position));
+        Assert.Equal(["First", "Second"], content.GetTiebreakers().Select(q => q.Text));
     }
 
     [Fact]

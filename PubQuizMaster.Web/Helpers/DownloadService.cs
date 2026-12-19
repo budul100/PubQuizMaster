@@ -6,6 +6,7 @@ using PubQuizMaster.Core.Models.Event;
 using PubQuizMaster.Core.Records.Event;
 using PubQuizMaster.Services.Common;
 using PubQuizMaster.Services.Event;
+using Question = PubQuizMaster.Core.Models.Content.Question;
 
 namespace PubQuizMaster.Web.Helpers;
 
@@ -14,7 +15,7 @@ namespace PubQuizMaster.Web.Helpers;
 /// Scoped, so IJSRuntime and ToastService belong to the calling circuit.
 /// </summary>
 public sealed class DownloadService(IConfiguration configuration, IJSRuntime js,
-    ILogger<DownloadService> logger, ToastService toastService)
+    ILogger<DownloadService> logger, SettingsService settingsService, ToastService toastService)
 {
     #region Private Fields
 
@@ -28,19 +29,71 @@ public sealed class DownloadService(IConfiguration configuration, IJSRuntime js,
 
     #region Public Methods
 
-    public async Task DownloadAsync(Quiz quiz, Guid roundId, IBrowserFile sourceFile,
-        CancellationToken ct = default)
+    /// <summary>
+    /// Fills the source presentation with the results of the round and hands it to the browser.
+    /// The ties are the ones to resolve with a tiebreaker question, taken from ExportService.GetTies.
+    /// Returns the result of the export, null if there is none (the reason is shown as a toast).
+    /// </summary>
+    public async Task<PresentationResult?> DownloadAsync(Quiz quiz, Guid roundId, string sourceName,
+        byte[] source, Tie[] ties, CancellationToken ct = default)
     {
         var round = quiz.Rounds.FirstOrDefault(r => r.Id == roundId);
 
         if (round == null)
         {
             toastService.ShowError("Round not found.");
-            return;
+            return null;
         }
 
         var mode = round.IsFinal ? PresentationType.Final : PresentationType.Round;
-        await DownloadCoreAsync(quiz, round, mode, sourceFile, ct);
+
+        // The rounds before this one have used their share of the tiebreaker questions
+        var tiebreakers = quiz.Content?.GetTiebreakers()
+            .Skip(quiz.GetTiebreakerStart(round.Id))
+            .ToArray() ?? [];
+
+        return await DownloadCoreAsync(
+            quiz: quiz,
+            round: round,
+            mode: mode,
+            sourceName: sourceName,
+            source: source,
+            ties: ties,
+            tiebreakers: tiebreakers,
+            ct: ct);
+    }
+
+    /// <summary>
+    /// Reads the uploaded presentation into memory. The browser file is only readable while its input
+    /// exists, so this happens before the user is asked anything. Null if the file is too large or unreadable.
+    /// </summary>
+    public async Task<byte[]?> ReadAsync(IBrowserFile sourceFile, CancellationToken ct = default)
+    {
+        var maxFileSize = GetMaxFileSize();
+        if (sourceFile.Size > maxFileSize)
+        {
+            toastService.ShowError($"'{sourceFile.Name}' exceeds the limit of {maxFileSize / 1024 / 1024} MB.");
+            return null;
+        }
+
+        try
+        {
+            using var buffer = new MemoryStream();
+            await using var upload = sourceFile.OpenReadStream(maxFileSize, ct);
+            await upload.CopyToAsync(buffer, ct);
+
+            return buffer.ToArray();
+        }
+        catch (OperationCanceledException)
+        {
+            return null;
+        }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or JSDisconnectedException)
+        {
+            logger.LogWarning(ex, "'{FileName}' could not be read.", sourceFile.Name);
+            toastService.ShowError($"'{sourceFile.Name}' could not be read.");
+            return null;
+        }
     }
 
     #endregion Public Methods
@@ -88,26 +141,24 @@ public sealed class DownloadService(IConfiguration configuration, IJSRuntime js,
         return string.IsNullOrEmpty(result) ? "Presentation" : result;
     }
 
-    private async Task DownloadCoreAsync(Quiz quiz, Round round, PresentationType mode,
-        IBrowserFile sourceFile, CancellationToken ct)
+    private async Task<PresentationResult?> DownloadCoreAsync(Quiz quiz, Round round, PresentationType mode,
+        string sourceName, byte[] source, Tie[] ties, Question[] tiebreakers, CancellationToken ct)
     {
-        var maxFileSize = GetMaxFileSize();
-        if (sourceFile.Size > maxFileSize)
-        {
-            toastService.ShowError($"'{sourceFile.Name}' exceeds the limit of {maxFileSize / 1024 / 1024} MB.");
-            return;
-        }
-
         try
         {
             using var document = new MemoryStream();
-            await using (var upload = sourceFile.OpenReadStream(maxFileSize, ct))
-            {
-                await upload.CopyToAsync(document, ct);
-            }
+            await document.WriteAsync(source, ct);
 
-            var result = ExportService.FillPresentation(quiz, round.Id, mode, document);
-            var fileName = CreateFileName(sourceFile.Name, result.Format.Extension);
+            var result = ExportService.FillPresentation(
+                quizNight: quiz,
+                roundId: round.Id,
+                mode: mode,
+                document: document,
+                settings: settingsService.Get(),
+                ties: ties,
+                tiebreakers: tiebreakers);
+
+            var fileName = CreateFileName(sourceName, result.Format.Extension);
 
             // Hand the filled stream over directly instead of copying it once more (S8).
             // InvokeVoidAsync returns only after the browser has read the stream,
@@ -124,6 +175,8 @@ public sealed class DownloadService(IConfiguration configuration, IJSRuntime js,
                 logger.LogWarning("Presentation export for round {RoundId}: {Issues}", round.Id, message);
                 toastService.ShowError(message);
             }
+
+            return result;
         }
         catch (OperationCanceledException)
         {
@@ -138,14 +191,16 @@ public sealed class DownloadService(IConfiguration configuration, IJSRuntime js,
         }
         catch (Exception ex) when (ex is FileFormatException or InvalidDataException or OpenXmlPackageException)
         {
-            logger.LogWarning(ex, "'{FileName}' is not a valid presentation.", sourceFile.Name);
-            toastService.ShowError($"'{sourceFile.Name}' is not a valid PowerPoint file.");
+            logger.LogWarning(ex, "'{FileName}' is not a valid presentation.", sourceName);
+            toastService.ShowError($"'{sourceName}' is not a valid PowerPoint file.");
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Presentation export failed for round {RoundId}.", round.Id);
             toastService.ShowError($"Export failed: {ex.Message}");
         }
+
+        return null;
     }
 
     private long GetMaxFileSize()

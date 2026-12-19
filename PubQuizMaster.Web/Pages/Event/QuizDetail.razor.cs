@@ -5,6 +5,7 @@ using PubQuizMaster.Core.Helpers;
 using PubQuizMaster.Core.Models.Event;
 using PubQuizMaster.Core.Models.Standings;
 using PubQuizMaster.Core.Records.Event;
+using PubQuizMaster.Services.Event;
 using PubQuizMaster.Web.Helpers;
 using PubQuizMaster.Web.Records;
 
@@ -29,6 +30,10 @@ public sealed partial class QuizDetail
 
     private Round? activeRound;
     private decimal? averageRate;
+    private Guid exportRoundId;
+    private byte[]? exportSource;
+    private string exportSourceName = string.Empty;
+    private Tie[] exportTies = [];
     private string finalizeWarningMessage = string.Empty;
     private bool isExporting;
     private bool isLoading = true;
@@ -46,6 +51,7 @@ public sealed partial class QuizDetail
     private bool showFinalizeWarningModal;
     private bool showReopenModal;
     private bool showSetupModal;
+    private bool showTiebreakerModal;
     private string? startRoundError;
     private bool suppressOwnNotification;
     private TeamStanding[] teamStandings = [];
@@ -95,6 +101,15 @@ public sealed partial class QuizDetail
         { Status: QuizStatus.Planned } => "Planned",
         _ => "Completed"
     };
+
+    /// <summary>Tiebreaker questions the pending export may still use.</summary>
+    private int TiebreakersLeft => quiz?.Content is { } content
+        ? Math.Max(0, content.GetTiebreakers().Length - quiz.GetTiebreakerStart(exportRoundId))
+        : 0;
+
+    /// <summary>Tiebreaker questions the last export of the pending round has used.</summary>
+    private int TiebreakersUsed => quiz?.Rounds
+        .FirstOrDefault(r => r.Id == exportRoundId)?.TiebreakerCount ?? 0;
 
     #endregion Private Properties
 
@@ -229,12 +244,20 @@ public sealed partial class QuizDetail
         showFinalizeWarningModal = false;
         showReopenModal = false;
         CloseStartRoundModal();
+        CloseTiebreakerModal();
     }
 
     private void CloseStartRoundModal()
     {
         showSetupModal = false;
         startRoundError = null;
+    }
+
+    private void CloseTiebreakerModal()
+    {
+        showTiebreakerModal = false;
+        exportSource = null;
+        exportTies = [];
     }
 
     private async Task CompleteQuizAsync()
@@ -335,6 +358,74 @@ public sealed partial class QuizDetail
             : [.. standings.OrderBy(s => s.TeamName, TeamNameComparer.Instance)];
     }
 
+    private async Task ConfirmTiebreakersAsync(Tie[] selected)
+    {
+        var source = exportSource;
+        var exportQuiz = quiz;
+        var roundId = exportRoundId;
+        var sourceName = exportSourceName;
+
+        CloseTiebreakerModal();
+
+        if (source == null || exportQuiz == null || isExporting)
+        {
+            return;
+        }
+
+        isExporting = true;
+
+        try
+        {
+            await ExportAsync(
+                exportQuiz: exportQuiz,
+                roundId: roundId,
+                sourceName: sourceName,
+                source: source,
+                ties: selected);
+        }
+        finally
+        {
+            isExporting = false;
+        }
+    }
+
+    private async Task ExportAsync(Quiz exportQuiz, Guid roundId, string sourceName, byte[] source, Tie[] ties)
+    {
+        var result = await PresentationDownloadService.DownloadAsync(
+            quiz: exportQuiz,
+            roundId: roundId,
+            sourceName: sourceName,
+            source: source,
+            ties: ties,
+            ct: cts.Token);
+
+        var round = exportQuiz.Rounds.FirstOrDefault(r => r.Id == roundId);
+
+        if (result == null || round == null || round.TiebreakerCount == result.TiebreakersUsed)
+        {
+            return;
+        }
+
+        // The questions of this export are gone for the next round, an export of the same round overwrites them
+        try
+        {
+            await QuizService.SetTiebreakerCountAsync(
+                roundId: roundId,
+                count: result.TiebreakersUsed,
+                ct: cts.Token);
+
+            round.TiebreakerCount = result.TiebreakersUsed;
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Tiebreaker count of round {RoundId} could not be saved.", roundId);
+            ToastService.ShowError($"The used tiebreaker questions could not be saved: {ex.Message}");
+        }
+    }
+
     private async Task ExportRoundPresentationAsync(ExportRequest request)
     {
         if (quiz == null || isExporting)
@@ -343,11 +434,61 @@ public sealed partial class QuizDetail
         }
 
         var exportQuiz = quiz;
+        var round = exportQuiz.Rounds.FirstOrDefault(r => r.Id == request.RoundId);
+
+        if (round == null)
+        {
+            ToastService.ShowError("Round not found.");
+            return;
+        }
+
         isExporting = true;
 
         try
         {
-            await PresentationDownloadService.DownloadAsync(exportQuiz, request.RoundId, request.SourceFile, cts.Token);
+            // The browser file is only readable while its input exists, so it is read before any question
+            var source = await PresentationDownloadService.ReadAsync(
+                sourceFile: request.SourceFile,
+                ct: cts.Token);
+
+            if (source == null)
+            {
+                return;
+            }
+
+            var mode = round.IsFinal ? PresentationType.Final : PresentationType.Round;
+
+            var ties = ExportService.GetTies(
+                quizNight: exportQuiz,
+                roundId: round.Id,
+                mode: mode);
+
+            if (ties.Length > 0)
+            {
+                // The export waits for the answer of the tiebreaker dialog, see ConfirmTiebreakersAsync
+                exportRoundId = round.Id;
+                exportSource = source;
+                exportSourceName = request.SourceFile.Name;
+                exportTies = ties;
+                showTiebreakerModal = true;
+
+                return;
+            }
+
+            await ExportAsync(
+                exportQuiz: exportQuiz,
+                roundId: round.Id,
+                sourceName: request.SourceFile.Name,
+                source: source,
+                ties: []);
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Presentation export failed for round {RoundId}.", request.RoundId);
+            ToastService.ShowError($"Export failed: {ex.Message}");
         }
         finally
         {

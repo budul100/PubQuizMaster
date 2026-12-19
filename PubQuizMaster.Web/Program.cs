@@ -95,6 +95,9 @@ builder.Services.AddScoped<TeamService>();
 builder.Services.AddScoped<ImportService>();
 builder.Services.AddScoped<DownloadService>();
 
+// Settings live in a file next to the app, so one instance serves every circuit
+builder.Services.AddSingleton(new SettingsService(SettingsService.GetPath(builder.Configuration["App:SettingsOverridePath"])));
+
 // ── Blazor & Razor Pages ──────────────────────────────────────────
 builder.Services.AddRazorPages();
 builder.Services.AddServerSideBlazor(options =>

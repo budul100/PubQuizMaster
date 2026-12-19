@@ -164,7 +164,7 @@ public sealed partial class RoundModal
             .OfType<int>()
             .ToHashSet();
 
-        var nextContentRound = Quiz.Content?.Rounds
+        var nextContentRound = Quiz.Content?.GetPlayableRounds()
             .FirstOrDefault(r => !usedPositions.Contains(r.Position));
 
         SelectContentRound(nextContentRound?.Position);
@@ -254,8 +254,10 @@ public sealed partial class RoundModal
             return;
         }
 
+        var playable = content.GetPlayableRounds();
+
         questionCount = contentRound.Questions.Count;
-        isFinalRound = content.Rounds.Count > 1 && contentRound == content.Rounds[^1];
+        isFinalRound = playable.Length > 1 && contentRound == playable[^1];
     }
 
     private void SortTeamIds(ScorerAssignment assignment)

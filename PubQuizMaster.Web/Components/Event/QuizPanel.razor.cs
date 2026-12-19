@@ -120,7 +120,7 @@ public sealed partial class QuizPanel
                 content: import.ToContent());
 
             ToastService.ShowSuccess(
-                $"Quiz night '{created.Title}' created with {Counts.Format(import.Rounds.Count, "round")} of questions.");
+                $"Quiz night '{created.Title}' created with {Counts.Format(import.ToContent().GetPlayableRounds().Length, "round")} of questions.");
 
             OpenQuiz(created);
         }

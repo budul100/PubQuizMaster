@@ -46,8 +46,8 @@ public sealed partial class RoundPanel
 
     #region Private Properties
 
-    /// <summary>Uploaded rounds that no live round is linked to yet, in position order.</summary>
-    private Core.Models.Content.Round[] PlannedRounds => Content?.Rounds
+    /// <summary>Uploaded rounds that no live round is linked to yet, in position order. Tiebreaker questions are no round.</summary>
+    private Core.Models.Content.Round[] PlannedRounds => Content?.GetPlayableRounds()
         .Where(c => !Rounds.Any(r => r.Position == c.Position))
         .ToArray() ?? [];
 

@@ -1,0 +1,134 @@
+@page "/settings"
+@using PubQuizMaster.Core.Models
+@inject SettingsService SettingsService
+
+<PageTitle>Pub Quiz Master - Settings</PageTitle>
+<SectionContent SectionName="@Constants.PageTitle">Settings</SectionContent>
+
+<PageHeader Title="Settings" />
+
+@if (settings == null)
+{
+    <p class="text-muted">Loading…</p>
+}
+else
+{
+    <p class="text-muted small">
+        Names of the slides and shapes that the presentation export looks for in the uploaded template.
+        A blank field falls back to its default.
+    </p>
+
+    @* Slides *@
+    <div class="card shadow-sm border-0 mb-3">
+        <div class="card-header pqm-card-header">
+            <span class="pqm-card-title">Slides</span>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold" for="slideRoundFirst">Round winners</label>
+                    <input id="slideRoundFirst" class="form-control form-control-sm" @bind="settings.SlideRoundFirst" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold" for="slideRoundPlaces">Round places</label>
+                    <input id="slideRoundPlaces" class="form-control form-control-sm" @bind="settings.SlideRoundPlaces" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold" for="slideAnswerPrefix">Answer slides, prefix</label>
+                    <input id="slideAnswerPrefix" class="form-control form-control-sm" @bind="settings.SlideAnswerPrefix" />
+                    <div class="form-text">Followed by the question number, e.g. <code>@(settings.SlideAnswerPrefix)1</code></div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold" for="slideAllPlacings">Total places</label>
+                    <input id="slideAllPlacings" class="form-control form-control-sm" @bind="settings.SlideAllPlacings" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold" for="slideAllThird">Third place</label>
+                    <input id="slideAllThird" class="form-control form-control-sm" @bind="settings.SlideAllThird" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold" for="slideAllSecond">Second place</label>
+                    <input id="slideAllSecond" class="form-control form-control-sm" @bind="settings.SlideAllSecond" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold" for="slideAllFirst">First place</label>
+                    <input id="slideAllFirst" class="form-control form-control-sm" @bind="settings.SlideAllFirst" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold" for="slideGoodBye">Good bye</label>
+                    <input id="slideGoodBye" class="form-control form-control-sm" @bind="settings.SlideGoodBye" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold" for="slideTiebreaker">Tiebreaker</label>
+                    <input id="slideTiebreaker" class="form-control form-control-sm" @bind="settings.SlideTiebreaker" />
+                    <div class="form-text">Hidden template, copied behind the placement slide of every tie</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* Shapes *@
+    <div class="card shadow-sm border-0 mb-3">
+        <div class="card-header pqm-card-header">
+            <span class="pqm-card-title">Shapes</span>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold" for="shapePositions">Positions</label>
+                    <input id="shapePositions" class="form-control form-control-sm" @bind="settings.ShapePositions" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold" for="shapeTeams">Teams</label>
+                    <input id="shapeTeams" class="form-control form-control-sm" @bind="settings.ShapeTeams" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold" for="shapePoints">Points</label>
+                    <input id="shapePoints" class="form-control form-control-sm" @bind="settings.ShapePoints" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold" for="shapeAverage">Average</label>
+                    <input id="shapeAverage" class="form-control form-control-sm" @bind="settings.ShapeAverage" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold" for="shapeTeamPrefix">Winners, prefix</label>
+                    <input id="shapeTeamPrefix" class="form-control form-control-sm" @bind="settings.ShapeTeamPrefix" />
+                    <div class="form-text">Followed by a number, e.g. <code>@(settings.ShapeTeamPrefix)1</code></div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold" for="shapeQuestion">Question</label>
+                    <input id="shapeQuestion" class="form-control form-control-sm" @bind="settings.ShapeQuestion" />
+                    <div class="form-text">Marks the question slides of a round</div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold" for="shapeTiebreakerQuestion">Tiebreaker question</label>
+                    <input id="shapeTiebreakerQuestion" class="form-control form-control-sm" @bind="settings.ShapeTiebreakerQuestion" />
+                    <div class="form-text">On the tiebreaker slide, receives the question</div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold" for="shapeTiebreakerAnswer">Tiebreaker answer</label>
+                    <input id="shapeTiebreakerAnswer" class="form-control form-control-sm" @bind="settings.ShapeTiebreakerAnswer" />
+                    <div class="form-text">On the tiebreaker slide, receives the answer</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* Save *@
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <button class="btn btn-primary btn-sm" type="button" disabled="@saving" @onclick="SaveAsync">
+            @(saving ? "Saving…" : "Save")
+        </button>
+        <button class="btn btn-outline-secondary btn-sm" type="button" disabled="@saving" @onclick="ResetDefaults">
+            Defaults
+        </button>
+        @if (savedAt != null)
+        {
+            <span class="text-success small">Saved at @savedAt.Value.ToString("HH:mm:ss")</span>
+        }
+        @if (saveError != null)
+        {
+            <span class="text-danger small">@saveError</span>
+        }
+    </div>
+}

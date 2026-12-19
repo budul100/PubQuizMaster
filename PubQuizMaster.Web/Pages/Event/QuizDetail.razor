@@ -74,7 +74,14 @@ else
                 }
                 @if (quiz.Content is { } content)
                 {
-                    @($" \u2022 {Counts.Format(content.Rounds.Count, "round")}, {Counts.Format(content.Rounds.Sum(r => r.Questions.Count), "question")}")
+                    var playable = content.GetPlayableRounds();
+                    var tiebreakers = content.GetTiebreakers();
+
+                    @($" \u2022 {Counts.Format(playable.Length, "round")}, {Counts.Format(playable.Sum(r => r.Questions.Count), "question")}")
+                    if (tiebreakers.Length > 0)
+                    {
+                        @($", {tiebreakers.Length} tiebreaker {(tiebreakers.Length == 1 ? "question" : "questions")}")
+                    }
                 }
                 @if (quiz.IsLegacyImport && quiz.ImportedRoundCount is { } importedRounds)
                 {
@@ -185,6 +192,14 @@ else
     Quiz="@quiz"
     OnSaved="HandleQuizDetailsSavedAsync"
     OnCanceled="() => showEditModal = false" />
+
+<TiebreakerModal
+    IsOpen="@showTiebreakerModal"
+    Ties="exportTies"
+    Available="TiebreakersLeft"
+    Used="TiebreakersUsed"
+    OnConfirmed="ConfirmTiebreakersAsync"
+    OnCanceled="CloseTiebreakerModal" />
 
 <ConfirmModal 
     IsOpen="@showFinalizeWarningModal"

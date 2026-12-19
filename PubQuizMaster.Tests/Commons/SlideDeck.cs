@@ -91,6 +91,18 @@ public static class SlideDeck
             .RunProperties?.FontSize?.Value;
     }
 
+    /// <summary>Names of the slides in deck order.</summary>
+    public static string[] GetSlideNames(MemoryStream deck)
+    {
+        deck.Position = 0;
+        using var document = PresentationDocument.Open(deck, isEditable: false);
+        var presentationPart = document.PresentationPart!;
+
+        return [.. presentationPart.Presentation!.SlideIdList!
+            .Elements<SlideId>()
+            .Select(s => ((SlidePart)presentationPart.GetPartById(s.RelationshipId!.Value!)).Slide!.CommonSlideData!.Name!.Value!)];
+    }
+
     /// <summary>Text of a shape, paragraphs separated by line feeds.</summary>
     public static string GetText(MemoryStream deck, string slide, string shape)
     {

@@ -1,6 +1,7 @@
 using System.Globalization;
 using DocumentFormat.OpenXml;
 using PubQuizMaster.Core.Enums;
+using PubQuizMaster.Core.Models;
 using PubQuizMaster.Core.Models.Content;
 using PubQuizMaster.Core.Models.Event;
 using PubQuizMaster.Core.Models.Standings;
@@ -24,6 +25,24 @@ public sealed class ExportServiceTests
     #endregion Private Fields
 
     #region Public Methods
+
+    [Fact]
+    public void FillPresentation_CustomSettings_UseTheirNames()
+    {
+        var quiz = CreateQuiz(("Alpha", 2), ("Bravo", 1));
+        var template = CreateTemplate()
+            .Select(s => s.Name == "RoundFirst" ? s with { Name = "Winners" } : s)
+            .ToArray();
+        using var deck = SlideDeck.Create(template);
+
+        var result = Fill(
+            quiz: quiz,
+            deck: deck,
+            settings: new Settings { SlideRoundFirst = "Winners" });
+
+        Assert.Equal("Alpha", SlideDeck.GetText(deck, "Winners", "Team3"));
+        Assert.False(result.HasIssues);
+    }
 
     [Theory]
     [InlineData(PresentationDocumentType.Presentation, ".pptx", PresentationDocumentType.Presentation)]
@@ -58,6 +77,20 @@ public sealed class ExportServiceTests
                 "AllPlacings", "GoodBye", "AllThird", "AllSecond", "AllFirst",
             ],
             actual: result.MissingSlides);
+    }
+
+    [Fact]
+    public void FillPresentation_ExportedTwice_KeepsOneCopyPerTie()
+    {
+        var quiz = CreateQuiz(("Alpha", 2), ("Bravo", 2), ("Charlie", 1));
+        var ties = ExportService.GetTies(quiz, quiz.Rounds[0].Id, PresentationType.Round);
+        using var deck = SlideDeck.Create(CreateTemplateWithTiebreaker());
+        Question[] questions = [new() { Text = "How many?", Answer = "42" }];
+
+        Fill(quiz, deck, ties: ties, tiebreakers: questions);
+        Fill(quiz, deck, ties: ties, tiebreakers: questions);
+
+        Assert.Single(SlideDeck.GetSlideNames(deck), n => n.StartsWith("Tiebreaker "));
     }
 
     [Fact]
@@ -292,6 +325,73 @@ public sealed class ExportServiceTests
     }
 
     [Fact]
+    public void FillPresentation_TieOfTheFinal_GetsACopyBehindEachPlacementSlide()
+    {
+        var quiz = CreateQuiz(("Alpha", 2), ("Bravo", 2), ("Charlie", 1), ("Delta", 1));
+        var ties = ExportService.GetTies(quiz, quiz.Rounds[0].Id, PresentationType.Final);
+        using var deck = SlideDeck.Create(CreateTemplateWithTiebreaker());
+        Question[] questions = [new() { Text = "One?", Answer = "1" }, new() { Text = "Two?", Answer = "2" }, new() { Text = "Three?", Answer = "3" }];
+
+        var result = Fill(quiz, deck, mode: PresentationType.Final, ties: ties, tiebreakers: questions);
+
+        var names = SlideDeck.GetSlideNames(deck);
+
+        // Round winners first, then the podium from third to first place
+        Assert.Equal("Tiebreaker 1", names[Array.IndexOf(names, "RoundFirst") + 1]);
+        Assert.Equal("Tiebreaker 2", names[Array.IndexOf(names, "AllThird") + 1]);
+        Assert.Equal("Tiebreaker 3", names[Array.IndexOf(names, "AllFirst") + 1]);
+        Assert.Equal("Two?", SlideDeck.GetText(deck, "Tiebreaker 2", "Question"));
+        Assert.Equal(3, result.TiebreakersUsed);
+    }
+
+    [Fact]
+    public void FillPresentation_TieWithoutQuestionLeft_WarnsAndSkips()
+    {
+        var quiz = CreateQuiz(("Alpha", 2), ("Bravo", 2), ("Charlie", 1));
+        var ties = ExportService.GetTies(quiz, quiz.Rounds[0].Id, PresentationType.Round);
+        using var deck = SlideDeck.Create(CreateTemplateWithTiebreaker());
+
+        var result = Fill(quiz, deck, ties: ties, tiebreakers: []);
+
+        Assert.Contains(result.Warnings, w => w.Contains("Not enough tiebreaker questions"));
+        Assert.Equal(0, result.TiebreakersUsed);
+        Assert.DoesNotContain(SlideDeck.GetSlideNames(deck), n => n.StartsWith("Tiebreaker "));
+    }
+
+    [Fact]
+    public void FillPresentation_TieWithoutTemplate_ReportsTheMissingSlide()
+    {
+        var quiz = CreateQuiz(("Alpha", 2), ("Bravo", 2), ("Charlie", 1));
+        var ties = ExportService.GetTies(quiz, quiz.Rounds[0].Id, PresentationType.Round);
+        using var deck = SlideDeck.Create(CreateTemplate());
+
+        var result = Fill(quiz, deck, ties: ties, tiebreakers: [new() { Text = "How many?", Answer = "42" }]);
+
+        Assert.Contains("Tiebreaker", result.MissingSlides);
+        Assert.Equal(0, result.TiebreakersUsed);
+    }
+
+    [Fact]
+    public void FillPresentation_TieWithTiebreaker_FillsACopyAndHidesTheTemplate()
+    {
+        var quiz = CreateQuiz(("Alpha", 2), ("Bravo", 2), ("Charlie", 1));
+        var ties = ExportService.GetTies(quiz, quiz.Rounds[0].Id, PresentationType.Round);
+        using var deck = SlideDeck.Create(CreateTemplateWithTiebreaker());
+
+        var result = Fill(quiz, deck, ties: ties, tiebreakers: [new() { Text = "How many?", Answer = "42" }]);
+
+        var names = SlideDeck.GetSlideNames(deck);
+
+        Assert.Equal("Tiebreaker 1", names[Array.IndexOf(names, "RoundFirst") + 1]);
+        Assert.Equal("How many?", SlideDeck.GetText(deck, "Tiebreaker 1", "Question"));
+        Assert.Equal("42", SlideDeck.GetText(deck, "Tiebreaker 1", "Answer"));
+        Assert.True(SlideDeck.IsSlideVisible(deck, "Tiebreaker 1"));
+        Assert.False(SlideDeck.IsSlideVisible(deck, "Tiebreaker"));
+        Assert.Equal(1, result.TiebreakersUsed);
+        Assert.False(result.HasIssues);
+    }
+
+    [Fact]
     public void FillPresentation_UnknownRound_Throws()
     {
         var quiz = CreateQuiz(("Alpha", 1));
@@ -319,6 +419,63 @@ public sealed class ExportServiceTests
         Assert.Equal("Alle richtig", SlideDeck.GetText(deck, "First", "Points"));
         Assert.Equal("1× richtig", SlideDeck.GetText(deck, "Second", "Points"));
         Assert.Contains("Answer3", result.MissingSlides);
+    }
+
+    [Fact]
+    public void GetTiebreakerStart_ContinuesBehindTheQuestionsOfEarlierRounds()
+    {
+        var quiz = CreateQuiz(("Alpha", 1));
+        var first = quiz.Rounds[0];
+        first.TiebreakerCount = 2;
+        var second = AddRound(quiz, "Round 2", ("Alpha", 1));
+        second.TiebreakerCount = 1;
+        var third = AddRound(quiz, "Round 3", ("Alpha", 1));
+
+        Assert.Equal(0, quiz.GetTiebreakerStart(first.Id));
+        Assert.Equal(2, quiz.GetTiebreakerStart(second.Id));
+        Assert.Equal(3, quiz.GetTiebreakerStart(third.Id));
+    }
+
+    [Fact]
+    public void GetTies_FinalWithTiedPodium_ReturnsRoundAndPodiumTies()
+    {
+        var quiz = CreateQuiz(("Alpha", 2), ("Bravo", 2), ("Charlie", 1), ("Delta", 1));
+
+        var ties = ExportService.GetTies(quiz, quiz.Rounds[0].Id, PresentationType.Final);
+
+        Assert.Equal(
+            expected: [(TieScope.Round, 1), (TieScope.Total, 3), (TieScope.Total, 1)],
+            actual: ties.Select(t => (t.Scope, t.Rank)));
+        Assert.Equal(["Charlie", "Delta"], ties[1].TeamNames);
+    }
+
+    [Fact]
+    public void GetTies_NonCompetitiveTeamTiedWithRegularTeam_CountsAsTie()
+    {
+        var quiz = CreateQuiz(("Alpha", 2), ("Bravo", 2), ("Charlie", 1));
+        quiz.ParticipatingTeams.Single(p => p.Team.Name == "Bravo").IsNonCompetitive = true;
+
+        var tie = Assert.Single(ExportService.GetTies(quiz, quiz.Rounds[0].Id, PresentationType.Round));
+
+        Assert.Equal(["Alpha", "Bravo"], tie.TeamNames);
+    }
+
+    [Fact]
+    public void GetTies_NoSharedScore_ReturnsNothing()
+    {
+        var quiz = CreateQuiz(("Alpha", 3), ("Bravo", 2), ("Charlie", 1));
+
+        Assert.Empty(ExportService.GetTies(quiz, quiz.Rounds[0].Id, PresentationType.Final));
+    }
+
+    [Fact]
+    public void GetTies_OnlyNonCompetitiveTeamsTied_ReturnsNothing()
+    {
+        var quiz = CreateQuiz(("Alpha", 3), ("Bravo", 2), ("Charlie", 2));
+        quiz.ParticipatingTeams.Single(p => p.Team.Name == "Bravo").IsNonCompetitive = true;
+        quiz.ParticipatingTeams.Single(p => p.Team.Name == "Charlie").IsNonCompetitive = true;
+
+        Assert.Empty(ExportService.GetTies(quiz, quiz.Rounds[0].Id, PresentationType.Round));
     }
 
     #endregion Public Methods
@@ -389,14 +546,24 @@ public sealed class ExportServiceTests
         ];
     }
 
+    /// <summary>A complete template plus the hidden tiebreaker slide.</summary>
+    private static SlideSpec[] CreateTemplateWithTiebreaker()
+    {
+        return [.. CreateTemplate(), new SlideSpec("Tiebreaker", ["Question", "Answer"])];
+    }
+
     private static PresentationResult Fill(Quiz quiz, Stream deck, Round? round = null,
-        PresentationType mode = PresentationType.Round)
+        PresentationType mode = PresentationType.Round, Settings? settings = null, Tie[]? ties = null,
+        Question[]? tiebreakers = null)
     {
         return ExportService.FillPresentation(
             quizNight: quiz,
             roundId: (round ?? quiz.Rounds[0]).Id,
             mode: mode,
-            document: deck);
+            document: deck,
+            settings: settings,
+            ties: ties,
+            tiebreakers: tiebreakers);
     }
 
     #endregion Private Methods

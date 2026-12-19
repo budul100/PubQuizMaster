@@ -39,4 +39,20 @@ public sealed class Quiz
     public string Title { get; set; } = string.Empty;
 
     #endregion Public Properties
+
+    #region Public Methods
+
+    /// <summary>
+    /// Index of the first tiebreaker question the given round may use: the questions that the
+    /// rounds before it have used are gone. Requires Rounds to be loaded.
+    /// </summary>
+    public int GetTiebreakerStart(Guid roundId)
+    {
+        return Rounds
+            .OrderBy(r => r.CreatedAt)
+            .TakeWhile(r => r.Id != roundId)
+            .Sum(r => r.TiebreakerCount);
+    }
+
+    #endregion Public Methods
 }

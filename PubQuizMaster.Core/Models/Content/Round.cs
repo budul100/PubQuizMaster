@@ -7,6 +7,12 @@ public sealed class Round
 {
     #region Public Properties
 
+    /// <summary>
+    /// Estimation questions that decide ties. Not a round to play: the questions are shown one by one
+    /// when the placement of two or more teams is tied.
+    /// </summary>
+    public bool IsTiebreaker { get; set; }
+
     public int Position { get; set; }
 
     // Sorted by position after import, so the list index equals Answer.QuestionIndex

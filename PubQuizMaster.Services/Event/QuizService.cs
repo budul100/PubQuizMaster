@@ -578,6 +578,28 @@ public sealed class QuizService(IDbContextFactory<AppDbContext> dbFactory, TeamS
         await db.SaveChangesAsync(ct);
     }
 
+    /// <summary>
+    /// Remembers how many tiebreaker questions the export of the round has used, so the next round
+    /// continues behind them. An export of the same round overwrites the value.
+    /// </summary>
+    public async Task SetTiebreakerCountAsync(Guid roundId, int count, CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct);
+
+        var round = await db.Rounds.FirstOrDefaultAsync(r => r.Id == roundId, ct)
+            ?? throw new InvalidOperationException("Round not found.");
+
+        var value = Math.Max(0, count);
+
+        if (round.TiebreakerCount == value)
+        {
+            return;
+        }
+
+        round.TiebreakerCount = value;
+        await db.SaveChangesAsync(ct);
+    }
+
     public async Task<Core.Models.Event.Round> StartRoundAsync(RoundRequest request, CancellationToken ct = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct);
@@ -1050,6 +1072,12 @@ public sealed class QuizService(IDbContextFactory<AppDbContext> dbFactory, TeamS
         {
             var contentRound = quiz.Content?.GetRound(position)
                 ?? throw new InvalidOperationException($"Round {position} is not part of the uploaded questions.");
+
+            if (contentRound.IsTiebreaker)
+            {
+                throw new InvalidOperationException(
+                    $"Round {position} of the uploaded questions holds tiebreaker questions, it cannot be played.");
+            }
 
             if (contentRound.Questions.Count != request.Length)
             {

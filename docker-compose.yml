@@ -29,6 +29,8 @@ services:
       DataProtection__KeyPath: /data/keys
     volumes:
       - pubquizmaster-keys:/data/keys
+      # Must exist on the host and be writable for the app user, see README
+      - ./settings.override.json:/app/settings.override.json
     depends_on:
       pubquizmaster-db:
         condition: service_healthy

@@ -1,0 +1,59 @@
+@namespace PubQuizMaster.Web.Components.Event
+@using PubQuizMaster.Core.Enums
+
+@if (IsOpen)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);" role="dialog">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content shadow">
+                <div class="modal-header bg-primary text-white py-2">
+                    <h5 class="modal-title fw-bold">Tiebreaker</h5>
+                    <button type="button" class="btn-close btn-close-white" @onclick="Cancel"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small mb-3">
+                        @(Ties.Length == 1 ? "This placement is tied." : "These placements are tied.")
+                        Each ticked tie gets a copy of the tiebreaker slide with the next estimation question.
+                    </p>
+
+                    <div class="d-flex flex-column gap-2 mb-3">
+                        @for (var i = 0; i < Ties.Length; i++)
+                        {
+                            var index = i;
+                            var tie = Ties[index];
+
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="@($"chkTie{index}")"
+                                       checked="@checks[index]"
+                                       @onchange="e => checks[index] = (bool)(e.Value ?? false)" />
+                                <label class="form-check-label small" for="@($"chkTie{index}")">
+                                    <span class="fw-semibold">@(tie.Scope == TieScope.Round ? "Round winners" : $"Place {tie.Rank}")</span>:
+                                    @string.Join(", ", tie.TeamNames)
+                                </label>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="small @(Available == 0 ? "text-danger" : "text-muted")">
+                        @(Available == 0
+                            ? "No tiebreaker questions left. Upload a question file with a tiebreaker round."
+                            : $"{Available} tiebreaker {(Available == 1 ? "question" : "questions")} left.")
+                    </div>
+
+                    @if (CheckedCount > Available)
+                    {
+                        <div class="alert alert-warning py-2 small mt-2 mb-0">
+                            More ties are ticked than questions are left, the surplus gets no slide.
+                        </div>
+                    }
+                </div>
+                <div class="modal-footer py-2">
+                    <button type="button" class="btn btn-secondary btn-sm" @onclick="Cancel">Cancel</button>
+                    <button type="button" class="btn btn-primary btn-sm" @onclick="ConfirmAsync">
+                        <span class="oi oi-data-transfer-download" aria-hidden="true"></span> Export
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}

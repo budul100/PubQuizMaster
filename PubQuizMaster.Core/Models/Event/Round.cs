@@ -31,6 +31,12 @@ public sealed class Round
 
     public Guid QuizId { get; set; }
 
+    /// <summary>
+    /// Number of tiebreaker questions the last export of this round has used.
+    /// The next round continues behind them, see Quiz.GetTiebreakerStart.
+    /// </summary>
+    public int TiebreakerCount { get; set; }
+
     #endregion Public Properties
 
     #region Public Methods
