@@ -69,6 +69,9 @@ public sealed partial class QuizDetail
 
     #region Private Properties
 
+    private bool ExportIsFinal => quiz?.Rounds
+        .FirstOrDefault(r => r.Id == exportRoundId)?.IsFinal ?? false;
+
     private bool IsCompleted => quiz?.Status == QuizStatus.Completed;
 
     private Result[] LegacyResults => quiz?.Results

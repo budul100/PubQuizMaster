@@ -18,6 +18,9 @@ public sealed partial class TiebreakerModal
 
     #region Public Properties
 
+    /// <summary>The round is the final of the night: all its ties start ticked.</summary>
+    [Parameter] public bool IsFinal { get; set; }
+
     [Parameter] public bool IsOpen { get; set; }
 
     [Parameter] public EventCallback OnCanceled { get; set; }
@@ -49,11 +52,11 @@ public sealed partial class TiebreakerModal
 
     protected override void OnParametersSet()
     {
-        // The ticks start once per opening: all ties as far as questions are left,
-        // or as many as the last export of the round has used
+        // The ticks start once per opening: all ties as far as questions are left. Only in the final round
+        // every tie is ticked, otherwise as many as the last export of the round has used
         if (IsOpen && !wasOpen)
         {
-            checks = [.. Ties.Select((_, index) => index < Available && (Used == 0 || index < Used))];
+            checks = [.. Ties.Select((_, index) => index < Available && (IsFinal || Used == 0 || index < Used))];
         }
 
         wasOpen = IsOpen;
