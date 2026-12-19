@@ -7,6 +7,16 @@
         "ASPNETCORE_ENVIRONMENT": "Development"
       },
       "applicationUrl": "https://localhost:55966;http://localhost:55967"
+    },
+    "PubQuizMaster (local database)": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ConnectionStrings__Default": "Host=localhost;Port=5433;Database=pubquizmaster;Username=pubquizmaster;Password=dev",
+        "Database__MigrateOnStartup": "true"
+      },
+      "applicationUrl": "https://localhost:55966;http://localhost:55967"
     }
   }
 }
