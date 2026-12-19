@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using PubQuizMaster.Core.Records.Event;
+using PubQuizMaster.Services.Common;
 using PubQuizMaster.Services.Event;
 
 namespace PubQuizMaster.Web.Shared;
@@ -22,6 +23,9 @@ public sealed partial class HeaderStatus
     private ActiveRound? info;
     private PeriodicTimer? refreshTimer;
 
+    // Whether the last render showed a call, so its end still triggers a render
+    private bool showsHelp;
+
     #endregion Private Fields
 
     #region Private Properties
@@ -34,12 +38,15 @@ public sealed partial class HeaderStatus
 
     [Inject] private ScorerService SessionService { get; set; } = null!;
 
+    [Inject] private ToastService ToastService { get; set; } = null!;
+
     #endregion Private Properties
 
     #region Public Methods
 
     public void Dispose()
     {
+        SessionService.OnHelpRequested -= HandleHelpRequested;
         SessionService.OnRoundChanged -= HandleRoundChanged;
         SessionService.OnStatusChanged -= HandleStatusChanged;
 
@@ -59,6 +66,7 @@ public sealed partial class HeaderStatus
         // Set up before the first await: a Dispose during the load must find subscriptions and timer
         if (RendererInfo.IsInteractive)
         {
+            SessionService.OnHelpRequested += HandleHelpRequested;
             SessionService.OnRoundChanged += HandleRoundChanged;
             SessionService.OnStatusChanged += HandleStatusChanged;
 
@@ -73,6 +81,11 @@ public sealed partial class HeaderStatus
 
     #region Private Methods
 
+    private void HandleHelpRequested(HelpRequest request)
+    {
+        ToastService.ShowError($"{request.Label} calls the quizmaster.");
+    }
+
     private void HandleRoundChanged()
     {
         _ = InvokeAsync(async () =>
@@ -84,11 +97,15 @@ public sealed partial class HeaderStatus
 
     private void HandleStatusChanged()
     {
+        var hasHelp = SessionService.GetHelpRequests().Length > 0;
+
         // Heartbeats arrive every few seconds per scorer, skip them while nothing is shown
-        if (info == null)
+        if (info == null && !hasHelp && !showsHelp)
         {
             return;
         }
+
+        showsHelp = hasHelp;
 
         _ = InvokeAsync(StateHasChanged);
     }

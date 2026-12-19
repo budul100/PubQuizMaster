@@ -84,6 +84,9 @@ public sealed partial class Scorer
         ? assignedTeams[currentTeamIndex]
         : null;
 
+    private bool IsHelpRequested => isRegistered
+        && SessionService.IsHelpRequested(currentScorerId);
+
     [Inject] private QuizService LiveQuizService { get; set; } = null!;
 
     /// <summary>
@@ -123,6 +126,7 @@ public sealed partial class Scorer
 
     public void Dispose()
     {
+        SessionService.OnHelpChanged -= HandleHelpChanged;
         SessionService.OnRoundChanged -= HandleRoundChanged;
         heartbeatCts.Cancel();
         heartbeatCts.Dispose();
@@ -169,6 +173,7 @@ public sealed partial class Scorer
             return;
         }
 
+        SessionService.OnHelpChanged += HandleHelpChanged;
         SessionService.OnRoundChanged += HandleRoundChanged;
 
         if (!string.IsNullOrWhiteSpace(targetId))
@@ -281,6 +286,11 @@ public sealed partial class Scorer
             }
         }
         return sum;
+    }
+
+    private void HandleHelpChanged()
+    {
+        _ = InvokeAsync(StateHasChanged);
     }
 
     private async Task HandleKeyDown(KeyboardEventArgs e)
@@ -640,6 +650,25 @@ public sealed partial class Scorer
     {
         ResetPractice();
         SetPhase(ScoringPhase.Waiting);
+    }
+
+    /// <summary>Calls the quizmaster, a second tap cancels the call.</summary>
+    private void ToggleHelp()
+    {
+        if (!isRegistered || isPractice)
+        {
+            return;
+        }
+
+        if (IsHelpRequested)
+        {
+            SessionService.ClearHelp(currentScorerId);
+            return;
+        }
+
+        SessionService.RequestHelp(
+            scorerId: currentScorerId,
+            label: assignment?.Label ?? preview?.Label ?? currentScorerId);
     }
 
     #endregion Private Methods

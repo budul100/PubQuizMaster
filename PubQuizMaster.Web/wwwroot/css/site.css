@@ -181,3 +181,18 @@ a,
     background-color: #f1f5f9;
 }
 
+/* A scorer station calls the quizmaster: scorer button, header badge and station card blink */
+@keyframes help-pulse {
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.45;
+    }
+}
+
+.help-pulse {
+    animation: help-pulse 1s ease-in-out infinite;
+}

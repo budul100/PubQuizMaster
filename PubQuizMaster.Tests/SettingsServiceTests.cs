@@ -26,6 +26,28 @@ public sealed class SettingsServiceTests
     }
 
     [Fact]
+    public void GetPath_ConfiguredPath_IsUsed()
+    {
+        var rooted = Path.Combine(directory, "custom.json");
+
+        Assert.Equal(rooted, SettingsService.GetPath(rooted));
+        Assert.Equal(
+            expected: Path.Combine(AppContext.BaseDirectory, "custom.json"),
+            actual: SettingsService.GetPath("custom.json"));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("  ")]
+    public void GetPath_NothingConfigured_UsesTheFileNextToTheApp(string? configured)
+    {
+        Assert.Equal(
+            expected: Path.Combine(AppContext.BaseDirectory, SettingsService.FileName),
+            actual: SettingsService.GetPath(configured));
+    }
+
+    [Fact]
     public void Get_ChangingTheCopy_LeavesTheServiceUntouched()
     {
         var service = new SettingsService(GetFile());
@@ -95,28 +117,6 @@ public sealed class SettingsServiceTests
     }
 
     [Fact]
-    public void GetPath_ConfiguredPath_IsUsed()
-    {
-        var rooted = Path.Combine(directory, "custom.json");
-
-        Assert.Equal(rooted, SettingsService.GetPath(rooted));
-        Assert.Equal(
-            expected: Path.Combine(AppContext.BaseDirectory, "custom.json"),
-            actual: SettingsService.GetPath("custom.json"));
-    }
-
-    [Theory]
-    [InlineData(null)]
-    [InlineData("")]
-    [InlineData("  ")]
-    public void GetPath_NothingConfigured_UsesTheFileNextToTheApp(string? configured)
-    {
-        Assert.Equal(
-            expected: Path.Combine(AppContext.BaseDirectory, SettingsService.FileName),
-            actual: SettingsService.GetPath(configured));
-    }
-
-    [Fact]
     public async Task SaveAsync_BlankValues_AreStoredAsDefaults()
     {
         var path = GetFile();
@@ -128,32 +128,6 @@ public sealed class SettingsServiceTests
 
         Assert.Equal("GoodBye", service.Get().SlideGoodBye);
         Assert.Equal("Points", new SettingsService(path).Get().ShapePoints);
-    }
-
-    [Fact]
-    public async Task SaveAsync_Values_AreTrimmedAndSurviveANewService()
-    {
-        var path = GetFile();
-
-        await new SettingsService(path).SaveAsync(
-            settings: new Settings { SlideTiebreaker = " Tie-Break ", ShapeTiebreakerAnswer = "Antwort" },
-            ct: TestContext.Current.CancellationToken);
-
-        var loaded = new SettingsService(path).Get();
-        Assert.Equal("Tie-Break", loaded.SlideTiebreaker);
-        Assert.Equal("Antwort", loaded.ShapeTiebreakerAnswer);
-    }
-
-    [Fact]
-    public async Task SaveAsync_MissingFolder_IsCreated()
-    {
-        var path = Path.Combine(directory, "nested", SettingsService.FileName);
-
-        await new SettingsService(path).SaveAsync(
-            settings: new Settings(),
-            ct: TestContext.Current.CancellationToken);
-
-        Assert.True(File.Exists(path));
     }
 
     [Fact]
@@ -169,6 +143,32 @@ public sealed class SettingsServiceTests
             ct: TestContext.Current.CancellationToken);
 
         Assert.Contains("Winner", File.ReadAllText(path));
+    }
+
+    [Fact]
+    public async Task SaveAsync_MissingFolder_IsCreated()
+    {
+        var path = Path.Combine(directory, "nested", SettingsService.FileName);
+
+        await new SettingsService(path).SaveAsync(
+            settings: new Settings(),
+            ct: TestContext.Current.CancellationToken);
+
+        Assert.True(File.Exists(path));
+    }
+
+    [Fact]
+    public async Task SaveAsync_Values_AreTrimmedAndSurviveANewService()
+    {
+        var path = GetFile();
+
+        await new SettingsService(path).SaveAsync(
+            settings: new Settings { SlideTiebreaker = " Tie-Break ", ShapeTiebreakerAnswer = "Antwort" },
+            ct: TestContext.Current.CancellationToken);
+
+        var loaded = new SettingsService(path).Get();
+        Assert.Equal("Tie-Break", loaded.SlideTiebreaker);
+        Assert.Equal("Antwort", loaded.ShapeTiebreakerAnswer);
     }
 
     #endregion Public Methods

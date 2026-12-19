@@ -1,3 +1,13 @@
+@foreach (var request in SessionService.GetHelpRequests())
+{
+    <button type="button"
+            class="badge bg-danger border-0 help-pulse"
+            title="A scorer calls the quizmaster, click when you are on the way"
+            @onclick="() => SessionService.ClearHelp(request.ScorerId)">
+        <span class="oi oi-bell" aria-hidden="true"></span> @request.Label
+    </button>
+}
+
 @if (info != null)
 {
     <a class="badge bg-success text-decoration-none" href="/live" title="Running round, open the live quiz night">

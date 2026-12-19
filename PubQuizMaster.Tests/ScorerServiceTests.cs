@@ -1,96 +1,128 @@
-using PubQuizMaster.Core.Enums;
+using PubQuizMaster.Core.Records.Event;
 using PubQuizMaster.Services.Event;
-using PubQuizMaster.Tests.Commons;
 using Xunit;
 
 namespace PubQuizMaster.Tests;
 
 public sealed class ScorerServiceTests
-    : Base
 {
     #region Public Methods
 
     [Fact]
-    public void Disconnect_LastInstance_MarksStationOffline()
+    public void ClearHelp_OpenCall_EndsItAndRaisesTheEvents()
     {
         var service = new ScorerService();
-        var instanceId = Guid.NewGuid();
-        service.ReportProgress("S1", instanceId, ScoringType.Scoring, Guid.NewGuid(), 0, 0);
+        service.RequestHelp(
+            scorerId: "s1",
+            label: "Station 1");
 
-        service.Disconnect("S1", instanceId);
+        var helpChanged = 0;
+        var statusChanged = 0;
+        service.OnHelpChanged += () => helpChanged++;
+        service.OnStatusChanged += () => statusChanged++;
 
-        Assert.False(service.IsConnected("S1"));
+        service.ClearHelp("s1");
+
+        Assert.False(service.IsHelpRequested("s1"));
+        Assert.Empty(service.GetHelpRequests());
+        Assert.Equal(1, helpChanged);
+        Assert.Equal(1, statusChanged);
     }
 
     [Fact]
-    public void GetStatus_UnknownScorer_ReturnsNull()
-    {
-        var service = new ScorerService();
-
-        Assert.Null(service.GetStatus("unknown"));
-    }
-
-    [Fact]
-    public void IsScoringActive_OtherRound_ReturnsFalse()
-    {
-        var service = new ScorerService();
-        service.ReportProgress("S1", Guid.NewGuid(), ScoringType.Scoring, Guid.NewGuid(), 0, 0);
-
-        Assert.False(service.IsScoringActive(Guid.NewGuid(), ["S1"]));
-    }
-
-    [Fact]
-    public void IsScoringActive_StationReviewing_ReturnsFalse()
-    {
-        var service = new ScorerService();
-        var roundId = Guid.NewGuid();
-        service.ReportProgress("S1", Guid.NewGuid(), ScoringType.Reviewing, roundId, 0, 0);
-
-        Assert.False(service.IsScoringActive(roundId, ["S1"]));
-    }
-
-    [Fact]
-    public void IsScoringActive_StationScoringRound_ReturnsTrue()
-    {
-        var service = new ScorerService();
-        var roundId = Guid.NewGuid();
-        service.ReportProgress("S1", Guid.NewGuid(), ScoringType.Scoring, roundId, 0, 0);
-
-        Assert.True(service.IsScoringActive(roundId, ["S1"]));
-    }
-
-    [Fact]
-    public void ReportProgress_Called_RaisesStatusChanged()
+    public void ClearHelp_WithoutCall_RaisesNothing()
     {
         var service = new ScorerService();
         var raised = 0;
-        service.OnStatusChanged += () => raised++;
+        service.OnHelpChanged += () => raised++;
 
-        service.ReportProgress("S1", Guid.NewGuid(), ScoringType.Idle, null, 0, 0);
+        service.ClearHelp("s1");
+        service.ClearHelp(" ");
 
-        Assert.Equal(1, raised);
+        Assert.Equal(0, raised);
     }
 
     [Fact]
-    public void ReportProgress_DifferentCaseScorerId_SharesStatus()
+    public void GetHelpRequests_SeveralCalls_ListsTheOldestFirst()
     {
         var service = new ScorerService();
-        service.ReportProgress("S1", Guid.NewGuid(), ScoringType.Scoring, Guid.NewGuid(), 3, 1);
 
-        var status = service.GetStatus("s1");
+        service.RequestHelp(
+            scorerId: "b",
+            label: "Station B");
 
-        Assert.NotNull(status);
-        Assert.Equal(3, status.QuestionIndex);
+        Thread.Sleep(5);
+
+        service.RequestHelp(
+            scorerId: "a",
+            label: "Station A");
+
+        Assert.Equal(
+            expected: ["Station B", "Station A"],
+            actual: service.GetHelpRequests().Select(r => r.Label));
     }
 
     [Fact]
-    public void ReportProgress_NewInstance_MarksStationOnline()
+    public void NotifyRoundChanged_OpenCalls_AreCleared()
+    {
+        var service = new ScorerService();
+        service.RequestHelp(
+            scorerId: "s1",
+            label: "Station 1");
+
+        var roundChanged = 0;
+        service.OnRoundChanged += () => roundChanged++;
+
+        service.NotifyRoundChanged();
+
+        Assert.Empty(service.GetHelpRequests());
+        Assert.Equal(1, roundChanged);
+    }
+
+    [Fact]
+    public void RequestHelp_BlankLabel_UsesTheScorerId()
     {
         var service = new ScorerService();
 
-        service.ReportProgress("S1", Guid.NewGuid(), ScoringType.Sorting, null, 0, 0);
+        service.RequestHelp(
+            scorerId: " s1 ",
+            label: " ");
 
-        Assert.True(service.IsConnected("S1"));
+        var request = Assert.Single(service.GetHelpRequests());
+        Assert.Equal("s1", request.ScorerId);
+        Assert.Equal("s1", request.Label);
+    }
+
+    [Fact]
+    public void RequestHelp_BlankScorerId_IsIgnored()
+    {
+        var service = new ScorerService();
+
+        service.RequestHelp(
+            scorerId: "  ",
+            label: "Station 1");
+
+        Assert.Empty(service.GetHelpRequests());
+    }
+
+    [Fact]
+    public void RequestHelp_StationCallsTwice_RaisesOnceAndKeepsTheFirstRequest()
+    {
+        var service = new ScorerService();
+        var requests = new List<HelpRequest>();
+        service.OnHelpRequested += requests.Add;
+
+        service.RequestHelp(
+            scorerId: "s1",
+            label: "Station 1");
+
+        service.RequestHelp(
+            scorerId: "S1",
+            label: "Other label");
+
+        Assert.Single(requests);
+        Assert.Equal("Station 1", Assert.Single(service.GetHelpRequests()).Label);
+        Assert.True(service.IsHelpRequested("S1"));
     }
 
     #endregion Public Methods

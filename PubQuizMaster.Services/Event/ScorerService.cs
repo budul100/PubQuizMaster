@@ -17,6 +17,9 @@ public sealed class ScorerService
 
     private static readonly TimeSpan OnlineWindow = TimeSpan.FromSeconds(25);
 
+    // scorerId -> open call of that station to the quizmaster, gone after a restart
+    private readonly ConcurrentDictionary<string, HelpRequest> helpRequests = new(StringComparer.OrdinalIgnoreCase);
+
     // scorerId -> instanceId -> live status of that scorer page
     private readonly ConcurrentDictionary<string, ConcurrentDictionary<Guid, ScorerStatus>> statuses =
         new(StringComparer.OrdinalIgnoreCase);
@@ -28,6 +31,12 @@ public sealed class ScorerService
     /// <summary>Raised when answers were persisted. Listeners should reload their data.</summary>
     public event Action? OnAnswersChanged;
 
+    /// <summary>Raised when a station called or a call ended. Scorer pages re-render their help button.</summary>
+    public event Action? OnHelpChanged;
+
+    /// <summary>Raised once when a station starts a call, not for a repeated call of the same station.</summary>
+    public event Action<HelpRequest>? OnHelpRequested;
+
     /// <summary>Raised when a round was started or finalized.</summary>
     public event Action? OnRoundChanged;
 
@@ -37,6 +46,20 @@ public sealed class ScorerService
     #endregion Public Events
 
     #region Public Methods
+
+    /// <summary>Ends the call of the station: the scorer cancelled it or the quizmaster is on the way.</summary>
+    public void ClearHelp(string scorerId)
+    {
+        if (string.IsNullOrWhiteSpace(scorerId))
+        {
+            return;
+        }
+
+        if (helpRequests.TryRemove(scorerId.Trim(), out _))
+        {
+            RaiseHelpChanged();
+        }
+    }
 
     /// <summary>Removes one scorer page. Other pages of the same station keep their status.</summary>
     public void Disconnect(string scorerId, Guid instanceId)
@@ -56,6 +79,9 @@ public sealed class ScorerService
             OnStatusChanged?.Invoke();
         }
     }
+
+    /// <summary>Open calls, the oldest first.</summary>
+    public HelpRequest[] GetHelpRequests() => [.. helpRequests.Values.OrderBy(r => r.RequestedUtc)];
 
     /// <summary>
     /// Status of the station: the online page with the latest position change,
@@ -81,6 +107,12 @@ public sealed class ScorerService
 
     public bool IsConnected(string scorerId) => IsOnline(GetStatus(scorerId));
 
+    public bool IsHelpRequested(string scorerId)
+    {
+        return !string.IsNullOrWhiteSpace(scorerId)
+            && helpRequests.ContainsKey(scorerId.Trim());
+    }
+
     /// <summary>
     /// True while at least one of the given stations is online and still sorting or scoring
     /// the given round. Reviewing the overview counts as done, so it does not block.
@@ -100,7 +132,17 @@ public sealed class ScorerService
 
     public void NotifyAnswerRecorded() => OnAnswersChanged?.Invoke();
 
-    public void NotifyRoundChanged() => OnRoundChanged?.Invoke();
+    public void NotifyRoundChanged()
+    {
+        // A call is only relevant while the round runs
+        if (!helpRequests.IsEmpty)
+        {
+            helpRequests.Clear();
+            RaiseHelpChanged();
+        }
+
+        OnRoundChanged?.Invoke();
+    }
 
     /// <summary>
     /// Stores the full live position of one scorer page. Also acts as heartbeat:
@@ -139,12 +181,43 @@ public sealed class ScorerService
         OnStatusChanged?.Invoke();
     }
 
+    /// <summary>
+    /// The station calls the quizmaster. A station that already calls keeps its first request.
+    /// </summary>
+    public void RequestHelp(string scorerId, string label)
+    {
+        if (string.IsNullOrWhiteSpace(scorerId))
+        {
+            return;
+        }
+
+        var id = scorerId.Trim();
+
+        var request = new HelpRequest(
+            ScorerId: id,
+            Label: string.IsNullOrWhiteSpace(label) ? id : label.Trim(),
+            RequestedUtc: DateTime.UtcNow);
+
+        if (helpRequests.TryAdd(id, request))
+        {
+            OnHelpRequested?.Invoke(request);
+            RaiseHelpChanged();
+        }
+    }
+
     #endregion Public Methods
 
     #region Private Methods
 
     private static bool IsOnline(ScorerStatus? status) => status != null
                                                && DateTime.UtcNow - status.LastSeenUtc < OnlineWindow;
+
+    /// <summary>Dashboards listen to the status event, the scorer pages to the help event.</summary>
+    private void RaiseHelpChanged()
+    {
+        OnHelpChanged?.Invoke();
+        OnStatusChanged?.Invoke();
+    }
 
     #endregion Private Methods
 }

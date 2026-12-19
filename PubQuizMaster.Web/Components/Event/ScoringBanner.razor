@@ -56,9 +56,21 @@
                 var scorerPct = assignedCount > 0 ? (int)(100.0 * answeredCount / assignedCount) : 0;
                 var scorerUrl = GetScorerStationUrl(assignment.ScorerId);
                 var qrCodeDataUrl = QrCodeService.GetQrCodeDataUrl(scorerUrl);
+                var isHelpRequested = SessionService.IsHelpRequested(assignment.ScorerId);
 
                 <div class="col-12 col-md-6 col-xl-4">
-                    <div class="card h-100 border p-2 bg-light shadow-sm">
+                    <div class="card h-100 border p-2 shadow-sm @(isHelpRequested ? "border-danger border-3 bg-danger-subtle" : "bg-light")">
+                        @if (isHelpRequested)
+                        {
+                            <div class="d-flex justify-content-between align-items-center gap-2 mb-2 p-2 rounded bg-danger text-white fw-bold help-pulse">
+                                <span><span class="oi oi-bell" aria-hidden="true"></span> @assignment.Label needs you</span>
+                                <button type="button"
+                                        class="btn btn-light btn-sm fw-semibold"
+                                        @onclick="() => SessionService.ClearHelp(assignment.ScorerId)">
+                                    On my way
+                                </button>
+                            </div>
+                        }
                         <div class="d-flex align-items-center gap-2">
                             <button type="button"
                                     class="flex-shrink-0 bg-white p-1 rounded border"
