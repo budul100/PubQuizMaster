@@ -29,6 +29,13 @@
                                 <label class="form-check-label small" for="@($"chkTie{index}")">
                                     <span class="fw-semibold">@(tie.Scope == TieScope.Round ? "Round winners" : $"Place {tie.Rank}")</span>:
                                     @string.Join(", ", tie.TeamNames)
+                                    @if (GetQuestion(index) is { } question)
+                                    {
+                                        <div class="text-muted ms-1">
+                                            <span class="oi oi-question-mark" aria-hidden="true"></span> @question.Text
+                                            <span class="fst-italic">(Answer: @question.Answer)</span>
+                                        </div>
+                                    }
                                 </label>
                             </div>
                         }

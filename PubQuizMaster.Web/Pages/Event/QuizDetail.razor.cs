@@ -8,6 +8,7 @@ using PubQuizMaster.Core.Records.Event;
 using PubQuizMaster.Services.Event;
 using PubQuizMaster.Web.Helpers;
 using PubQuizMaster.Web.Records;
+using Question = PubQuizMaster.Core.Models.Content.Question;
 
 namespace PubQuizMaster.Web.Pages.Event;
 
@@ -102,10 +103,10 @@ public sealed partial class QuizDetail
         _ => "Completed"
     };
 
-    /// <summary>Tiebreaker questions the pending export may still use.</summary>
-    private int TiebreakersLeft => quiz?.Content is { } content
-        ? Math.Max(0, content.GetTiebreakers().Length - quiz.GetTiebreakerStart(exportRoundId))
-        : 0;
+    /// <summary>Tiebreaker questions the pending export may still use, in file order.</summary>
+    private Question[] TiebreakerPool => quiz?.Content is { } content
+        ? [.. content.GetTiebreakers().Skip(quiz.GetTiebreakerStart(exportRoundId))]
+        : [];
 
     /// <summary>Tiebreaker questions the last export of the pending round has used.</summary>
     private int TiebreakersUsed => quiz?.Rounds

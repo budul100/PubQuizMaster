@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using PubQuizMaster.Core.Models.Content;
 using PubQuizMaster.Core.Records.Event;
 
 namespace PubQuizMaster.Web.Components.Event;
@@ -17,14 +18,14 @@ public sealed partial class TiebreakerModal
 
     #region Public Properties
 
-    /// <summary>Tiebreaker questions left for this round, behind the ones earlier rounds have used.</summary>
-    [Parameter] public int Available { get; set; }
-
     [Parameter] public bool IsOpen { get; set; }
 
     [Parameter] public EventCallback OnCanceled { get; set; }
 
     [Parameter] public EventCallback<Tie[]> OnConfirmed { get; set; }
+
+    /// <summary>Tiebreaker questions left for this round in file order, behind the ones earlier rounds have used.</summary>
+    [Parameter] public Question[] Questions { get; set; } = [];
 
     [Parameter] public Tie[] Ties { get; set; } = [];
 
@@ -34,6 +35,8 @@ public sealed partial class TiebreakerModal
     #endregion Public Properties
 
     #region Private Properties
+
+    private int Available => Questions.Length;
 
     private int CheckedCount => checks.Count(c => c);
 
@@ -64,6 +67,16 @@ public sealed partial class TiebreakerModal
         Tie[] selected = [.. Ties.Where((_, index) => checks[index])];
 
         return OnConfirmed.InvokeAsync(selected);
+    }
+
+    /// <summary>The question a tie gets: ticked ties take the questions in order, so it depends on the ticks above it.</summary>
+    private Question? GetQuestion(int index)
+    {
+        var position = checks.Take(index).Count(c => c);
+
+        return checks[index] && position < Questions.Length
+            ? Questions[position]
+            : null;
     }
 
     #endregion Private Methods
