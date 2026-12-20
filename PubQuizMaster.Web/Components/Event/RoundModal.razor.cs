@@ -189,14 +189,23 @@ public sealed partial class RoundModal
             .Select(p => p.TeamId)
             .ToHashSet();
 
+        // Stations may have been renamed since the last round, their current label wins
+        var labels = Quiz?.Stations
+            .ToDictionary(
+                keySelector: s => s.ScorerId,
+                elementSelector: s => s.Label,
+                comparer: StringComparer.OrdinalIgnoreCase) ?? [];
+
         assignments = [.. lastRound.Assignments
-            .OrderBy(a => a.Label, TeamNameComparer.Instance)
             .Select(a => new ScorerAssignment
             {
                 ScorerId = a.ScorerId,
-                Label = a.Label,
+                Label = labels.GetValueOrDefault(
+                    key: a.ScorerId,
+                    defaultValue: a.Label),
                 TeamIds = [.. a.TeamIds.Where(activeTeamIds.Contains)]
-            })];
+            })
+            .OrderBy(a => a.Label, TeamNameComparer.Instance)];
 
         var teamNames = TeamNames;
 
