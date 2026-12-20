@@ -26,9 +26,30 @@ public sealed partial class ScoringBanner
 
     #region Private Properties
 
-    private string FinalizeTitle => !IsComplete
-        ? "Finalize Round (not all answers recorded or a station is still scoring)"
-        : "Finalize Round";
+    /// <summary>Labels of the stations that still sort or score, in the order of the cards.</summary>
+    private string[] ActiveLabels => [.. Round.Assignments
+        .Where(a => SessionService.IsScoringActive(
+            roundId: Round.Id,
+            scorerId: a.ScorerId))
+        .Select(a => a.Label)
+        .Order(StringComparer.OrdinalIgnoreCase)];
+
+    private string FinalizeTitle
+    {
+        get
+        {
+            if (IsComplete)
+            {
+                return "Finalize Round";
+            }
+
+            var active = ActiveLabels;
+
+            return active.Length > 0
+                ? $"Finalize Round (still scoring: {string.Join(", ", active)})"
+                : "Finalize Round (not all answers recorded)";
+        }
+    }
 
     /// <summary>
     /// Same rule as the confirmation on the dashboard: every answer recorded and

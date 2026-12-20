@@ -57,9 +57,12 @@
                 var scorerUrl = GetScorerStationUrl(assignment.ScorerId);
                 var qrCodeDataUrl = QrCodeService.GetQrCodeDataUrl(scorerUrl);
                 var isHelpRequested = SessionService.IsHelpRequested(assignment.ScorerId);
+                var isScoringActive = SessionService.IsScoringActive(
+                    roundId: Round.Id,
+                    scorerId: assignment.ScorerId);
 
                 <div class="col-12 col-md-6 col-xl-4">
-                    <div class="card h-100 border p-2 shadow-sm @(isHelpRequested ? "border-danger border-3 bg-danger-subtle" : "bg-light")">
+                    <div class="card h-100 border p-2 shadow-sm @(isHelpRequested ? "border-danger border-3 bg-danger-subtle" : isScoringActive ? "border-warning border-3 bg-warning-subtle" : "bg-light")">
                         @if (isHelpRequested)
                         {
                             <div class="d-flex justify-content-between align-items-center gap-2 mb-2 p-2 rounded bg-danger text-white fw-bold help-pulse">
@@ -85,6 +88,12 @@
                             <div class="flex-grow-1 text-truncate">
                                 <div class="d-flex justify-content-between align-items-center mb-1">
                                     <span class="fw-bold small text-truncate">@assignment.Label</span>
+                                    @if (isScoringActive)
+                                    {
+                                        <span class="badge bg-warning text-dark ms-1" style="font-size: 0.65rem;" title="Still sorting or scoring, keeps the finalize button yellow">
+                                            <span class="oi oi-pencil" aria-hidden="true"></span> Scoring
+                                        </span>
+                                    }
                                     <span class="badge @(isConnected ? "bg-success" : "bg-danger")" style="font-size: 0.65rem;">
                                         @(isConnected ? "Online" : "Offline")
                                     </span>

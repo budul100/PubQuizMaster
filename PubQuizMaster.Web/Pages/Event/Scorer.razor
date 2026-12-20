@@ -9,7 +9,7 @@
 
 <PageTitle>Pub Quiz Master – Scorer</PageTitle>
 
-<div class="scorer-wrapper d-flex flex-column h-100 p-3"
+<div class="scorer-wrapper d-flex flex-column flex-grow-1 h-100 p-3"
      @onkeydown="HandleKeyDown"
      tabindex="0"
      @ref="containerRef">
@@ -347,67 +347,92 @@
 
         @if (CurrentTeam != null)
         {
-            <div class="card bg-dark text-light border-secondary text-center p-4 my-auto shadow">
-                @if (CurrentQuestion is { } question)
+            <div class="card bg-dark text-light @(isSheetBreak ? "border-warning" : "border-secondary") text-center p-4 flex-grow-1 justify-content-center mb-3 shadow">
+                @if (isSheetBreak)
                 {
-                    <div class="text-secondary text-uppercase fw-bold small mb-2">
-                        @T.Format("Scoring.QuestionN", currentQuestionIndex + 1)@(string.IsNullOrEmpty(question.Category) ? null : $" \u00B7 {question.Category}")
+                    @* Moving on by team: the stack has to be touched now *@
+                    <div class="text-warning text-uppercase fw-bold small mb-2">
+                        <span class="oi oi-layers" aria-hidden="true"></span> @T["Sheet.Next"]
                     </div>
-                    <div class="text-light mb-2">@question.Text</div>
-                    @if (!string.IsNullOrEmpty(question.Description))
-                    {
-                        <div class="text-secondary small fst-italic mb-2">@question.Description</div>
-                    }
-                    <div class="fs-3 fw-bold text-warning mb-3">@question.Answer</div>
+                    <div class="fs-1 fw-bold text-danger mb-2 text-break">@CurrentTeam.Name</div>
+                    <div class="text-secondary">@T.Format("Sheet.Take", currentTeamIndex + 1)</div>
                 }
                 else
                 {
-                    <div class="text-secondary text-uppercase fw-bold small mb-2">@T["Scoring.Question"]</div>
-                    <div class="display-3 fw-bold text-light mb-3">@(currentQuestionIndex + 1)</div>
-                }
-
-                <div class="fs-2 fw-bold text-danger mb-2 text-truncate">@CurrentTeam.Name</div>
-                <div class="text-secondary small mb-3">@T.Format("Scoring.Sheet", currentTeamIndex + 1)</div>
-
-                @{
-                    var existingAnswer = GetCurrentAnswer();
-                }
-                <div class="answer-status-pill mx-auto mb-2">
-                    @if (existingAnswer == true)
+                    if (CurrentQuestion is { } question)
                     {
-                        <span class="badge bg-success fs-5 px-3 py-2 d-inline-flex align-items-center gap-1">
-                            <span class="oi oi-check" aria-hidden="true"></span> @T["Answer.Correct"]
-                        </span>
-                    }
-                    else if (existingAnswer == false)
-                    {
-                        <span class="badge bg-danger fs-5 px-3 py-2 d-inline-flex align-items-center gap-1">
-                            <span class="oi oi-x" aria-hidden="true"></span> @T["Answer.Incorrect"]
-                        </span>
+                        <div class="text-secondary text-uppercase fw-bold small mb-2">
+                            @T.Format("Scoring.QuestionN", currentQuestionIndex + 1)@(string.IsNullOrEmpty(question.Category) ? null : $" \u00B7 {question.Category}")
+                        </div>
+                        <div class="text-light mb-2">@question.Text</div>
+                        @if (!string.IsNullOrEmpty(question.Description))
+                        {
+                            <div class="text-secondary small fst-italic mb-2">@question.Description</div>
+                        }
+                        <div class="fs-3 fw-bold text-warning mb-3">@question.Answer</div>
                     }
                     else
                     {
-                        <span class="badge bg-secondary fs-6 px-3 py-2 text-light opacity-50">@T["Answer.UnansweredBig"]</span>
+                        <div class="text-secondary text-uppercase fw-bold small mb-2">@T["Scoring.Question"]</div>
+                        <div class="display-3 fw-bold text-light mb-3">@(currentQuestionIndex + 1)</div>
                     }
-                </div>
+
+                    <div class="fs-2 fw-bold text-danger mb-2 text-truncate">@CurrentTeam.Name</div>
+                    <div class="text-secondary small mb-3">@T.Format("Scoring.Sheet", currentTeamIndex + 1)</div>
+
+                    var existingAnswer = GetCurrentAnswer();
+
+                    <div class="answer-status-pill d-flex justify-content-center align-items-center mx-auto mb-2" style="min-height: 3.25rem">
+                        @if (existingAnswer == true)
+                        {
+                            <span class="badge bg-success fs-5 px-3 py-2 d-inline-flex align-items-center gap-1">
+                                <span class="oi oi-check" aria-hidden="true"></span> @T["Answer.Correct"]
+                            </span>
+                        }
+                        else if (existingAnswer == false)
+                        {
+                            <span class="badge bg-danger fs-5 px-3 py-2 d-inline-flex align-items-center gap-1">
+                                <span class="oi oi-x" aria-hidden="true"></span> @T["Answer.Incorrect"]
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary fs-6 px-3 py-2 text-light opacity-50">@T["Answer.UnansweredBig"]</span>
+                        }
+                    </div>
+                }
             </div>
 
-            <div class="row g-3 mt-auto mb-3 flex-shrink-0">
-                <div class="col-6">
-                    <button class="btn btn-success w-100 py-4 fs-1 fw-bold shadow active-scale"
-                            @onclick="() => RecordAnswerAsync(true)"
-                            aria-label="@T["Scoring.MarkCorrect"]">
-                        <span class="oi oi-check" aria-hidden="true"></span>
+            @if (isSheetBreak)
+            {
+                <div class="mt-auto mb-3 flex-shrink-0">
+                    <button class="btn btn-warning w-100 py-4 fs-1 fw-bold shadow active-scale"
+                            title="@T["Sheet.Start"]"
+                            aria-label="@T["Sheet.Start"]"
+                            @onclick="ContinueSheet">
+                        <span class="oi oi-arrow-right" aria-hidden="true"></span>
                     </button>
                 </div>
-                <div class="col-6">
-                    <button class="btn btn-danger w-100 py-4 fs-1 fw-bold shadow active-scale"
-                            @onclick="() => RecordAnswerAsync(false)"
-                            aria-label="@T["Scoring.MarkIncorrect"]">
-                        <span class="oi oi-x" aria-hidden="true"></span>
-                    </button>
+            }
+            else
+            {
+                <div class="row g-3 mt-auto mb-3 flex-shrink-0">
+                    <div class="col-6">
+                        <button class="btn btn-success w-100 py-4 fs-1 fw-bold shadow active-scale"
+                                @onclick="() => RecordAnswerAsync(true)"
+                                aria-label="@T["Scoring.MarkCorrect"]">
+                            <span class="oi oi-check" aria-hidden="true"></span>
+                        </button>
+                    </div>
+                    <div class="col-6">
+                        <button class="btn btn-danger w-100 py-4 fs-1 fw-bold shadow active-scale"
+                                @onclick="() => RecordAnswerAsync(false)"
+                                aria-label="@T["Scoring.MarkIncorrect"]">
+                            <span class="oi oi-x" aria-hidden="true"></span>
+                        </button>
+                    </div>
                 </div>
-            </div>
+            }
 
             <div class="d-flex justify-content-between gap-2 flex-shrink-0">
                 <button class="btn btn-secondary flex-fill py-2"

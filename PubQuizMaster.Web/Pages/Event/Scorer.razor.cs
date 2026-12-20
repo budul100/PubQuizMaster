@@ -17,6 +17,9 @@ public sealed partial class Scorer
 {
     #region Private Fields
 
+    // Taps right after the last answer of a sheet must not skip the notice of the next sheet unseen
+    private static readonly TimeSpan sheetBreakDelay = TimeSpan.FromMilliseconds(600);
+
     private readonly CancellationTokenSource heartbeatCts = new();
 
     // Identifies this page among other open pages of the same scorer station
@@ -41,6 +44,9 @@ public sealed partial class Scorer
     private bool isPracticeHintShown;
     private bool isRegistered;
 
+    // By team: the next sheet is announced before its first question
+    private bool isSheetBreak;
+
     // Language of the page, first the one of the device (see LoadLanguageAsync)
     private string language = ScorerLanguages.Codes[0];
 
@@ -56,6 +62,8 @@ public sealed partial class Scorer
 
     // Imported questions of the open round, null if the round is not linked to any
     private Core.Models.Content.Round? roundContent;
+
+    private DateTime sheetBreakStarted;
 
     private ScorerTexts texts = new(ScorerLanguages.Codes[0]);
 
@@ -332,6 +340,16 @@ public sealed partial class Scorer
         {
             isLoading = false;
         }
+    }
+
+    private void ContinueSheet()
+    {
+        if (DateTime.UtcNow - sheetBreakStarted < sheetBreakDelay)
+        {
+            return;
+        }
+
+        isSheetBreak = false;
     }
 
     private bool? GetAnswer(Guid teamId, int qIndex)
@@ -613,7 +631,19 @@ public sealed partial class Scorer
 
     private void MoveTo(int position)
     {
+        var previousPosition = Position;
+        var previousTeamIndex = currentTeamIndex;
+
         (currentTeamIndex, currentQuestionIndex) = Grid.GetCell(position);
+
+        isSheetBreak = mode == ScoringMode.ByTeam
+            && position > previousPosition
+            && currentTeamIndex != previousTeamIndex;
+
+        if (isSheetBreak)
+        {
+            sheetBreakStarted = DateTime.UtcNow;
+        }
 
         ReportProgress();
     }
@@ -636,6 +666,13 @@ public sealed partial class Scorer
     /// <summary>Next cell in the order of the mode, the overview behind the last one.</summary>
     private void NavigateNext()
     {
+        // The notice of a new sheet comes first, the keys and the arrow button only confirm it
+        if (isSheetBreak)
+        {
+            ContinueSheet();
+            return;
+        }
+
         var position = Position + 1;
 
         if (position >= Grid.Count)
@@ -659,7 +696,9 @@ public sealed partial class Scorer
 
     private async Task RecordAnswerAsync(bool isCorrect)
     {
-        if (round == null || CurrentTeam == null)
+        if (round == null
+            || CurrentTeam == null
+            || isSheetBreak)
         {
             return;
         }
@@ -748,11 +787,18 @@ public sealed partial class Scorer
     private void SetMode(ScoringMode newMode)
     {
         mode = newMode;
+        isSheetBreak = false;
     }
 
     private void SetPhase(ScoringPhase phase)
     {
         currentPhase = phase;
+
+        if (phase != ScoringPhase.Scoring)
+        {
+            isSheetBreak = false;
+        }
+
         ReportProgress();
     }
 
@@ -808,6 +854,7 @@ public sealed partial class Scorer
     private void StartScoring(ScoringMode startMode)
     {
         mode = startMode;
+        isSheetBreak = false;
         currentTeamIndex = 0;
         currentQuestionIndex = 0;
 

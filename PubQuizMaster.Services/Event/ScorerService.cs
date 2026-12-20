@@ -119,15 +119,20 @@ public sealed class ScorerService
     /// </summary>
     public bool IsScoringActive(Guid roundId, IEnumerable<string> scorerIds)
     {
-        return scorerIds.Any(id =>
-        {
-            var status = GetStatus(id);
+        return scorerIds.Any(id => IsScoringActive(
+            roundId: roundId,
+            scorerId: id));
+    }
 
-            return status != null
-                && status.RoundId == roundId
-                && IsOnline(status)
-                && status.Phase is ScoringType.Sorting or ScoringType.Scoring;
-        });
+    /// <summary>True while the station is online and still sorting or scoring the given round.</summary>
+    public bool IsScoringActive(Guid roundId, string scorerId)
+    {
+        var status = GetStatus(scorerId);
+
+        return status != null
+            && status.RoundId == roundId
+            && IsOnline(status)
+            && status.Phase is ScoringType.Sorting or ScoringType.Scoring;
     }
 
     public void NotifyAnswerRecorded() => OnAnswersChanged?.Invoke();
