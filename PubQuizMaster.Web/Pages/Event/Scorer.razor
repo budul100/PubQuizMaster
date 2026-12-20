@@ -39,7 +39,8 @@
                     <option value="@ScorerLanguages.Codes[i]">@ScorerLanguages.Names[i]</option>
                 }
             </select>
-            @if (currentPhase == ScoringPhase.Scoring || currentPhase == ScoringPhase.Overview)
+            @* Also while waiting, sorting and practicing: questions come up before the first answer *@
+            @if (isRegistered)
             {
                 <button class="btn btn-sm d-flex align-items-center gap-1 @(IsHelpRequested ? "btn-danger help-pulse" : "btn-outline-danger")"
                         @onclick="ToggleHelp"
