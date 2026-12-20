@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.JSInterop;
 using PubQuizMaster.Core.Enums;
 using PubQuizMaster.Core.Models.Content;
 using PubQuizMaster.Core.Models.Standings;
@@ -37,7 +38,14 @@ public sealed partial class Scorer
     // Practice mode: sample round in this page only, nothing is recorded
     private bool isPractice;
 
+    private bool isPracticeHintShown;
     private bool isRegistered;
+
+    // Language of the page, first the one of the device (see LoadLanguageAsync)
+    private string language = ScorerLanguages.Codes[0];
+
+    // Order of the scoring, each scorer chooses it and may switch at any time
+    private ScoringMode mode = ScoringMode.ByQuestion;
     private string? newTeamsHint;
 
     // Station, quiz night and preliminary teams while no round assigns this station
@@ -48,6 +56,8 @@ public sealed partial class Scorer
 
     // Imported questions of the open round, null if the round is not linked to any
     private Core.Models.Content.Round? roundContent;
+
+    private ScorerTexts texts = new(ScorerLanguages.Codes[0]);
 
     #endregion Private Fields
 
@@ -84,39 +94,70 @@ public sealed partial class Scorer
         ? assignedTeams[currentTeamIndex]
         : null;
 
+    private ScoringGrid Grid => new(
+        Mode: mode,
+        TeamCount: assignedTeams.Count,
+        QuestionCount: questionCount);
+
     private bool IsHelpRequested => isRegistered
         && SessionService.IsHelpRequested(currentScorerId);
 
+    [Inject] private IJSRuntime Js { get; set; } = null!;
+
     [Inject] private QuizService LiveQuizService { get; set; } = null!;
 
+    /// <summary>Open cells to work off, counted over all sheets.</summary>
+    private int OpenCount
+    {
+        get
+        {
+            var grid = Grid;
+            var result = 0;
+
+            for (var position = 0; position < grid.Count; position++)
+            {
+                var (teamIndex, questionIndex) = grid.GetCell(position);
+
+                if (IsOpen(teamIndex, questionIndex))
+                {
+                    result++;
+                }
+            }
+
+            return result;
+        }
+    }
+
+    /// <summary>Position of the current cell in the order of the scoring mode.</summary>
+    private int Position => Grid.GetPosition(
+        teamIndex: currentTeamIndex,
+        questionIndex: currentQuestionIndex);
+
     /// <summary>
-    /// The cell before the current one in scoring order: the previous sheet of the same question,
-    /// or the last sheet of the previous question. Null on the very first cell.
+    /// The cell before the current one in scoring order: with the mode by question the previous sheet
+    /// of the same question (or the last sheet of the previous question), by team the previous question
+    /// of the same sheet (or the last question of the previous sheet). Null on the very first cell.
     /// </summary>
     private (Team Team, int QuestionIndex, bool? Answer)? PreviousCell
     {
         get
         {
-            if (assignedTeams.Count == 0)
+            if (CurrentTeam is null
+                || Position == 0)
             {
                 return null;
             }
 
-            var (teamIndex, questionIndex) = currentTeamIndex > 0
-                ? (currentTeamIndex - 1, currentQuestionIndex)
-                : (assignedTeams.Count - 1, currentQuestionIndex - 1);
-
-            if (questionIndex < 0 || teamIndex >= assignedTeams.Count)
-            {
-                return null;
-            }
-
+            var (teamIndex, questionIndex) = Grid.GetCell(Position - 1);
             var team = assignedTeams[teamIndex];
+
             return (team, questionIndex, GetAnswer(team.Id, questionIndex));
         }
     }
 
     [Inject] private ScorerService SessionService { get; set; } = null!;
+
+    private ScorerTexts T => texts;
 
     [Inject] private ToastService ToastService { get; set; } = null!;
 
@@ -176,6 +217,8 @@ public sealed partial class Scorer
         SessionService.OnHelpChanged += HandleHelpChanged;
         SessionService.OnRoundChanged += HandleRoundChanged;
 
+        await LoadLanguageAsync();
+
         if (!string.IsNullOrWhiteSpace(targetId))
         {
             inputScorerId = targetId.Trim();
@@ -193,6 +236,35 @@ public sealed partial class Scorer
         false => "btn-danger",
         null => "btn-outline-secondary"
     };
+
+    private static void IgnoreKey()
+    {
+        // The language select takes its keys itself, the handler only stops them reaching the page
+    }
+
+    private async Task ChangeLanguageAsync(ChangeEventArgs e)
+    {
+        var code = e.Value?.ToString();
+
+        if (code is null
+            || !ScorerLanguages.Codes.Contains(code))
+        {
+            return;
+        }
+
+        SetLanguage(code);
+
+        try
+        {
+            await Js.InvokeVoidAsync(
+                identifier: "pqmLanguage.set",
+                args: [code]);
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException)
+        {
+            // The choice then only lasts until the page is closed
+        }
+    }
 
     private void ChangeScorerId()
     {
@@ -217,7 +289,7 @@ public sealed partial class Scorer
         errorMessage = null;
         if (string.IsNullOrWhiteSpace(inputScorerId))
         {
-            errorMessage = "Please enter a valid Scorer ID.";
+            errorMessage = texts["Connect.Invalid"];
             return;
         }
 
@@ -236,7 +308,7 @@ public sealed partial class Scorer
 
             if (!isKnownStation)
             {
-                errorMessage = "Unknown Scorer ID. Please check the code and try again.";
+                errorMessage = texts["Connect.Unknown"];
                 currentPhase = ScoringPhase.Connect;
                 return;
             }
@@ -250,7 +322,9 @@ public sealed partial class Scorer
         }
         catch (Exception ex)
         {
-            errorMessage = $"Connection error: {ex.Message}";
+            errorMessage = texts.Format(
+                key: "Connect.Error",
+                args: [ex.Message]);
             isRegistered = false;
             currentPhase = ScoringPhase.Connect;
         }
@@ -286,6 +360,19 @@ public sealed partial class Scorer
             }
         }
         return sum;
+    }
+
+    private void GoToFirstOpen()
+    {
+        if (Grid.FindOpen(
+            afterPosition: -1,
+            isOpenChecker: IsOpen) is not { } position)
+        {
+            return;
+        }
+
+        (currentTeamIndex, currentQuestionIndex) = Grid.GetCell(position);
+        SetPhase(ScoringPhase.Scoring);
     }
 
     private void HandleHelpChanged()
@@ -324,6 +411,12 @@ public sealed partial class Scorer
                     NavigatePrevious();
                     break;
 
+                case "m":
+                    SetMode(mode == ScoringMode.ByQuestion
+                        ? ScoringMode.ByTeam
+                        : ScoringMode.ByQuestion);
+                    break;
+
                 case "o":
                     SetPhase(ScoringPhase.Overview);
                     break;
@@ -355,11 +448,20 @@ public sealed partial class Scorer
             }
             catch (Exception ex)
             {
-                errorMessage = $"Failed to reload assignment: {ex.Message}";
+                errorMessage = texts.Format(
+                    key: "Round.ReloadFailed",
+                    args: [ex.Message]);
             }
 
             StateHasChanged();
         });
+    }
+
+    private bool IsOpen(int teamIndex, int questionIndex)
+    {
+        return GetAnswer(
+            teamId: assignedTeams[teamIndex].Id,
+            qIndex: questionIndex) is null;
     }
 
     private void JumpToCell(int teamIndex, int questionIndex)
@@ -396,7 +498,9 @@ public sealed partial class Scorer
         if (isPractice)
         {
             ResetPractice();
-            ToastService.ShowSuccess($"{state.Round.Name} started, practice ended.");
+            ToastService.ShowSuccess(texts.Format(
+                key: "Practice.Ended",
+                args: [state.Round.Name]));
         }
 
         var isNewRound = round?.Id != state.Round.Id;
@@ -431,6 +535,15 @@ public sealed partial class Scorer
                     ? ScoringPhase.Overview
                     : ScoringPhase.Scoring;
 
+            // A page that is reloaded in the middle of the round continues at the first gap
+            if (phase == ScoringPhase.Scoring
+                && Grid.FindOpen(
+                    afterPosition: -1,
+                    isOpenChecker: IsOpen) is { } firstOpen)
+            {
+                (currentTeamIndex, currentQuestionIndex) = Grid.GetCell(firstOpen);
+            }
+
             SetPhase(phase);
         }
         else
@@ -440,8 +553,12 @@ public sealed partial class Scorer
                 .Select((team, index) => (Team: team, Index: index))
                 .Where(x => !previousTeamIds.Contains(x.Team.Id))
                 .Select(x => x.Index == 0
-                    ? $"{x.Team.Name} (on top)"
-                    : $"{x.Team.Name} (after {assignedTeams[x.Index - 1].Name})")
+                    ? texts.Format(
+                        key: "Team.OnTop",
+                        args: [x.Team.Name])
+                    : texts.Format(
+                        key: "Team.After",
+                        args: [x.Team.Name, assignedTeams[x.Index - 1].Name]))
                 .ToArray();
 
             if (addedTeamNames.Length > 0)
@@ -464,6 +581,25 @@ public sealed partial class Scorer
         }
     }
 
+    private async Task LoadLanguageAsync()
+    {
+        var code = ScorerLanguages.Codes[0];
+
+        try
+        {
+            // The saved choice wins, then the language of the device
+            code = await Js.InvokeAsync<string>(
+                identifier: "pqmLanguage.get",
+                args: [ScorerLanguages.Codes]);
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException)
+        {
+            // Without the browser the first language stays
+        }
+
+        SetLanguage(code);
+    }
+
     private ScoringType MapPhase(ScoringPhase phase) => isPractice ? ScoringType.Practicing : phase switch
     {
         ScoringPhase.SortSheets => ScoringType.Sorting,
@@ -475,39 +611,50 @@ public sealed partial class Scorer
         _ => ScoringType.Idle
     };
 
-    private void NavigateNext()
+    private void MoveTo(int position)
     {
-        if (currentTeamIndex < assignedTeams.Count - 1)
+        (currentTeamIndex, currentQuestionIndex) = Grid.GetCell(position);
+
+        ReportProgress();
+    }
+
+    /// <summary>Next open cell behind the current one, the overview with the remaining gaps if there is none.</summary>
+    private void MoveToNextOpen()
+    {
+        if (Grid.FindOpen(
+            afterPosition: Position,
+            isOpenChecker: IsOpen) is { } position)
         {
-            currentTeamIndex++;
-        }
-        else if (currentQuestionIndex < questionCount - 1)
-        {
-            currentTeamIndex = 0;
-            currentQuestionIndex++;
+            MoveTo(position);
         }
         else
+        {
+            SetPhase(ScoringPhase.Overview);
+        }
+    }
+
+    /// <summary>Next cell in the order of the mode, the overview behind the last one.</summary>
+    private void NavigateNext()
+    {
+        var position = Position + 1;
+
+        if (position >= Grid.Count)
         {
             SetPhase(ScoringPhase.Overview);
             return;
         }
 
-        ReportProgress();
+        MoveTo(position);
     }
 
     private void NavigatePrevious()
     {
-        if (currentTeamIndex > 0)
-        {
-            currentTeamIndex--;
-        }
-        else if (currentQuestionIndex > 0)
-        {
-            currentQuestionIndex--;
-            currentTeamIndex = assignedTeams.Count - 1;
-        }
+        var position = Position - 1;
 
-        ReportProgress();
+        if (position >= 0)
+        {
+            MoveTo(position);
+        }
     }
 
     private async Task RecordAnswerAsync(bool isCorrect)
@@ -524,7 +671,8 @@ public sealed partial class Scorer
         var hadPrevious = recordedAnswers.TryGetValue((teamId, qIdx), out var previous);
         recordedAnswers[(teamId, qIdx)] = isCorrect;
 
-        NavigateNext();
+        // Cells that are already answered (e.g. a sheet scored by team) are skipped
+        MoveToNextOpen();
 
         if (isPractice)
         {
@@ -554,7 +702,9 @@ public sealed partial class Scorer
                 recordedAnswers.Remove((teamId, qIdx));
             }
 
-            ToastService.ShowError($"Failed to persist score: {ex.Message}");
+            ToastService.ShowError(texts.Format(
+                key: "Scoring.SaveFailed",
+                args: [ex.Message]));
         }
     }
 
@@ -578,6 +728,7 @@ public sealed partial class Scorer
     private void ResetPractice()
     {
         isPractice = false;
+        isPracticeHintShown = false;
         round = null;
         roundContent = null;
         assignedTeams = [];
@@ -585,6 +736,18 @@ public sealed partial class Scorer
         newTeamsHint = null;
         currentTeamIndex = 0;
         currentQuestionIndex = 0;
+    }
+
+    private void SetLanguage(string code)
+    {
+        language = code;
+        texts = new ScorerTexts(code);
+    }
+
+    /// <summary>Switching keeps the cell, only the order of the next ones changes.</summary>
+    private void SetMode(ScoringMode newMode)
+    {
+        mode = newMode;
     }
 
     private void SetPhase(ScoringPhase phase)
@@ -627,9 +790,12 @@ public sealed partial class Scorer
     private void StartPractice()
     {
         isPractice = true;
-        round = PracticeRound.CreateRound();
-        roundContent = PracticeRound.Content;
-        assignedTeams = PracticeRound.CreateTeams(preview?.Teams);
+        isPracticeHintShown = false;
+        round = PracticeRound.CreateRound(texts);
+        roundContent = PracticeRound.CreateContent(texts);
+        assignedTeams = PracticeRound.CreateTeams(
+            previewTeams: preview?.Teams,
+            texts: texts);
         questionCount = round.Length;
         recordedAnswers.Clear();
         newTeamsHint = null;
@@ -639,10 +805,15 @@ public sealed partial class Scorer
         SetPhase(ScoringPhase.SortSheets);
     }
 
-    private void StartScoring()
+    private void StartScoring(ScoringMode startMode)
     {
+        mode = startMode;
         currentTeamIndex = 0;
         currentQuestionIndex = 0;
+
+        // The modes are explained once more where the scorer practices them
+        isPracticeHintShown = isPractice;
+
         SetPhase(ScoringPhase.Scoring);
     }
 

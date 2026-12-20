@@ -74,7 +74,7 @@ public sealed class ExportServiceTests
             expected:
             [
                 "Answer1", "Answer2", "Answer3", "RoundPlaces", "RoundFirst",
-                "AllPlacings", "GoodBye", "AllThird", "AllSecond", "AllFirst",
+                "AllPlacings", "GoodBye", "AllPodium",
             ],
             actual: result.MissingSlides);
     }
@@ -105,6 +105,42 @@ public sealed class ExportServiceTests
     }
 
     [Fact]
+    public void FillPresentation_FinalExportedTwice_KeepsOneCopyPerPlace()
+    {
+        var quiz = CreateQuiz(("Alpha", 3), ("Bravo", 2), ("Charlie", 1));
+        using var deck = SlideDeck.Create(CreateTemplate());
+
+        Fill(quiz, deck, mode: PresentationType.Final);
+        Fill(quiz, deck, mode: PresentationType.Final);
+
+        Assert.Equal(
+            expected: ["AllPodium 3", "AllPodium 2", "AllPodium 1"],
+            actual: SlideDeck.GetSlideNames(deck).Where(n => n.StartsWith("AllPodium ")));
+    }
+
+    [Fact]
+    public void FillPresentation_FinalWithCustomTitles_UsesSettings()
+    {
+        var quiz = CreateQuiz(("Alpha", 3), ("Bravo", 2), ("Charlie", 1));
+        using var deck = SlideDeck.Create(CreateTemplate());
+
+        Fill(
+            quiz: quiz,
+            deck: deck,
+            mode: PresentationType.Final,
+            settings: new Settings
+            {
+                TitlePodiumFirst = "Winners",
+                TitlePodiumSecond = "Runners-up",
+                TitlePodiumThird = "Bronze",
+            });
+
+        Assert.Equal("Winners", SlideDeck.GetText(deck, "AllPodium 1", "Title"));
+        Assert.Equal("Runners-up", SlideDeck.GetText(deck, "AllPodium 2", "Title"));
+        Assert.Equal("Bronze", SlideDeck.GetText(deck, "AllPodium 3", "Title"));
+    }
+
+    [Fact]
     public void FillPresentation_FinalWithSharedFirstPlace_HidesSecondPlace()
     {
         var quiz = CreateQuiz(("Alpha", 2), ("Bravo", 2), ("Charlie", 1));
@@ -112,8 +148,11 @@ public sealed class ExportServiceTests
 
         Fill(quiz, deck, mode: PresentationType.Final);
 
-        Assert.False(SlideDeck.IsSlideVisible(deck, "AllSecond"));
-        Assert.True(SlideDeck.IsSlideVisible(deck, "AllThird"));
+        var names = SlideDeck.GetSlideNames(deck);
+
+        Assert.DoesNotContain("AllPodium 2", names);
+        Assert.True(SlideDeck.IsSlideVisible(deck, "AllPodium 3"));
+        Assert.True(SlideDeck.IsSlideVisible(deck, "AllPodium 1"));
     }
 
     [Fact]
@@ -124,10 +163,18 @@ public sealed class ExportServiceTests
 
         var result = Fill(quiz, deck, mode: PresentationType.Final);
 
-        Assert.Equal("Alpha", SlideDeck.GetText(deck, "AllFirst", "Team3"));
-        Assert.Equal("Bravo", SlideDeck.GetText(deck, "AllSecond", "Team3"));
-        Assert.Equal("Charlie", SlideDeck.GetText(deck, "AllThird", "Team3"));
+        Assert.Equal("Alpha", SlideDeck.GetText(deck, "AllPodium 1", "Team3"));
+        Assert.Equal("Bravo", SlideDeck.GetText(deck, "AllPodium 2", "Team3"));
+        Assert.Equal("Charlie", SlideDeck.GetText(deck, "AllPodium 3", "Team3"));
+        Assert.Equal("Platz 1", SlideDeck.GetText(deck, "AllPodium 1", "Title"));
+        Assert.Equal("Platz 2", SlideDeck.GetText(deck, "AllPodium 2", "Title"));
+        Assert.Equal("Platz 3", SlideDeck.GetText(deck, "AllPodium 3", "Title"));
+        Assert.Equal("3 Punkte", SlideDeck.GetText(deck, "AllPodium 1", "Points"));
         Assert.Equal("Delta", SlideDeck.GetText(deck, "AllPlacings", "Teams"));
+        Assert.Equal(
+            expected: ["AllPodium", "AllPodium 3", "AllPodium 2", "AllPodium 1", "GoodBye"],
+            actual: SlideDeck.GetSlideNames(deck).Where(n => n.StartsWith("AllPodium") || n == "GoodBye"));
+        Assert.False(SlideDeck.IsSlideVisible(deck, "AllPodium"));
         Assert.True(SlideDeck.IsSlideVisible(deck, "GoodBye"));
         Assert.False(result.HasIssues);
     }
@@ -141,7 +188,8 @@ public sealed class ExportServiceTests
         var result = Fill(quiz, deck);
 
         Assert.False(SlideDeck.IsSlideVisible(deck, "AllPlacings"));
-        Assert.False(SlideDeck.IsSlideVisible(deck, "AllFirst"));
+        Assert.False(SlideDeck.IsSlideVisible(deck, "AllPodium"));
+        Assert.DoesNotContain(SlideDeck.GetSlideNames(deck), n => n.StartsWith("AllPodium "));
         Assert.False(SlideDeck.IsSlideVisible(deck, "GoodBye"));
         Assert.False(result.HasIssues);
     }
@@ -336,10 +384,10 @@ public sealed class ExportServiceTests
 
         var names = SlideDeck.GetSlideNames(deck);
 
-        // Round winners first, then the podium from third to first place
+        // Round winners first, then the podium from third to first place (no second place, two teams share first)
         Assert.Equal("Tiebreaker 1", names[Array.IndexOf(names, "RoundFirst") + 1]);
-        Assert.Equal("Tiebreaker 2", names[Array.IndexOf(names, "AllThird") + 1]);
-        Assert.Equal("Tiebreaker 3", names[Array.IndexOf(names, "AllFirst") + 1]);
+        Assert.Equal("Tiebreaker 2", names[Array.IndexOf(names, "AllPodium 3") + 1]);
+        Assert.Equal("Tiebreaker 3", names[Array.IndexOf(names, "AllPodium 1") + 1]);
         Assert.Equal("Two?", SlideDeck.GetText(deck, "Tiebreaker 2", "Question"));
         Assert.Equal(3, result.TiebreakersUsed);
     }
@@ -530,6 +578,7 @@ public sealed class ExportServiceTests
     {
         string[] places = ["Positions", "Teams", "Points", "Average"];
         string[] winners = ["Team1", "Team2", "Team3", "Team4", "Team5", "Points"];
+        string[] podium = ["Title", "Team1", "Team2", "Team3", "Team4", "Team5", "Points"];
 
         return
         [
@@ -539,9 +588,7 @@ public sealed class ExportServiceTests
             new SlideSpec("RoundPlaces", places),
             new SlideSpec("RoundFirst", winners),
             new SlideSpec("AllPlacings", places),
-            new SlideSpec("AllThird", winners),
-            new SlideSpec("AllSecond", winners),
-            new SlideSpec("AllFirst", winners),
+            new SlideSpec("AllPodium", podium),
             new SlideSpec("GoodBye", []),
         ];
     }

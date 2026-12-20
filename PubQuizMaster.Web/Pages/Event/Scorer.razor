@@ -2,6 +2,7 @@
 @page "/scorer/{ScorerIdRoute}"
 @layout Shared.ScorerLayout
 @attribute [AllowAnonymous]
+@using PubQuizMaster.Core.Enums
 @using PubQuizMaster.Core.Models.Standings
 @using PubQuizMaster.Web.Components.Standings
 @using PubQuizMaster.Web.Enums
@@ -14,42 +15,54 @@
      @ref="containerRef">
 
     <!-- Header -->
-    <header class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary flex-shrink-0">
+    <header class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 pb-2 border-bottom border-secondary flex-shrink-0">
         <div>
             <h5 class="mb-0 fw-bold text-danger d-flex align-items-center gap-1">
-                <span class="oi oi-target" aria-hidden="true"></span> @(round?.Name ?? "Scorer")
+                <span class="oi oi-target" aria-hidden="true"></span> @(round?.Name ?? T["Header.Scorer"])
                 @if (isPractice)
                 {
-                    <span class="badge bg-warning text-dark ms-1">Practice</span>
+                    <span class="badge bg-warning text-dark ms-1">@T["Practice.Badge"]</span>
                 }
             </h5>
             <small class="text-secondary">@(assignment?.Label ?? preview?.Label ?? currentScorerId)</small>
         </div>
         <div class="d-flex align-items-center gap-2">
+            <select class="form-select form-select-sm bg-dark text-light border-secondary w-auto"
+                    title="@T["Header.Language"]"
+                    aria-label="@T["Header.Language"]"
+                    value="@language"
+                    @onchange="ChangeLanguageAsync"
+                    @onkeydown="IgnoreKey"
+                    @onkeydown:stopPropagation="true">
+                @for (var i = 0; i < ScorerLanguages.Codes.Length; i++)
+                {
+                    <option value="@ScorerLanguages.Codes[i]">@ScorerLanguages.Names[i]</option>
+                }
+            </select>
             @if (currentPhase == ScoringPhase.Scoring || currentPhase == ScoringPhase.Overview)
             {
                 <button class="btn btn-sm d-flex align-items-center gap-1 @(IsHelpRequested ? "btn-danger help-pulse" : "btn-outline-danger")"
                         @onclick="ToggleHelp"
-                        title="@(IsHelpRequested ? "Cancel the call" : "Call the quizmaster")"
-                        aria-label="@(IsHelpRequested ? "Cancel the call" : "Call the quizmaster")">
+                        title="@(IsHelpRequested ? T["Help.Cancel"] : T["Help.Call"])"
+                        aria-label="@(IsHelpRequested ? T["Help.Cancel"] : T["Help.Call"])">
                     <span class="oi oi-bell" aria-hidden="true"></span>
                 </button>
             }
             @if (currentPhase == ScoringPhase.Scoring)
             {
-                <button class="btn btn-outline-light btn-sm" title="Overview" aria-label="Overview" @onclick="() => SetPhase(ScoringPhase.Overview)">
+                <button class="btn btn-outline-light btn-sm" title="@T["Overview.Open"]" aria-label="@T["Overview.Open"]" @onclick="() => SetPhase(ScoringPhase.Overview)">
                     <span class="oi oi-list" aria-hidden="true"></span>
                 </button>
             }
             else if (currentPhase == ScoringPhase.Overview)
             {
-                <button class="btn btn-outline-light btn-sm" title="Back to scoring" aria-label="Back to scoring" @onclick="() => SetPhase(ScoringPhase.Scoring)">
+                <button class="btn btn-outline-light btn-sm" title="@T["Scoring.Back"]" aria-label="@T["Scoring.Back"]" @onclick="() => SetPhase(ScoringPhase.Scoring)">
                     <span class="oi oi-arrow-left" aria-hidden="true"></span>
                 </button>
             }
             @if (isPractice)
             {
-                <button class="btn btn-outline-warning btn-sm" title="End practice" aria-label="End practice" @onclick="StopPractice">
+                <button class="btn btn-outline-warning btn-sm" title="@T["Practice.End"]" aria-label="@T["Practice.End"]" @onclick="StopPractice">
                     <span class="oi oi-media-stop" aria-hidden="true"></span>
                 </button>
             }
@@ -59,24 +72,24 @@
     @if (IsHelpRequested)
     {
         <div class="alert alert-danger py-2 small mb-3 flex-shrink-0">
-            The quizmaster is called. Stay at your table, tap the bell again to cancel.
+            @T["Help.Called"]
         </div>
     }
 
     @if (newTeamsHint != null && (currentPhase == ScoringPhase.Scoring || currentPhase == ScoringPhase.Overview))
     {
         <div class="alert alert-warning py-2 small mb-3 d-flex justify-content-between align-items-center gap-2 flex-shrink-0">
-            <span>New team, insert its sheet into your stack: <strong>@newTeamsHint</strong></span>
-            <button type="button" class="btn-close" aria-label="Dismiss" @onclick="() => newTeamsHint = null"></button>
+            <span>@T["Team.NewHint"] <strong>@newTeamsHint</strong></span>
+            <button type="button" class="btn-close" aria-label="@T["Common.Dismiss"]" @onclick="() => newTeamsHint = null"></button>
         </div>
     }
 
     @if (currentPhase == ScoringPhase.Connect)
     {
         <div class="card bg-dark text-light border-secondary my-auto p-4 shadow">
-            <h4 class="text-center text-danger fw-bold mb-3">Scorer Identification</h4>
+            <h4 class="text-center text-danger fw-bold mb-3">@T["Connect.Title"]</h4>
             <p class="text-secondary text-center small mb-4">
-                Enter your assigned Scorer ID to join the session.
+                @T["Connect.Intro"]
             </p>
 
             @if (!string.IsNullOrEmpty(errorMessage))
@@ -85,9 +98,9 @@
             }
 
             <div class="mb-3">
-                <label class="form-label small text-secondary">Scorer ID</label>
+                <label class="form-label small text-secondary">@T["Connect.IdLabel"]</label>
                 <input type="text" class="form-control bg-secondary text-light border-0"
-                       placeholder="e.g. k7m2x9qp4a"
+                       placeholder="@T["Connect.IdPlaceholder"]"
                        autocapitalize="none"
                        autocorrect="off"
                        spellcheck="false"
@@ -95,8 +108,8 @@
                        @bind:event="oninput" />
             </div>
             <button class="btn btn-danger w-100 py-2 fw-bold"
-                    title="Join session"
-                    aria-label="Join session"
+                    title="@T["Connect.Join"]"
+                    aria-label="@T["Connect.Join"]"
                     @onclick="ConnectAsync"
                     disabled="@isLoading">
                 @if (isLoading)
@@ -124,14 +137,14 @@
                     <div class="spinner-border spinner-border-sm text-danger mb-2" role="status"></div>
                     <h5 class="fw-bold mb-1">@preview.Label</h5>
                     <div class="text-secondary small">
-                        @preview.QuizTitle · @(preview.IsQuizLive ? "waiting for the next round" : "the quiz night has not started yet")
+                        @preview.QuizTitle · @(preview.IsQuizLive ? T["Waiting.Live"] : T["Waiting.NotStarted"])
                     </div>
                 </div>
 
-                <div class="text-secondary text-uppercase fw-bold small mb-2">Your sheets (preliminary)</div>
+                <div class="text-secondary text-uppercase fw-bold small mb-2">@T["Waiting.Sheets"]</div>
                 @if (preview.Teams.Length == 0)
                 {
-                    <div class="small text-secondary fst-italic mb-3">No teams assigned yet.</div>
+                    <div class="small text-secondary fst-italic mb-3">@T["Waiting.NoTeams"]</div>
                 }
                 else
                 {
@@ -143,34 +156,52 @@
                     </div>
                 }
 
-                <div class="text-secondary text-uppercase fw-bold small mb-2">How it works</div>
+                <div class="text-secondary text-uppercase fw-bold small mb-2">@T["Waiting.How"]</div>
                 <div class="d-flex align-items-stretch gap-1 mb-2 text-center small">
                     <div class="flex-fill border border-secondary rounded p-2">
                         <span class="oi oi-list-rich pqm-icon-lg text-danger d-block mb-1" aria-hidden="true"></span>
-                        <strong>1. Sort</strong>
-                        <div class="text-secondary">Stack the sheets in the order shown</div>
+                        <strong>@T["Waiting.Sort"]</strong>
+                        <div class="text-secondary">@T["Waiting.SortHint"]</div>
                     </div>
                     <span class="oi oi-chevron-right align-self-center text-secondary" aria-hidden="true"></span>
                     <div class="flex-fill border border-secondary rounded p-2">
                         <span class="oi oi-check pqm-icon-lg text-danger d-block mb-1" aria-hidden="true"></span>
-                        <strong>2. Score</strong>
-                        <div class="text-secondary">Question by question through all sheets</div>
+                        <strong>@T["Waiting.Score"]</strong>
+                        <div class="text-secondary">@T["Waiting.ScoreHint"]</div>
                     </div>
                     <span class="oi oi-chevron-right align-self-center text-secondary" aria-hidden="true"></span>
                     <div class="flex-fill border border-secondary rounded p-2">
                         <span class="oi oi-eye pqm-icon-lg text-danger d-block mb-1" aria-hidden="true"></span>
-                        <strong>3. Check</strong>
-                        <div class="text-secondary">Review the overview, fix by tapping</div>
+                        <strong>@T["Waiting.Check"]</strong>
+                        <div class="text-secondary">@T["Waiting.CheckHint"]</div>
                     </div>
+                </div>
+
+                @* The two scoring modes, explained before the scorer practices them *@
+                <div class="d-flex align-items-stretch gap-2 mb-2 text-center small">
+                    <div class="flex-fill border border-secondary rounded p-2">
+                        <span class="oi oi-question-mark text-danger d-block mb-1" aria-hidden="true"></span>
+                        <strong>@T["Mode.ByQuestion"]</strong>
+                        <div class="text-secondary">@T["Mode.ByQuestionHint"]</div>
+                    </div>
+                    <div class="flex-fill border border-secondary rounded p-2">
+                        <span class="oi oi-people text-danger d-block mb-1" aria-hidden="true"></span>
+                        <strong>@T["Mode.ByTeam"]</strong>
+                        <div class="text-secondary">@T["Mode.ByTeamHint"]</div>
+                    </div>
+                </div>
+                <div class="text-secondary small mb-2">
+                    <span class="oi oi-transfer" aria-hidden="true"></span>
+                    @T["Mode.Choose"]
                 </div>
                 <div class="text-secondary small mb-4">
                     <span class="oi oi-info" aria-hidden="true"></span>
-                    With a keyboard: J or 1 correct, N or 0 incorrect, arrows to move, O for the overview.
+                    @T["Waiting.Keyboard"]
                 </div>
 
                 <button class="btn btn-warning w-100 py-2 fw-bold mb-2"
-                        title="Practice"
-                        aria-label="Practice"
+                        title="@T["Waiting.Practice"]"
+                        aria-label="@T["Waiting.Practice"]"
                         @onclick="StartPractice">
                     <span class="oi oi-book" aria-hidden="true"></span>
                 </button>
@@ -179,15 +210,15 @@
             {
                 <div class="text-center">
                     <div class="spinner-border text-danger mx-auto mb-3" role="status"></div>
-                    <h5 class="fw-bold mb-2">Waiting for the next round</h5>
+                    <h5 class="fw-bold mb-2">@T["Waiting.Title"]</h5>
                     <p class="text-secondary small mb-4">
-                        No active assignment for <code>@currentScorerId</code>.
-                        This page updates automatically as soon as the host starts a round.
+                        @T["Waiting.NoAssignment"] <code>@currentScorerId</code>.
+                        @T["Waiting.Updates"]
                     </p>
                 </div>
             }
 
-            <button class="btn btn-outline-light btn-sm" title="Use a different Scorer ID" aria-label="Use a different Scorer ID" @onclick="ChangeScorerId">
+            <button class="btn btn-outline-light btn-sm" title="@T["Waiting.ChangeId"]" aria-label="@T["Waiting.ChangeId"]" @onclick="ChangeScorerId">
                 <span class="oi oi-account-logout" aria-hidden="true"></span>
             </button>
         </div>
@@ -197,7 +228,7 @@
         <div class="d-flex flex-column flex-grow-1 justify-content-between">
             <div>
                 <div class="alert alert-info py-2 small mb-3">
-                    Sort your physical answer sheets in this top-to-bottom order:
+                    @T["Sort.Intro"]
                 </div>
                 <div class="list-group list-group-flush mb-3">
                     @for (int i = 0; i < assignedTeams.Count; i++)
@@ -212,45 +243,104 @@
                     }
                 </div>
             </div>
-            <button class="btn btn-success w-100 py-3 fs-5 fw-bold mb-2 shadow" title="Start scoring" aria-label="Start scoring" @onclick="StartScoring">
-                <span class="oi oi-media-play" aria-hidden="true"></span>
-            </button>
+            <div class="flex-shrink-0">
+                @if (isPractice)
+                {
+                    <div class="alert alert-warning py-2 small mb-2">@T["Practice.ModesHint"]</div>
+                }
+                <div class="text-secondary small text-center mb-2">@T["Mode.Choose"]</div>
+                <div class="row g-2 mb-2">
+                    <div class="col-6">
+                        <button class="btn btn-success w-100 py-3 shadow"
+                                title="@T["Mode.ByQuestion"]"
+                                aria-label="@T["Mode.ByQuestion"]"
+                                @onclick="() => StartScoring(ScoringMode.ByQuestion)">
+                            <span class="oi oi-question-mark fs-3 d-block mb-1" aria-hidden="true"></span>
+                            <span class="fw-bold d-block">@T["Mode.ByQuestion"]</span>
+                            <span class="small d-block opacity-75">@T["Mode.ByQuestionHint"]</span>
+                        </button>
+                    </div>
+                    <div class="col-6">
+                        <button class="btn btn-success w-100 py-3 shadow"
+                                title="@T["Mode.ByTeam"]"
+                                aria-label="@T["Mode.ByTeam"]"
+                                @onclick="() => StartScoring(ScoringMode.ByTeam)">
+                            <span class="oi oi-people fs-3 d-block mb-1" aria-hidden="true"></span>
+                            <span class="fw-bold d-block">@T["Mode.ByTeam"]</span>
+                            <span class="small d-block opacity-75">@T["Mode.ByTeamHint"]</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
     }
     else if (currentPhase == ScoringPhase.Scoring)
     {
-        <div class="mb-3 flex-shrink-0">
+        <div class="mb-2 flex-shrink-0">
             <div class="d-flex justify-content-between small text-secondary mb-1">
-                <span>Question @(currentQuestionIndex + 1) of @questionCount</span>
-                <span>Team @(currentTeamIndex + 1) of @assignedTeams.Count</span>
+                <span>@T.Format("Scoring.QuestionOf", currentQuestionIndex + 1, questionCount)</span>
+                <span>@T.Format("Scoring.TeamOf", currentTeamIndex + 1, assignedTeams.Count)</span>
             </div>
             <div class="progress bg-dark" style="height: 8px;">
                 <div class="progress-bar bg-danger" style="width: @CompletionPercentage%"></div>
             </div>
         </div>
 
+        @* Switching is possible at any time, also after every sheet *@
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-2 flex-shrink-0">
+            <span class="small text-secondary text-truncate">
+                @T["Mode.Label"]: @(mode == ScoringMode.ByQuestion ? T["Mode.ByQuestion"] : T["Mode.ByTeam"])
+            </span>
+            <div class="btn-group btn-group-sm" role="group" aria-label="@T["Mode.Label"]">
+                <button type="button"
+                        class="btn px-3 @(mode == ScoringMode.ByQuestion ? "btn-light" : "btn-outline-light")"
+                        title="@T["Mode.ByQuestion"]"
+                        aria-label="@T["Mode.ByQuestion"]"
+                        aria-pressed="@(mode == ScoringMode.ByQuestion)"
+                        @onclick="() => SetMode(ScoringMode.ByQuestion)">
+                    <span class="oi oi-question-mark" aria-hidden="true"></span>
+                </button>
+                <button type="button"
+                        class="btn px-3 @(mode == ScoringMode.ByTeam ? "btn-light" : "btn-outline-light")"
+                        title="@T["Mode.ByTeam"]"
+                        aria-label="@T["Mode.ByTeam"]"
+                        aria-pressed="@(mode == ScoringMode.ByTeam)"
+                        @onclick="() => SetMode(ScoringMode.ByTeam)">
+                    <span class="oi oi-people" aria-hidden="true"></span>
+                </button>
+            </div>
+        </div>
+
+        @if (isPractice && isPracticeHintShown)
+        {
+            <div class="alert alert-warning py-2 small mb-2 d-flex justify-content-between align-items-start gap-2 flex-shrink-0">
+                <span>@T["Practice.ModesHint"]</span>
+                <button type="button" class="btn-close" aria-label="@T["Common.Dismiss"]" @onclick="() => isPracticeHintShown = false"></button>
+            </div>
+        }
+
         @if (PreviousCell is { } previous)
         {
             @* The entry just made, to catch a mistyped tap without opening the overview *@
             <button type="button"
                     class="btn btn-sm btn-outline-secondary text-light d-flex justify-content-between align-items-center gap-2 mb-2 flex-shrink-0"
-                    title="Go back to the previous sheet"
+                    title="@T["Scoring.PreviousTitle"]"
                     @onclick="NavigatePrevious">
                 <span class="text-truncate">
                     <span class="oi oi-arrow-left" aria-hidden="true"></span>
-                    Previous: @previous.Team.Name · Q@(previous.QuestionIndex + 1)
+                    @T.Format("Scoring.PreviousLabel", previous.Team.Name, previous.QuestionIndex + 1)
                 </span>
                 @if (previous.Answer == true)
                 {
-                    <span class="badge bg-success"><span class="oi oi-check" aria-hidden="true"></span> Correct</span>
+                    <span class="badge bg-success"><span class="oi oi-check" aria-hidden="true"></span> @T["Answer.Correct"]</span>
                 }
                 else if (previous.Answer == false)
                 {
-                    <span class="badge bg-danger"><span class="oi oi-x" aria-hidden="true"></span> Incorrect</span>
+                    <span class="badge bg-danger"><span class="oi oi-x" aria-hidden="true"></span> @T["Answer.Incorrect"]</span>
                 }
                 else
                 {
-                    <span class="badge bg-secondary">Unanswered</span>
+                    <span class="badge bg-secondary">@T["Answer.Unanswered"]</span>
                 }
             </button>
         }
@@ -261,7 +351,7 @@
                 @if (CurrentQuestion is { } question)
                 {
                     <div class="text-secondary text-uppercase fw-bold small mb-2">
-                        Question @(currentQuestionIndex + 1)@(string.IsNullOrEmpty(question.Category) ? null : $" \u00B7 {question.Category}")
+                        @T.Format("Scoring.QuestionN", currentQuestionIndex + 1)@(string.IsNullOrEmpty(question.Category) ? null : $" \u00B7 {question.Category}")
                     </div>
                     <div class="text-light mb-2">@question.Text</div>
                     @if (!string.IsNullOrEmpty(question.Description))
@@ -272,12 +362,12 @@
                 }
                 else
                 {
-                    <div class="text-secondary text-uppercase fw-bold small mb-2">Question</div>
+                    <div class="text-secondary text-uppercase fw-bold small mb-2">@T["Scoring.Question"]</div>
                     <div class="display-3 fw-bold text-light mb-3">@(currentQuestionIndex + 1)</div>
                 }
 
                 <div class="fs-2 fw-bold text-danger mb-2 text-truncate">@CurrentTeam.Name</div>
-                <div class="text-secondary small mb-3">Sheet #@(currentTeamIndex + 1)</div>
+                <div class="text-secondary small mb-3">@T.Format("Scoring.Sheet", currentTeamIndex + 1)</div>
 
                 @{
                     var existingAnswer = GetCurrentAnswer();
@@ -286,18 +376,18 @@
                     @if (existingAnswer == true)
                     {
                         <span class="badge bg-success fs-5 px-3 py-2 d-inline-flex align-items-center gap-1">
-                            <span class="oi oi-check" aria-hidden="true"></span> Correct
+                            <span class="oi oi-check" aria-hidden="true"></span> @T["Answer.Correct"]
                         </span>
                     }
                     else if (existingAnswer == false)
                     {
                         <span class="badge bg-danger fs-5 px-3 py-2 d-inline-flex align-items-center gap-1">
-                            <span class="oi oi-x" aria-hidden="true"></span> Incorrect
+                            <span class="oi oi-x" aria-hidden="true"></span> @T["Answer.Incorrect"]
                         </span>
                     }
                     else
                     {
-                        <span class="badge bg-secondary fs-6 px-3 py-2 text-light opacity-50">— Unanswered —</span>
+                        <span class="badge bg-secondary fs-6 px-3 py-2 text-light opacity-50">@T["Answer.UnansweredBig"]</span>
                     }
                 </div>
             </div>
@@ -306,14 +396,14 @@
                 <div class="col-6">
                     <button class="btn btn-success w-100 py-4 fs-1 fw-bold shadow active-scale"
                             @onclick="() => RecordAnswerAsync(true)"
-                            aria-label="Mark Correct">
+                            aria-label="@T["Scoring.MarkCorrect"]">
                         <span class="oi oi-check" aria-hidden="true"></span>
                     </button>
                 </div>
                 <div class="col-6">
                     <button class="btn btn-danger w-100 py-4 fs-1 fw-bold shadow active-scale"
                             @onclick="() => RecordAnswerAsync(false)"
-                            aria-label="Mark Incorrect">
+                            aria-label="@T["Scoring.MarkIncorrect"]">
                         <span class="oi oi-x" aria-hidden="true"></span>
                     </button>
                 </div>
@@ -321,17 +411,17 @@
 
             <div class="d-flex justify-content-between gap-2 flex-shrink-0">
                 <button class="btn btn-secondary flex-fill py-2"
-                        title="Previous"
-                        aria-label="Previous"
+                        title="@T["Scoring.Previous"]"
+                        aria-label="@T["Scoring.Previous"]"
                         @onclick="NavigatePrevious"
-                        disabled="@(currentTeamIndex == 0 && currentQuestionIndex == 0)">
+                        disabled="@(Position == 0)">
                     <span class="oi oi-arrow-left" aria-hidden="true"></span>
                 </button>
                 <button class="btn btn-secondary flex-fill py-2"
-                        title="Next"
-                        aria-label="Next"
+                        title="@T["Scoring.Next"]"
+                        aria-label="@T["Scoring.Next"]"
                         @onclick="NavigateNext"
-                        disabled="@(currentTeamIndex == assignedTeams.Count - 1 && currentQuestionIndex == questionCount - 1)">
+                        disabled="@(Position == Grid.Count - 1)">
                     <span class="oi oi-arrow-right" aria-hidden="true"></span>
                 </button>
             </div>
@@ -340,13 +430,32 @@
     else if (currentPhase == ScoringPhase.Overview)
     {
         <div class="d-flex flex-column flex-grow-1 overflow-hidden">
-            <h6 class="fw-bold mb-2 text-light">Answer Matrix Overview</h6>
+            <h6 class="fw-bold mb-2 text-light">@T["Overview.Title"]</h6>
 
             @if (isPractice)
             {
                 <div class="alert alert-warning py-2 small mb-2">
-                    Practice only, nothing was saved. The page switches to the real round as soon as it starts.
+                    @T["Overview.Practice"]
                 </div>
+            }
+
+            @* Reaching the end with gaps leads here: the scorer sees what is open and can work it off *@
+            @if (OpenCount > 0)
+            {
+                <div class="alert alert-warning py-2 small mb-2 d-flex justify-content-between align-items-center gap-2">
+                    <span>@(OpenCount == 1 ? T["Open.One"] : T.Format("Open.Some", OpenCount))</span>
+                    <button type="button"
+                            class="btn btn-warning btn-sm"
+                            title="@T["Open.Go"]"
+                            aria-label="@T["Open.Go"]"
+                            @onclick="GoToFirstOpen">
+                        <span class="oi oi-media-skip-forward" aria-hidden="true"></span>
+                    </button>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-success py-2 small mb-2">@T["Open.None"]</div>
             }
 
             <div class="flex-grow-1 overflow-auto pe-1 mb-3">
@@ -359,7 +468,7 @@
                     <div class="card bg-dark text-light border-secondary p-3 mb-2">
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <span class="fw-bold text-truncate" style="max-width: 260px;">@team.Name</span>
-                            <span class="badge bg-primary fs-6">@score / @questionCount Pts</span>
+                            <span class="badge bg-primary fs-6">@T.Format("Overview.Points", score, questionCount)</span>
                         </div>
                         <div class="d-flex flex-wrap gap-1">
                             @for (int q = 0; q < questionCount; q++)
@@ -381,8 +490,8 @@
 
             <button class="btn btn-primary w-100 py-3 fw-bold flex-shrink-0"
                     @onclick="() => SetPhase(ScoringPhase.Scoring)"
-                    title="Continue scoring or review"
-                    aria-label="Continue scoring or review">
+                    title="@T["Overview.Continue"]"
+                    aria-label="@T["Overview.Continue"]">
                 <span class="oi oi-pencil" aria-hidden="true"></span>
             </button>
         </div>

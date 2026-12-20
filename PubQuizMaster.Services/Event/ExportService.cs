@@ -28,6 +28,9 @@ public static class ExportService
 
     private const string SlidePrefixMarker = "#";
 
+    // The podium is revealed from third to first place
+    private static readonly int[] podiumRanks = [3, 2, 1];
+
     // Slide texts are German, numbers must match regardless of the server culture
     private static readonly CultureInfo slideCulture = CultureInfo.GetCultureInfo("de-DE");
 
@@ -83,11 +86,16 @@ public static class ExportService
 
         var issues = new IssueService();
 
-        // Copies of an earlier export of this round go first, then the template is the only tiebreaker slide
-        slides = RemoveTiebreakerSlides(
+        // Copies of an earlier export of this round go first, then the templates are the only such slides
+        slides = RemoveCopies(
             presoPart: presoPart,
             slides: slides,
             templateName: settings.SlideTiebreaker);
+
+        slides = RemoveCopies(
+            presoPart: presoPart,
+            slides: slides,
+            templateName: settings.SlideAllPodium);
 
         // The template may sit in the round section or anywhere else in the deck
         var tiebreakerSlide = FindSlide(
@@ -253,6 +261,15 @@ public static class ExportService
                 slides: slides,
                 name: settings.SlideGoodBye);
 
+        var podiumPart = isFinalRound
+            ? FindRequiredSlide(
+                slides: slides,
+                name: settings.SlideAllPodium,
+                issues: issues)
+            : FindSlide(
+                slides: slides,
+                name: settings.SlideAllPodium);
+
         if (totalRanks.Length > 0)
         {
             if (totalPlacesPart != null)
@@ -289,27 +306,11 @@ public static class ExportService
 
             if (isFinalRound)
             {
-                FillPodiumSlide(
+                slides = AddPodiumSlides(
+                    presoPart: presoPart,
                     slides: slides,
-                    slideName: settings.SlideAllThird,
+                    template: podiumPart,
                     ranks: totalRanks,
-                    rank: 3,
-                    settings: settings,
-                    issues: issues);
-
-                FillPodiumSlide(
-                    slides: slides,
-                    slideName: settings.SlideAllSecond,
-                    ranks: totalRanks,
-                    rank: 2,
-                    settings: settings,
-                    issues: issues);
-
-                FillPodiumSlide(
-                    slides: slides,
-                    slideName: settings.SlideAllFirst,
-                    ranks: totalRanks,
-                    rank: 1,
                     settings: settings,
                     issues: issues);
 
@@ -320,26 +321,11 @@ public static class ExportService
                     visible: true);
                 }
             }
-            else
+            else if (goodByePart != null)
             {
-                HideSlide(
-                    slides: slides,
-                    name: settings.SlideAllThird);
-
-                HideSlide(
-                    slides: slides,
-                    name: settings.SlideAllSecond);
-
-                HideSlide(
-                    slides: slides,
-                    name: settings.SlideAllFirst);
-
-                if (goodByePart != null)
-                {
-                    SetSlideVisibility(
-                    sp: goodByePart,
-                    visible: false);
-                }
+                SetSlideVisibility(
+                sp: goodByePart,
+                visible: false);
             }
         }
         else
@@ -351,24 +337,20 @@ public static class ExportService
                 visible: false);
             }
 
-            HideSlide(
-                slides: slides,
-                name: settings.SlideAllThird);
-
-            HideSlide(
-                slides: slides,
-                name: settings.SlideAllSecond);
-
-            HideSlide(
-                slides: slides,
-                name: settings.SlideAllFirst);
-
             if (goodByePart != null)
             {
                 SetSlideVisibility(
                 sp: goodByePart,
                 visible: false);
             }
+        }
+
+        // The podium template only feeds the copies
+        if (podiumPart != null)
+        {
+            SetSlideVisibility(
+                sp: podiumPart,
+                visible: false);
         }
 
         // 6. Tiebreaker slides, one copy of the template behind the placement slide of each tie
@@ -424,6 +406,65 @@ public static class ExportService
     #endregion Public Methods
 
     #region Private Methods
+
+    /// <summary>
+    /// Copies the podium template once for each of the places 3, 2 and 1 that has teams, in that order,
+    /// each copy behind the one before (the first behind the template). Returns the slides including the copies.
+    /// </summary>
+    private static SlidePart[] AddPodiumSlides(PresentationPart presoPart, SlidePart[] slides, SlidePart? template,
+        RankedTeam[] ranks, Settings settings, IssueService issues)
+    {
+        if (template == null)
+        {
+            return slides;
+        }
+
+        var result = new List<SlidePart>(slides);
+        var placement = template;
+
+        foreach (var rank in podiumRanks)
+        {
+            var entries = ranks.Where(e => e.Rank == rank).ToArray();
+
+            if (entries.Length == 0)
+            {
+                continue;
+            }
+
+            var copy = CopySlide(
+                presoPart: presoPart,
+                template: template,
+                placement: placement,
+                name: GetPodiumSlideName(
+                    rank: rank,
+                    settings: settings));
+
+            FillWinnersSlide(
+                sp: copy,
+                slideName: settings.SlideAllPodium,
+                entries: entries,
+                settings: settings,
+                issues: issues);
+
+            SetShapeText(
+                sp: copy,
+                slideName: settings.SlideAllPodium,
+                shapeName: settings.ShapeTitle,
+                text: GetPodiumTitle(
+                    rank: rank,
+                    settings: settings),
+                issues: issues);
+
+            SetSlideVisibility(
+                sp: copy,
+                visible: true);
+
+            result.Add(copy);
+            placement = copy;
+        }
+
+        return [.. result];
+    }
 
     /// <summary>
     /// Adds a copy of the template behind the placement slide of every tie, filled with the next question.
@@ -674,31 +715,6 @@ public static class ExportService
             issues: issues);
     }
 
-    private static void FillPodiumSlide(SlidePart[] slides, string slideName, RankedTeam[] ranks, int rank,
-        Settings settings, IssueService issues)
-    {
-        var slidePart = FindRequiredSlide(slides, slideName, issues);
-        if (slidePart == null)
-        {
-            return;
-        }
-
-        var rankEntries = ranks.Where(e => e.Rank == rank).ToArray();
-        if (rankEntries.Length == 0)
-        {
-            SetSlideVisibility(slidePart, false);
-            return;
-        }
-
-        FillWinnersSlide(
-            sp: slidePart,
-            slideName: slideName,
-            entries: rankEntries,
-            settings: settings,
-            issues: issues);
-        SetSlideVisibility(slidePart, true);
-    }
-
     /// <summary>
     /// Fills the Team1..TeamN shapes and the Points shape of a winners or podium slide.
     /// Entries arrive in ranking order, regular teams first. The slide shows their score;
@@ -908,11 +924,24 @@ public static class ExportService
             return settings.SlideRoundFirst;
         }
 
-        return tie.Rank switch
+        return GetPodiumSlideName(
+            rank: tie.Rank,
+            settings: settings);
+    }
+
+    /// <summary>Name of the copy of the podium template that shows the given place.</summary>
+    private static string GetPodiumSlideName(int rank, Settings settings)
+    {
+        return $"{settings.SlideAllPodium}{CopyNameSeparator}{rank}";
+    }
+
+    private static string GetPodiumTitle(int rank, Settings settings)
+    {
+        return rank switch
         {
-            3 => settings.SlideAllThird,
-            2 => settings.SlideAllSecond,
-            _ => settings.SlideAllFirst,
+            3 => settings.TitlePodiumThird,
+            2 => settings.TitlePodiumSecond,
+            _ => settings.TitlePodiumFirst,
         };
     }
 
@@ -990,18 +1019,6 @@ public static class ExportService
             .Any(s => s.NonVisualShapeProperties?.NonVisualDrawingProperties?.Name?.Value == name) == true;
     }
 
-    private static void HideSlide(SlidePart[] slides, string name)
-    {
-        var slidePart = FindSlide(
-            slides: slides,
-            name: name);
-
-        if (slidePart != null)
-        {
-            SetSlideVisibility(slidePart, false);
-        }
-    }
-
     private static PresentationFormat PrepareDocumentType(PresentationDocument doc)
     {
         switch (doc.DocumentType)
@@ -1028,10 +1045,10 @@ public static class ExportService
     }
 
     /// <summary>
-    /// Removes the copies of the tiebreaker slide that an earlier export of this round left behind.
-    /// A copy is named like the template, followed by a blank and its number.
+    /// Removes the copies of a template slide (tiebreaker, podium) that an earlier export of this round
+    /// left behind. A copy is named like the template, followed by a blank and its number.
     /// </summary>
-    private static SlidePart[] RemoveTiebreakerSlides(PresentationPart presoPart, SlidePart[] slides,
+    private static SlidePart[] RemoveCopies(PresentationPart presoPart, SlidePart[] slides,
         string templateName)
     {
         var prefix = $"{templateName}{CopyNameSeparator}";

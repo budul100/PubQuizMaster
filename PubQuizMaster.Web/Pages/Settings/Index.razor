@@ -43,16 +43,9 @@ else
                     <input id="slideAllPlacings" class="form-control font-monospace" @bind="settings.SlideAllPlacings" />
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label mb-1" for="slideAllThird">Third place</label>
-                    <input id="slideAllThird" class="form-control font-monospace" @bind="settings.SlideAllThird" />
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label mb-1" for="slideAllSecond">Second place</label>
-                    <input id="slideAllSecond" class="form-control font-monospace" @bind="settings.SlideAllSecond" />
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label mb-1" for="slideAllFirst">First place</label>
-                    <input id="slideAllFirst" class="form-control font-monospace" @bind="settings.SlideAllFirst" />
+                    <label class="form-label mb-1" for="slideAllPodium">Podium</label>
+                    <input id="slideAllPodium" class="form-control font-monospace" @bind="settings.SlideAllPodium" />
+                    <div class="form-text">Hidden template, copied for third place, second place and the winners</div>
                 </div>
                 <div class="col-md-4">
                     <label class="form-label mb-1" for="slideGoodBye">Good bye</label>
@@ -87,6 +80,11 @@ else
                     <input id="shapePoints" class="form-control font-monospace" @bind="settings.ShapePoints" />
                 </div>
                 <div class="col-md-4">
+                    <label class="form-label mb-1" for="shapeTitle">Podium title</label>
+                    <input id="shapeTitle" class="form-control font-monospace" @bind="settings.ShapeTitle" />
+                    <div class="form-text">On the podium slide, receives the text of the place (see below)</div>
+                </div>
+                <div class="col-md-4">
                     <label class="form-label mb-1" for="shapeAverage">Average</label>
                     <input id="shapeAverage" class="form-control font-monospace" @bind="settings.ShapeAverage" />
                 </div>
@@ -109,6 +107,18 @@ else
                     <label class="form-label mb-1" for="shapeTiebreakerAnswer">Tiebreaker answer</label>
                     <input id="shapeTiebreakerAnswer" class="form-control font-monospace" @bind="settings.ShapeTiebreakerAnswer" />
                     <div class="form-text">On the tiebreaker slide, receives the answer</div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label mb-1" for="titlePodiumThird">Podium title, third place</label>
+                    <input id="titlePodiumThird" class="form-control" @bind="settings.TitlePodiumThird" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label mb-1" for="titlePodiumSecond">Podium title, second place</label>
+                    <input id="titlePodiumSecond" class="form-control" @bind="settings.TitlePodiumSecond" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label mb-1" for="titlePodiumFirst">Podium title, first place</label>
+                    <input id="titlePodiumFirst" class="form-control" @bind="settings.TitlePodiumFirst" />
                 </div>
             </div>
         </div>

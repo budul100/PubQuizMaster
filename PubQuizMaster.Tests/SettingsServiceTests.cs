@@ -139,7 +139,7 @@ public sealed class SettingsServiceTests
             contents: "{}");
 
         await new SettingsService(path).SaveAsync(
-            settings: new Settings { SlideAllFirst = "Winner" },
+            settings: new Settings { SlideAllPodium = "Winner" },
             ct: TestContext.Current.CancellationToken);
 
         Assert.Contains("Winner", File.ReadAllText(path));

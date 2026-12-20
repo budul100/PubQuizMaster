@@ -6,52 +6,55 @@ namespace PubQuizMaster.Web.Helpers;
 /// <summary>
 /// Sample round for the practice mode of the scorer page. Lives only in the page,
 /// nothing is stored and the dashboard only sees the station as practicing.
+/// The texts follow the language of the scorer page.
 /// </summary>
 public static class PracticeRound
 {
-    #region Public Properties
+    #region Private Fields
 
-    public static Round Content { get; } = new()
-    {
-        Position = 0,
-        Questions =
-        [
-            new Question { Position = 1, Category = "Geography", Text = "What is the capital of Australia?", Answer = "Canberra" },
-            new Question { Position = 2, Category = "Science", Text = "Which planet is known as the red planet?", Answer = "Mars" },
-            new Question { Position = 3, Category = "Music", Text = "How many strings does a standard guitar have?", Answer = "6" },
-            new Question { Position = 4, Category = "History", Text = "In which year did the Berlin Wall fall?", Answer = "1989" },
-            new Question { Position = 5, Category = "Sports", Text = "How many players does a football team have on the pitch?", Answer = "11" },
-        ]
-    };
+    private static readonly string[] answersArray = ["Canberra", "Mars", "6", "1989", "11"];
+    private static readonly string[] teamsArray = ["Alpha", "Bravo", "Charlie", "Delta"];
 
-    #endregion Public Properties
+    #endregion Private Fields
 
     #region Public Methods
 
-    public static Core.Models.Event.Round CreateRound() => new()
+    public static Round CreateContent(ScorerTexts texts)
+    {
+        return new Round
+        {
+            Position = 0,
+            Questions =
+            [
+                .. answersArray.Select((answer, index) => new Question
+                {
+                    Position = index + 1,
+                    Category = texts[$"Practice.Q{index + 1}.Category"],
+                    Text = texts[$"Practice.Q{index + 1}.Text"],
+                    Answer = answer,
+                }),
+            ],
+        };
+    }
+
+    public static Core.Models.Event.Round CreateRound(ScorerTexts texts) => new()
     {
         Id = Guid.Empty,
-        Name = "Practice",
-        Length = Content.Questions.Count
+        Name = texts["Practice.Badge"],
+        Length = answersArray.Length,
     };
 
     /// <summary>
     /// The station's own preliminary teams, so the scorer also practices sorting the real stack.
     /// Fictional teams if the station has none yet.
     /// </summary>
-    public static List<Team> CreateTeams(IEnumerable<Team>? previewTeams)
+    public static List<Team> CreateTeams(IEnumerable<Team>? previewTeams, ScorerTexts texts)
     {
         var teams = previewTeams?.ToList() ?? [];
 
         return teams.Count > 0
             ? teams
-            :
-            [
-                new Team { Name = "Practice Team Alpha" },
-                new Team { Name = "Practice Team Bravo" },
-                new Team { Name = "Practice Team Charlie" },
-                new Team { Name = "Practice Team Delta" },
-            ];
+            : [.. teamsArray.Select(name => new Team { Name = $"{texts["Practice.Team"]} {name}" })];
     }
 
     #endregion Public Methods

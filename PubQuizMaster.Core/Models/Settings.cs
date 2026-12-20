@@ -27,13 +27,16 @@ public sealed record Settings
 
     public string ShapeTiebreakerQuestion { get; set; } = "Question";
 
-    public string SlideAllFirst { get; set; } = "AllFirst";
+    /// <summary>Heading of the podium slide, receives the title of the place (TitlePodiumFirst, TitlePodiumSecond, TitlePodiumThird).</summary>
+    public string ShapeTitle { get; set; } = "Title";
 
     public string SlideAllPlacings { get; set; } = "AllPlacings";
 
-    public string SlideAllSecond { get; set; } = "AllSecond";
-
-    public string SlideAllThird { get; set; } = "AllThird";
+    /// <summary>
+    /// Hidden template slide of the podium, copied once for each of the places 3, 2 and 1
+    /// (Title, Team1 to TeamN and Points).
+    /// </summary>
+    public string SlideAllPodium { get; set; } = "AllPodium";
 
     /// <summary>Prefix of the answer slides, followed by the question number (Answer1, Answer2, ...).</summary>
     public string SlideAnswerPrefix { get; set; } = "Answer";
@@ -46,6 +49,15 @@ public sealed record Settings
 
     /// <summary>Hidden template slide, copied behind the placement slide for every tiebreaker.</summary>
     public string SlideTiebreaker { get; set; } = "Tiebreaker";
+
+    /// <summary>Text of the shape Title on the podium slide of the winners.</summary>
+    public string TitlePodiumFirst { get; set; } = "Platz 1";
+
+    /// <summary>Text of the shape Title on the podium slide of second place.</summary>
+    public string TitlePodiumSecond { get; set; } = "Platz 2";
+
+    /// <summary>Text of the shape Title on the podium slide of third place.</summary>
+    public string TitlePodiumThird { get; set; } = "Platz 3";
 
     #endregion Public Properties
 }

@@ -15,7 +15,7 @@ Companion of [PubQuizCreator](https://github.com/budul100/PubQuizCreator), whose
 | Search              | Search across quiz nights and teams (Ctrl+K).                                                                                                       |
 | Quiz Nights         | Plan ahead, activate on the night, complete afterwards. Past nights stay open for viewing. Rounds are started one by one, one of them is the final. |
 | Check-in            | Register teams ahead of the night. Teams without a handed-in sheet are removed when the first round starts.                                         |
-| Scorer Stations     | Tokenized URL per station, handed out as QR code. Scorers log in on their phone without an account, can practice on a sample round and see the teams of their station. The host sees every station live. |
+| Scorer Stations     | Tokenized URL per station, handed out as QR code. Scorers log in on their phone without an account, can practice on a sample round and see the teams of their station. Each scorer chooses to score by question or by team and may switch at any time, open answers are pointed out at the end. The page follows the language of the device (English, German). The host sees every station live. |
 | Team Management     | Fuzzy matching against the roster avoids duplicates. Teams are renamed inline, renaming to an existing name offers a merge.                         |
 | Standings           | Leaderboard by total, average or number of nights with competition ranking, team history charts, difficulty per night and a matrix per round for corrections. |
 | Presentation Export | Fills the result slides of your PowerPoint template per round and hands the file back to the browser.                                               |
@@ -86,6 +86,8 @@ docker compose up -d
 ## PowerPoint Template
 
 Upload your own `.pptx`, `.ppsx` or `.potx` when exporting a round. The names of the slides and shapes the export looks for are configured in **Settings**, an empty field uses the default (the defaults expect a German template). Missing slides or shapes are reported instead of failing, so an incomplete template still produces a usable deck.
+
+The winners of a round (`RoundFirst`) and the podium of the final share one layout: the shapes `Team1` to `Team5` and `Points`. The podium is a single hidden template slide (`AllPodium`) with the additional shape `Title`. The final export copies it for third place, second place and the winners with the texts `TitlePodiumThird`, `TitlePodiumSecond` and `TitlePodiumFirst` (default `Platz 3`, `Platz 2`, `Platz 1`) in the shape `Title`, places without a team get no copy.
 
 ## Build and Test
 
