@@ -55,9 +55,17 @@
                     }
                 </div>
                 <div class="modal-footer py-2">
-                    <button type="button" class="btn btn-secondary btn-sm" @onclick="Cancel">Cancel</button>
-                    <button type="button" class="btn btn-primary btn-sm" @onclick="ConfirmAsync">
-                        <span class="oi oi-data-transfer-download" aria-hidden="true"></span> Export
+                    <button type="button" class="btn btn-secondary btn-sm"
+                            title="Cancel"
+                            aria-label="Cancel"
+                            @onclick="Cancel">
+                        <span class="oi oi-x" aria-hidden="true"></span>
+                    </button>
+                    <button type="button" class="btn btn-primary btn-sm"
+                            title="Export"
+                            aria-label="Export"
+                            @onclick="ConfirmAsync">
+                        <span class="oi oi-data-transfer-download" aria-hidden="true"></span>
                     </button>
                 </div>
             </div>

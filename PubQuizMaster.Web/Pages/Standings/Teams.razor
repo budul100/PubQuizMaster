@@ -59,10 +59,12 @@
                                 <option value="@t.Id">@t.Name</option>
                             }
                         </select>
-                        <button class="btn btn-danger btn-sm d-flex align-items-center justify-content-center gap-1"
+                        <button class="btn btn-danger btn-sm"
+                                title="Merge teams"
+                                aria-label="Merge teams"
                                 disabled="@(targetMergeTeamId == Guid.Empty || isBusy)"
                                 @onclick="() => showMergeModal = true">
-                            <span class="oi oi-warning" aria-hidden="true"></span> Merge
+                            <span class="oi oi-fork" aria-hidden="true"></span>
                         </button>
                     </div>
                 }

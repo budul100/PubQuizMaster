@@ -146,16 +146,24 @@
                     </div>
                 </div>
                 <div class="modal-footer py-2">
-                    <button type="button" class="btn btn-secondary btn-sm" @onclick="Cancel">Cancel</button>
-                    <button type="button" class="btn btn-primary btn-sm d-flex align-items-center gap-1" @onclick="SubmitAsync" disabled="@isSubmitting">
+                    <button type="button" class="btn btn-secondary btn-sm"
+                            title="Cancel"
+                            aria-label="Cancel"
+                            @onclick="Cancel">
+                        <span class="oi oi-x" aria-hidden="true"></span>
+                    </button>
+                    <button type="button" class="btn btn-primary btn-sm"
+                            title="Start round"
+                            aria-label="Start round"
+                            disabled="@isSubmitting"
+                            @onclick="SubmitAsync">
                         @if (isSubmitting)
                         {
-                            <span>Starting…</span>
+                            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
                         }
                         else
                         {
                             <span class="oi oi-media-play" aria-hidden="true"></span>
-                            <span>Start Round</span>
                         }
                     </button>
                 </div>

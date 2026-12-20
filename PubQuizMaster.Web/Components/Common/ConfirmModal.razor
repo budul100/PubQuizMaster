@@ -1,4 +1,4 @@
-﻿@namespace PubQuizMaster.Web.Components.Common
+@namespace PubQuizMaster.Web.Components.Common
 
 @if (IsOpen)
 {
@@ -13,11 +13,17 @@
                     <p class="mb-0">@Message</p>
                 </div>
                 <div class="modal-footer py-2">
-                    <button type="button" class="btn btn-secondary btn-sm" @onclick="Cancel">
-                        @CancelText
+                    <button type="button" class="btn btn-secondary btn-sm"
+                            title="@CancelText"
+                            aria-label="@CancelText"
+                            @onclick="Cancel">
+                        <span class="oi oi-x" aria-hidden="true"></span>
                     </button>
-                    <button type="button" class="btn @ConfirmButtonClass btn-sm" @onclick="Confirm">
-                        @ConfirmText
+                    <button type="button" class="btn @ConfirmButtonClass btn-sm"
+                            title="@ConfirmText"
+                            aria-label="@ConfirmText"
+                            @onclick="Confirm">
+                        <span class="oi oi-check" aria-hidden="true"></span>
                     </button>
                 </div>
             </div>

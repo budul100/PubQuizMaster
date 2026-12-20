@@ -21,46 +21,46 @@ else
     @* Slides *@
     <div class="card shadow-sm border-0 mb-3">
         <div class="card-header pqm-card-header">
-            <span class="pqm-card-title">Slides</span>
+            <span class="pqm-card-title"><span class="oi oi-layers" aria-hidden="true"></span> Slides</span>
         </div>
         <div class="card-body">
             <div class="row g-3">
                 <div class="col-md-4">
-                    <label class="form-label small fw-bold" for="slideRoundFirst">Round winners</label>
-                    <input id="slideRoundFirst" class="form-control form-control-sm" @bind="settings.SlideRoundFirst" />
+                    <label class="form-label mb-1" for="slideRoundFirst">Round winners</label>
+                    <input id="slideRoundFirst" class="form-control font-monospace" @bind="settings.SlideRoundFirst" />
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label small fw-bold" for="slideRoundPlaces">Round places</label>
-                    <input id="slideRoundPlaces" class="form-control form-control-sm" @bind="settings.SlideRoundPlaces" />
+                    <label class="form-label mb-1" for="slideRoundPlaces">Round places</label>
+                    <input id="slideRoundPlaces" class="form-control font-monospace" @bind="settings.SlideRoundPlaces" />
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label small fw-bold" for="slideAnswerPrefix">Answer slides, prefix</label>
-                    <input id="slideAnswerPrefix" class="form-control form-control-sm" @bind="settings.SlideAnswerPrefix" />
+                    <label class="form-label mb-1" for="slideAnswerPrefix">Answer slides, prefix</label>
+                    <input id="slideAnswerPrefix" class="form-control font-monospace" @bind="settings.SlideAnswerPrefix" />
                     <div class="form-text">Followed by the question number, e.g. <code>@(settings.SlideAnswerPrefix)1</code></div>
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label small fw-bold" for="slideAllPlacings">Total places</label>
-                    <input id="slideAllPlacings" class="form-control form-control-sm" @bind="settings.SlideAllPlacings" />
+                    <label class="form-label mb-1" for="slideAllPlacings">Total places</label>
+                    <input id="slideAllPlacings" class="form-control font-monospace" @bind="settings.SlideAllPlacings" />
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label small fw-bold" for="slideAllThird">Third place</label>
-                    <input id="slideAllThird" class="form-control form-control-sm" @bind="settings.SlideAllThird" />
+                    <label class="form-label mb-1" for="slideAllThird">Third place</label>
+                    <input id="slideAllThird" class="form-control font-monospace" @bind="settings.SlideAllThird" />
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label small fw-bold" for="slideAllSecond">Second place</label>
-                    <input id="slideAllSecond" class="form-control form-control-sm" @bind="settings.SlideAllSecond" />
+                    <label class="form-label mb-1" for="slideAllSecond">Second place</label>
+                    <input id="slideAllSecond" class="form-control font-monospace" @bind="settings.SlideAllSecond" />
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label small fw-bold" for="slideAllFirst">First place</label>
-                    <input id="slideAllFirst" class="form-control form-control-sm" @bind="settings.SlideAllFirst" />
+                    <label class="form-label mb-1" for="slideAllFirst">First place</label>
+                    <input id="slideAllFirst" class="form-control font-monospace" @bind="settings.SlideAllFirst" />
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label small fw-bold" for="slideGoodBye">Good bye</label>
-                    <input id="slideGoodBye" class="form-control form-control-sm" @bind="settings.SlideGoodBye" />
+                    <label class="form-label mb-1" for="slideGoodBye">Good bye</label>
+                    <input id="slideGoodBye" class="form-control font-monospace" @bind="settings.SlideGoodBye" />
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label small fw-bold" for="slideTiebreaker">Tiebreaker</label>
-                    <input id="slideTiebreaker" class="form-control form-control-sm" @bind="settings.SlideTiebreaker" />
+                    <label class="form-label mb-1" for="slideTiebreaker">Tiebreaker</label>
+                    <input id="slideTiebreaker" class="form-control font-monospace" @bind="settings.SlideTiebreaker" />
                     <div class="form-text">Hidden template, copied behind the placement slide of every tie</div>
                 </div>
             </div>
@@ -70,44 +70,44 @@ else
     @* Shapes *@
     <div class="card shadow-sm border-0 mb-3">
         <div class="card-header pqm-card-header">
-            <span class="pqm-card-title">Shapes</span>
+            <span class="pqm-card-title"><span class="oi oi-puzzle-piece" aria-hidden="true"></span> Shapes</span>
         </div>
         <div class="card-body">
             <div class="row g-3">
                 <div class="col-md-4">
-                    <label class="form-label small fw-bold" for="shapePositions">Positions</label>
-                    <input id="shapePositions" class="form-control form-control-sm" @bind="settings.ShapePositions" />
+                    <label class="form-label mb-1" for="shapePositions">Positions</label>
+                    <input id="shapePositions" class="form-control font-monospace" @bind="settings.ShapePositions" />
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label small fw-bold" for="shapeTeams">Teams</label>
-                    <input id="shapeTeams" class="form-control form-control-sm" @bind="settings.ShapeTeams" />
+                    <label class="form-label mb-1" for="shapeTeams">Teams</label>
+                    <input id="shapeTeams" class="form-control font-monospace" @bind="settings.ShapeTeams" />
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label small fw-bold" for="shapePoints">Points</label>
-                    <input id="shapePoints" class="form-control form-control-sm" @bind="settings.ShapePoints" />
+                    <label class="form-label mb-1" for="shapePoints">Points</label>
+                    <input id="shapePoints" class="form-control font-monospace" @bind="settings.ShapePoints" />
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label small fw-bold" for="shapeAverage">Average</label>
-                    <input id="shapeAverage" class="form-control form-control-sm" @bind="settings.ShapeAverage" />
+                    <label class="form-label mb-1" for="shapeAverage">Average</label>
+                    <input id="shapeAverage" class="form-control font-monospace" @bind="settings.ShapeAverage" />
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label small fw-bold" for="shapeTeamPrefix">Winners, prefix</label>
-                    <input id="shapeTeamPrefix" class="form-control form-control-sm" @bind="settings.ShapeTeamPrefix" />
+                    <label class="form-label mb-1" for="shapeTeamPrefix">Winners, prefix</label>
+                    <input id="shapeTeamPrefix" class="form-control font-monospace" @bind="settings.ShapeTeamPrefix" />
                     <div class="form-text">Followed by a number, e.g. <code>@(settings.ShapeTeamPrefix)1</code></div>
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label small fw-bold" for="shapeQuestion">Question</label>
-                    <input id="shapeQuestion" class="form-control form-control-sm" @bind="settings.ShapeQuestion" />
+                    <label class="form-label mb-1" for="shapeQuestion">Question</label>
+                    <input id="shapeQuestion" class="form-control font-monospace" @bind="settings.ShapeQuestion" />
                     <div class="form-text">Marks the question slides of a round</div>
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label small fw-bold" for="shapeTiebreakerQuestion">Tiebreaker question</label>
-                    <input id="shapeTiebreakerQuestion" class="form-control form-control-sm" @bind="settings.ShapeTiebreakerQuestion" />
+                    <label class="form-label mb-1" for="shapeTiebreakerQuestion">Tiebreaker question</label>
+                    <input id="shapeTiebreakerQuestion" class="form-control font-monospace" @bind="settings.ShapeTiebreakerQuestion" />
                     <div class="form-text">On the tiebreaker slide, receives the question</div>
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label small fw-bold" for="shapeTiebreakerAnswer">Tiebreaker answer</label>
-                    <input id="shapeTiebreakerAnswer" class="form-control form-control-sm" @bind="settings.ShapeTiebreakerAnswer" />
+                    <label class="form-label mb-1" for="shapeTiebreakerAnswer">Tiebreaker answer</label>
+                    <input id="shapeTiebreakerAnswer" class="form-control font-monospace" @bind="settings.ShapeTiebreakerAnswer" />
                     <div class="form-text">On the tiebreaker slide, receives the answer</div>
                 </div>
             </div>
@@ -115,16 +115,33 @@ else
     </div>
 
     @* Save *@
-    <div class="d-flex align-items-center gap-3 mb-4">
-        <button class="btn btn-primary btn-sm" type="button" disabled="@saving" @onclick="SaveAsync">
-            @(saving ? "Saving…" : "Save")
+    <div class="d-flex align-items-center gap-2 mb-4">
+        <button class="btn btn-primary btn-sm" type="button"
+                title="Save"
+                aria-label="Save"
+                disabled="@saving"
+                @onclick="SaveAsync">
+            @if (saving)
+            {
+                <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+            }
+            else
+            {
+                <span class="oi oi-hard-drive" aria-hidden="true"></span>
+            }
         </button>
-        <button class="btn btn-outline-secondary btn-sm" type="button" disabled="@saving" @onclick="ResetDefaults">
-            Defaults
+        <button class="btn btn-outline-secondary btn-sm" type="button"
+                title="Reset to defaults"
+                aria-label="Reset to defaults"
+                disabled="@saving"
+                @onclick="ResetDefaults">
+            <span class="oi oi-action-undo" aria-hidden="true"></span>
         </button>
         @if (savedAt != null)
         {
-            <span class="text-success small">Saved at @savedAt.Value.ToString("HH:mm:ss")</span>
+            <span class="text-success small" title="Saved">
+                <span class="oi oi-check" aria-hidden="true"></span> @savedAt.Value.ToString("HH:mm:ss")
+            </span>
         }
         @if (saveError != null)
         {

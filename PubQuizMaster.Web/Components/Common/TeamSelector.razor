@@ -13,8 +13,12 @@
                @oninput="HandleInputAsync" />
         @if (ShowAddButton)
         {
-            <button class="btn btn-primary" type="button" @onclick="ConfirmCreate" disabled="@string.IsNullOrWhiteSpace(Value)">
-                @AddButtonText
+            <button class="btn btn-primary" type="button"
+                    title="@AddButtonText"
+                    aria-label="@AddButtonText"
+                    @onclick="ConfirmCreate"
+                    disabled="@string.IsNullOrWhiteSpace(Value)">
+                <span class="oi oi-plus" aria-hidden="true"></span>
             </button>
         }
     </div>

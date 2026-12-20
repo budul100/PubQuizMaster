@@ -1,6 +1,11 @@
 @import url('open-iconic/font/css/open-iconic-bootstrap.min.css');
 
 /* Look shared with PubQuizCreator. Layout and navigation styles live next to their components. */
+:root {
+    --pqm-card-header-bg: #f8f9fa;
+    --pqm-card-title: #495057;
+}
+
 html,
 body {
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;

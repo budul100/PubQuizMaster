@@ -30,26 +30,27 @@
             {
                 <button class="btn btn-sm d-flex align-items-center gap-1 @(IsHelpRequested ? "btn-danger help-pulse" : "btn-outline-danger")"
                         @onclick="ToggleHelp"
-                        title="@(IsHelpRequested ? "Cancel the call" : "Call the quizmaster")">
-                    <span class="oi oi-bell" aria-hidden="true"></span> @(IsHelpRequested ? "Called" : "Help")
+                        title="@(IsHelpRequested ? "Cancel the call" : "Call the quizmaster")"
+                        aria-label="@(IsHelpRequested ? "Cancel the call" : "Call the quizmaster")">
+                    <span class="oi oi-bell" aria-hidden="true"></span>
                 </button>
             }
             @if (currentPhase == ScoringPhase.Scoring)
             {
-                <button class="btn btn-outline-light btn-sm d-flex align-items-center gap-1" @onclick="() => SetPhase(ScoringPhase.Overview)">
-                    <span class="oi oi-list" aria-hidden="true"></span> Overview
+                <button class="btn btn-outline-light btn-sm" title="Overview" aria-label="Overview" @onclick="() => SetPhase(ScoringPhase.Overview)">
+                    <span class="oi oi-list" aria-hidden="true"></span>
                 </button>
             }
             else if (currentPhase == ScoringPhase.Overview)
             {
-                <button class="btn btn-outline-light btn-sm d-flex align-items-center gap-1" @onclick="() => SetPhase(ScoringPhase.Scoring)">
-                    <span class="oi oi-arrow-left" aria-hidden="true"></span> Back
+                <button class="btn btn-outline-light btn-sm" title="Back to scoring" aria-label="Back to scoring" @onclick="() => SetPhase(ScoringPhase.Scoring)">
+                    <span class="oi oi-arrow-left" aria-hidden="true"></span>
                 </button>
             }
             @if (isPractice)
             {
-                <button class="btn btn-outline-warning btn-sm d-flex align-items-center gap-1" @onclick="StopPractice">
-                    <span class="oi oi-media-stop" aria-hidden="true"></span> End
+                <button class="btn btn-outline-warning btn-sm" title="End practice" aria-label="End practice" @onclick="StopPractice">
+                    <span class="oi oi-media-stop" aria-hidden="true"></span>
                 </button>
             }
         </div>
@@ -58,7 +59,7 @@
     @if (IsHelpRequested)
     {
         <div class="alert alert-danger py-2 small mb-3 flex-shrink-0">
-            The quizmaster is called. Stay at your table, tap <strong>Called</strong> to cancel.
+            The quizmaster is called. Stay at your table, tap the bell again to cancel.
         </div>
     }
 
@@ -93,8 +94,19 @@
                        @bind="inputScorerId"
                        @bind:event="oninput" />
             </div>
-            <button class="btn btn-danger w-100 py-2 fw-bold" @onclick="ConnectAsync" disabled="@isLoading">
-                @(isLoading ? "Connecting…" : "Join Session")
+            <button class="btn btn-danger w-100 py-2 fw-bold"
+                    title="Join session"
+                    aria-label="Join session"
+                    @onclick="ConnectAsync"
+                    disabled="@isLoading">
+                @if (isLoading)
+                {
+                    <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                }
+                else
+                {
+                    <span class="oi oi-account-login" aria-hidden="true"></span>
+                }
             </button>
         </div>
     }
@@ -156,9 +168,11 @@
                     With a keyboard: J or 1 correct, N or 0 incorrect, arrows to move, O for the overview.
                 </div>
 
-                <button class="btn btn-warning w-100 py-2 fw-bold mb-2 d-flex align-items-center justify-content-center gap-2"
+                <button class="btn btn-warning w-100 py-2 fw-bold mb-2"
+                        title="Practice"
+                        aria-label="Practice"
                         @onclick="StartPractice">
-                    <span class="oi oi-book" aria-hidden="true"></span> Practice
+                    <span class="oi oi-book" aria-hidden="true"></span>
                 </button>
             }
             else
@@ -173,8 +187,8 @@
                 </div>
             }
 
-            <button class="btn btn-outline-light btn-sm" @onclick="ChangeScorerId">
-                Use a different Scorer ID
+            <button class="btn btn-outline-light btn-sm" title="Use a different Scorer ID" aria-label="Use a different Scorer ID" @onclick="ChangeScorerId">
+                <span class="oi oi-account-logout" aria-hidden="true"></span>
             </button>
         </div>
     }
@@ -198,8 +212,8 @@
                     }
                 </div>
             </div>
-            <button class="btn btn-success w-100 py-3 fs-5 fw-bold mb-2 shadow d-flex align-items-center justify-content-center gap-2" @onclick="StartScoring">
-                <span class="oi oi-media-play" aria-hidden="true"></span> Start Scoring
+            <button class="btn btn-success w-100 py-3 fs-5 fw-bold mb-2 shadow" title="Start scoring" aria-label="Start scoring" @onclick="StartScoring">
+                <span class="oi oi-media-play" aria-hidden="true"></span>
             </button>
         </div>
     }
@@ -306,15 +320,19 @@
             </div>
 
             <div class="d-flex justify-content-between gap-2 flex-shrink-0">
-                <button class="btn btn-secondary flex-fill py-2 d-flex align-items-center justify-content-center gap-1"
+                <button class="btn btn-secondary flex-fill py-2"
+                        title="Previous"
+                        aria-label="Previous"
                         @onclick="NavigatePrevious"
                         disabled="@(currentTeamIndex == 0 && currentQuestionIndex == 0)">
-                    <span class="oi oi-arrow-left" aria-hidden="true"></span> Previous
+                    <span class="oi oi-arrow-left" aria-hidden="true"></span>
                 </button>
-                <button class="btn btn-secondary flex-fill py-2 d-flex align-items-center justify-content-center gap-1"
+                <button class="btn btn-secondary flex-fill py-2"
+                        title="Next"
+                        aria-label="Next"
                         @onclick="NavigateNext"
                         disabled="@(currentTeamIndex == assignedTeams.Count - 1 && currentQuestionIndex == questionCount - 1)">
-                    Next <span class="oi oi-arrow-right" aria-hidden="true"></span>
+                    <span class="oi oi-arrow-right" aria-hidden="true"></span>
                 </button>
             </div>
         }
@@ -361,11 +379,11 @@
                 }
             </div>
 
-            <button class="btn btn-primary w-100 py-3 fw-bold flex-shrink-0 d-flex align-items-center justify-content-center gap-2"
+            <button class="btn btn-primary w-100 py-3 fw-bold flex-shrink-0"
                     @onclick="() => SetPhase(ScoringPhase.Scoring)"
-                    title="Continue Scoring / Review"
-                    aria-label="Continue Scoring / Review">
-                <span class="oi oi-pencil" aria-hidden="true"></span> Continue Scoring / Review
+                    title="Continue scoring or review"
+                    aria-label="Continue scoring or review">
+                <span class="oi oi-pencil" aria-hidden="true"></span>
             </button>
         </div>
     }

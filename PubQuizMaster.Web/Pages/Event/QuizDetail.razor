@@ -21,7 +21,9 @@ else if (quiz == null)
 {
     <div class="alert alert-danger d-flex justify-content-between align-items-center">
         <span>Quiz night not found.</span>
-        <a class="btn btn-primary btn-sm" href="/">Back to the overview</a>
+        <a class="btn btn-primary btn-sm" href="/" title="Back to the overview" aria-label="Back to the overview">
+            <span class="oi oi-arrow-left" aria-hidden="true"></span>
+        </a>
     </div>
 }
 else
@@ -31,35 +33,46 @@ else
             <span class="badge @StatusBadgeClass">@StatusText</span>
         </TitleSuffix>
         <ChildContent>
-            <a class="btn btn-outline-secondary btn-sm" href="/">
-                <span class="oi oi-arrow-left" aria-hidden="true"></span> Back
+            <a class="btn btn-outline-secondary btn-sm" href="/" title="Back to the overview" aria-label="Back to the overview">
+                <span class="oi oi-arrow-left" aria-hidden="true"></span>
             </a>
             @if (!quiz.IsLegacyImport)
             {
-                <button class="btn btn-outline-secondary btn-sm" type="button" @onclick="() => showEditModal = true">
-                    <span class="oi oi-pencil" aria-hidden="true"></span> Edit
+                <button class="btn btn-outline-secondary btn-sm" type="button"
+                        title="Edit quiz night"
+                        aria-label="Edit quiz night"
+                        @onclick="() => showEditModal = true">
+                    <span class="oi oi-pencil" aria-hidden="true"></span>
                 </button>
             }
             @if (quiz.Status == QuizStatus.Planned)
             {
-                <button class="btn btn-primary btn-sm" type="button" disabled="@isProcessing" @onclick="ActivateAsync">
-                    <span class="oi oi-media-play" aria-hidden="true"></span> Activate
+                <button class="btn btn-primary btn-sm" type="button"
+                        title="Activate quiz night"
+                        aria-label="Activate quiz night"
+                        disabled="@isProcessing"
+                        @onclick="ActivateAsync">
+                    <span class="oi oi-media-play" aria-hidden="true"></span>
                 </button>
             }
             else if (quiz.Status == QuizStatus.Live)
             {
                 <button class="btn btn-primary btn-sm" type="button"
                         disabled="@(activeRound != null || isProcessing)"
-                        title="@(activeRound != null ? "Finalize the active round first" : null)"
+                        title="@(activeRound != null ? "Finalize the active round first" : "Complete quiz night")"
+                        aria-label="Complete quiz night"
                         @onclick="() => showCompleteModal = true">
-                    <span class="oi oi-flag" aria-hidden="true"></span> Complete
+                    <span class="oi oi-flag" aria-hidden="true"></span>
                 </button>
             }
             else if (!quiz.IsLegacyImport)
             {
-                <button class="btn btn-outline-secondary btn-sm" type="button" disabled="@isProcessing"
+                <button class="btn btn-outline-secondary btn-sm" type="button"
+                        title="Reopen quiz night"
+                        aria-label="Reopen quiz night"
+                        disabled="@isProcessing"
                         @onclick="() => showReopenModal = true">
-                    <span class="oi oi-action-undo" aria-hidden="true"></span> Reopen
+                    <span class="oi oi-action-undo" aria-hidden="true"></span>
                 </button>
             }
         </ChildContent>

@@ -15,15 +15,20 @@
     @* A label, not a button: clicking it opens the file dialog of the hidden input.
     The changing @key recreates the input, otherwise the same file cannot be picked twice. *@
     <label class="btn btn-outline-secondary btn-sm mb-0 @(isSubmitting ? "disabled" : null)"
-           title="New quiz night from question file (JSON)">
-        <span class="oi oi-data-transfer-upload" aria-hidden="true"></span> Upload questions
+           title="New quiz night from question file (JSON)"
+           aria-label="New quiz night from question file">
+        <span class="oi oi-data-transfer-upload" aria-hidden="true"></span>
         <InputFile @key="@($"create-content-{inputVersion}")"
                    class="d-none"
                    accept=".json,application/json"
                    disabled="@isSubmitting"
                    OnChange="CreateQuizNightFromFileAsync" />
     </label>
-    <button class="btn btn-primary btn-sm" type="button" disabled="@isSubmitting" @onclick="CreateQuizNightAsync">
+    <button class="btn btn-primary btn-sm" type="button"
+            title="New quiz night"
+            aria-label="New quiz night"
+            disabled="@isSubmitting"
+            @onclick="CreateQuizNightAsync">
         @if (isSubmitting)
         {
             <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
@@ -32,7 +37,6 @@
         {
             <span class="oi oi-plus" aria-hidden="true"></span>
         }
-        New quiz
     </button>
 </PageHeader>
 

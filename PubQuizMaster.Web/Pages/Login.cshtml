@@ -30,11 +30,13 @@
                     <input type="hidden" asp-for="ReturnUrl" />
 
                     <div class="mb-3">
-                        <label asp-for="Password" class="form-label small fw-bold">Admin Password</label>
+                        <label asp-for="Password" class="form-label mb-1">Admin Password</label>
                         <input asp-for="Password" type="password" class="form-control" autofocus autocomplete="current-password" />
                     </div>
 
-                    <button type="submit" class="btn btn-primary w-100">Sign in</button>
+                    <button type="submit" class="btn btn-primary w-100" title="Sign in" aria-label="Sign in">
+                        <span class="oi oi-account-login" aria-hidden="true"></span>
+                    </button>
                 </form>
             </div>
         </div>

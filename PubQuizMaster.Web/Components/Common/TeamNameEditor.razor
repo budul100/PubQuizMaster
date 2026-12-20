@@ -11,15 +11,19 @@
         <div class="d-flex gap-1">
             <button type="button"
                     class="btn btn-warning btn-sm py-0 px-2"
+                    title="Merge teams"
+                    aria-label="Merge teams"
                     disabled="@isBusy"
                     @onclick="MergeAsync">
-                Merge
+                <span class="oi oi-fork" aria-hidden="true"></span>
             </button>
             <button type="button"
                     class="btn btn-outline-secondary btn-sm py-0 px-2"
+                    title="Cancel"
+                    aria-label="Cancel"
                     disabled="@isBusy"
                     @onclick="CancelMerge">
-                Cancel
+                <span class="oi oi-x" aria-hidden="true"></span>
             </button>
         </div>
     </div>

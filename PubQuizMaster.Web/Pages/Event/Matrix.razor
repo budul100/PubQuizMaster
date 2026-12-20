@@ -79,8 +79,8 @@ else
                        @onchange="e => SetFinalRoundAsync((bool)(e.Value ?? false))" />
                 <label class="form-check-label small" for="chkFinalRound">Final round</label>
             </div>
-            <a class="btn btn-outline-secondary btn-sm" href="/quiz/@round.QuizId">
-                <span class="oi oi-arrow-left" aria-hidden="true"></span> Back
+            <a class="btn btn-outline-secondary btn-sm" href="/quiz/@round.QuizId" title="Back to the quiz night" aria-label="Back to the quiz night">
+                <span class="oi oi-arrow-left" aria-hidden="true"></span>
             </a>
         </ChildContent>
     </PageHeader>

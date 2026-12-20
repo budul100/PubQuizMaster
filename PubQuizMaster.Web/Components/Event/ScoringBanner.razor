@@ -66,8 +66,10 @@
                                 <span><span class="oi oi-bell" aria-hidden="true"></span> @assignment.Label needs you</span>
                                 <button type="button"
                                         class="btn btn-light btn-sm fw-semibold"
+                                        title="On my way"
+                                        aria-label="On my way"
                                         @onclick="() => SessionService.ClearHelp(assignment.ScorerId)">
-                                    On my way
+                                    <span class="oi oi-check" aria-hidden="true"></span>
                                 </button>
                             </div>
                         }

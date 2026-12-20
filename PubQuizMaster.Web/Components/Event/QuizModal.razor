@@ -66,9 +66,25 @@
                     </div>
                 </div>
                 <div class="modal-footer py-2">
-                    <button type="button" class="btn btn-secondary btn-sm" @onclick="Cancel">Cancel</button>
-                    <button type="button" class="btn btn-primary btn-sm" disabled="@isSaving" @onclick="SaveAsync">
-                        @(isSaving ? "Saving\u2026" : "Save Changes")
+                    <button type="button" class="btn btn-secondary btn-sm"
+                            title="Cancel"
+                            aria-label="Cancel"
+                            @onclick="Cancel">
+                        <span class="oi oi-x" aria-hidden="true"></span>
+                    </button>
+                    <button type="button" class="btn btn-primary btn-sm"
+                            title="Save changes"
+                            aria-label="Save changes"
+                            disabled="@isSaving"
+                            @onclick="SaveAsync">
+                        @if (isSaving)
+                        {
+                            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                        }
+                        else
+                        {
+                            <span class="oi oi-hard-drive" aria-hidden="true"></span>
+                        }
                     </button>
                 </div>
             </div>

@@ -37,9 +37,19 @@
                 Selected: <strong>@selectedFile.Name</strong> (@(selectedFile.Size / 1024) KB)
             </div>
 
-            <button class="btn btn-primary d-flex align-items-center gap-1" @onclick="ExecuteImportAsync" disabled="@isProcessing">
-                <span class="oi oi-data-transfer-upload" aria-hidden="true"></span>
-                @(isProcessing ? "Importing records…" : "Start Import")
+            <button class="btn btn-primary"
+                    title="Start import"
+                    aria-label="Start import"
+                    @onclick="ExecuteImportAsync"
+                    disabled="@isProcessing">
+                @if (isProcessing)
+                {
+                    <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                }
+                else
+                {
+                    <span class="oi oi-data-transfer-upload" aria-hidden="true"></span>
+                }
             </button>
         }
     </div>

@@ -10,9 +10,11 @@
         {
             <button class="btn btn-sm @(showAddTeamForm ? "btn-outline-secondary" : "btn-primary")"
                     type="button"
+                    title="@(showAddTeamForm ? "Close" : "New team")"
+                    aria-label="@(showAddTeamForm ? "Close" : "New team")"
                     aria-expanded="@(showAddTeamForm ? "true" : "false")"
                     @onclick="() => showAddTeamForm = !showAddTeamForm">
-                <span class="@(showAddTeamForm ? "oi oi-x" : "oi oi-plus")" aria-hidden="true"></span> @(showAddTeamForm ? "Close" : "New team")
+                <span class="@(showAddTeamForm ? "oi oi-x" : "oi oi-plus")" aria-hidden="true"></span>
             </button>
         }
     </div>

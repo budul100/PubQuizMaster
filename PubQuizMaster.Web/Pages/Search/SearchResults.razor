@@ -56,7 +56,9 @@ else
     </div>
     @if (result.QuizCount > result.Quizzes.Length && quizLimit < Constants.SearchSizeMax)
     {
-        <button class="btn btn-link btn-sm" @onclick="ShowAllQuizzesAsync">Show all</button>
+        <button class="btn btn-link btn-sm" title="Show all" aria-label="Show all quizzes" @onclick="ShowAllQuizzesAsync">
+            <span class="oi oi-chevron-bottom" aria-hidden="true"></span>
+        </button>
     }
 
     <h5 class="mt-4">Teams <span class="badge bg-secondary">@result.TeamCount</span></h5>
@@ -80,6 +82,8 @@ else
     </div>
     @if (result.TeamCount > result.Teams.Length && teamLimit < Constants.SearchSizeMax)
     {
-        <button class="btn btn-link btn-sm" @onclick="ShowAllTeamsAsync">Show all</button>
+        <button class="btn btn-link btn-sm" title="Show all" aria-label="Show all teams" @onclick="ShowAllTeamsAsync">
+            <span class="oi oi-chevron-bottom" aria-hidden="true"></span>
+        </button>
     }
 }
